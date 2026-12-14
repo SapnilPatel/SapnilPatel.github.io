@@ -74,9 +74,9 @@ export const roles = [
   {
     title: 'AI Automation Intern',
     org: 'Pacific Production Services, Inc. · USA',
-    period: 'Jun 2026 — present',
+    period: 'Jun 2026 — Nov 2026',
     points: [
-      'Architected concurrent, high-throughput backend microservices (Python, FastAPI) automating document parsing — saving $25,000+ annually',
+      'Deployed a production Claude agent the company uses for executive outreach, connected through MCP to 2 live systems (Apollo, Microsoft 365) to research prospects and draft and send from the VP\'s mailbox',
       'Automated 100% of rental-agreement generation from live scheduling data via an idempotent, unit-tested pipeline with content-hash change detection — saving 4 hours of manual work a day and $22,000 a year',
     ],
   },
