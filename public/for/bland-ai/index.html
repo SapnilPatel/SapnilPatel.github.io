@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>Reconciling billing and CRM revenue without spreadsheets — built by Sapnil for Bland AI</title>
+<meta name="description" content="A working sync between two systems that disagree, showing the field mapping, idempotent writes and a review queue for every conflict.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Bland AI · December 2026</p>
+  <h1>Reconciling billing and CRM revenue without spreadsheets</h1>
+  <p class="lede">A working sync between two systems that disagree, showing the field mapping, idempotent writes and a review queue for every conflict.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      <style>
+  .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0}
+  table.t{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+  table.t th,table.t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+  table.t th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  .pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+  .ok{background:#dff3e8;color:#1f7a4d}.warn{background:#fdf0d5;color:#8a5a00}.bad{background:#fbe1e1;color:#a12c2c}
+  @media (prefers-color-scheme: dark){.ok{background:#173b2a;color:#7fd6a6}.warn{background:#3d2f12;color:#f0c46a}.bad{background:#401c1c;color:#f19a9a}}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+  .stat{flex:1 1 120px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+  .stat b{display:block;font-size:20px}
+  .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  button.b{font:inherit;font-size:15px;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+  button.b.sec{background:var(--panel);color:var(--accent)}
+  details{margin-top:12px} summary{cursor:pointer;font-weight:600}
+</style>
+<p style="margin-top:0"><b>Scenario (sample data):</b> the billing system and the CRM disagree on monthly revenue. Their records use different keys (customer name vs. account name), units (cents vs. dollars) and dates (billing period vs. close date). The sync below normalizes both sides, matches records, and flags every conflict for a person to resolve instead of silently overwriting.</p>
+<div class="row">
+  <button class="b" id="bl-run">Run sync</button>
+  <button class="b sec" id="bl-again" disabled>Run it again</button>
+  <span class="note" id="bl-msg" style="margin:0">Nothing written yet.</span>
+</div>
+<div class="row" id="bl-stats"></div>
+<div class="lbl">Field mapping</div>
+<div class="tw"><table class="t"><thead><tr><th>Billing export</th><th>Transform</th><th>CRM</th></tr></thead><tbody>
+<tr><td><code>customer_name</code></td><td>lowercase, strip "Inc", "LLC", punctuation</td><td><code>account.name</code></td></tr>
+<tr><td><code>amount_cents</code></td><td>÷ 100</td><td><code>deal.amount</code> (USD)</td></tr>
+<tr><td><code>period</code> (YYYY-MM)</td><td>month of close date</td><td><code>deal.close_date</code></td></tr>
+<tr><td colspan="3">Idempotency key = normalized name + month, so a re-run never creates a duplicate write.</td></tr>
+</tbody></table></div>
+<div class="lbl">Reconciliation result</div>
+<div class="tw"><table class="t" id="bl-out"><thead><tr><th>Customer</th><th>Month</th><th>Billing</th><th>CRM</th><th>Status</th></tr></thead><tbody><tr><td colspan="5" style="color:var(--muted)">Press "Run sync".</td></tr></tbody></table></div>
+<details><summary>Sample input records</summary>
+<div class="tw"><table class="t" id="bl-in"></table></div></details>
+<details><summary>The sync code (runs in this page)</summary>
+<pre id="bl-code"></pre></details>
+<script>
+(function(){
+const billing=[
+ {customer_name:"Northwind Clinics, Inc.",amount_cents:1250000,period:"2026-11"},
+ {customer_name:"Harbor Auto Group LLC",amount_cents:480000,period:"2026-11"},
+ {customer_name:"Lumen Dental",amount_cents:210000,period:"2026-11"},
+ {customer_name:"Crescent Property Mgmt",amount_cents:935000,period:"2026-11"},
+ {customer_name:"Pinecrest Insurance",amount_cents:1500000,period:"2026-11"},
+ {customer_name:"Atlas Logistics, LLC",amount_cents:722500,period:"2026-11"}];
+const crm=[
+ {account:{name:"NORTHWIND CLINICS"},deal:{amount:12500,close_date:"2026-11-04"}},
+ {account:{name:"Harbor Auto Group"},deal:{amount:5200,close_date:"2026-11-12"}},
+ {account:{name:"Lumen Dental"},deal:{amount:2100,close_date:"2026-11-20"}},
+ {account:{name:"Crescent Property Mgmt."},deal:{amount:9350,close_date:"2026-10-29"}},
+ {account:{name:"Pinecrest Insurance"},deal:{amount:15000,close_date:"2026-11-02"}},
+ {account:{name:"Summit Roofing"},deal:{amount:3000,close_date:"2026-11-18"}}];
+const norm=s=>s.toLowerCase().replace(/[.,]/g,"").replace(/\b(inc|llc)\b/g,"").replace(/\s+/g," ").trim();
+const usd=n=>"$"+n.toLocaleString("en-US");
+function reconcile(billing,crm){
+  const key=(n,m)=>norm(n)+"|"+m, out=[], seen=new Set();
+  const c=new Map(crm.map(r=>[key(r.account.name,r.deal.close_date.slice(0,7)),r]));
+  const cByName=new Map(crm.map(r=>[norm(r.account.name),r]));
+  for(const b of billing){
+    const k=key(b.customer_name,b.period), amt=b.amount_cents/100, r=c.get(k);
+    if(r){seen.add(k);out.push({k,name:b.customer_name,month:b.period,billing:amt,crm:r.deal.amount,
+      status:r.deal.amount===amt?"matched":"amount conflict"});continue;}
+    const other=cByName.get(norm(b.customer_name));
+    if(other){seen.add(key(other.account.name,other.deal.close_date.slice(0,7)));
+      out.push({k,name:b.customer_name,month:b.period,billing:amt,crm:other.deal.amount,status:"month mismatch ("+other.deal.close_date.slice(0,7)+")"});}
+    else out.push({k,name:b.customer_name,month:b.period,billing:amt,crm:null,status:"missing in CRM"});
+  }
+  for(const [k,r] of c) if(!seen.has(k)) out.push({k,name:r.account.name,month:r.deal.close_date.slice(0,7),billing:null,crm:r.deal.amount,status:"missing in billing"});
+  return out;
+}
+const written=new Set();
+function run(){
+  const rows=reconcile(billing,crm); let writes=0;
+  for(const r of rows) if(r.status==="matched"&&!written.has(r.k)){written.add(r.k);writes++;}
+  const tb=document.querySelector("#bl-out tbody"); tb.innerHTML="";
+  for(const r of rows){const cls=r.status==="matched"?"ok":r.status.startsWith("missing")?"bad":"warn";
+    const tr=document.createElement("tr");
+    tr.innerHTML="<td>"+r.name+"</td><td>"+r.month+"</td><td>"+(r.billing==null?"—":usd(r.billing))+"</td><td>"+(r.crm==null?"—":usd(r.crm))+"</td><td><span class='pill "+cls+"'>"+r.status+"</span></td>";
+    tb.appendChild(tr);}
+  const m=rows.filter(r=>r.status==="matched").length, f=rows.length-m;
+  const bt=billing.reduce((a,b)=>a+b.amount_cents/100,0), ct=crm.reduce((a,r)=>a+r.deal.amount,0);
+  document.getElementById("bl-stats").innerHTML=
+   "<div class='stat'><span class='lbl'>Billing total</span><b>"+usd(bt)+"</b></div>"+
+   "<div class='stat'><span class='lbl'>CRM total</span><b>"+usd(ct)+"</b></div>"+
+   "<div class='stat'><span class='lbl'>Matched</span><b>"+m+"</b></div>"+
+   "<div class='stat'><span class='lbl'>Flagged for review</span><b>"+f+"</b></div>";
+  document.getElementById("bl-msg").textContent=writes+" record(s) marked reconciled this run"+(writes===0?" — idempotent re-run, nothing duplicated.":".");
+  document.getElementById("bl-again").disabled=false;
+}
+document.getElementById("bl-run").onclick=run;
+document.getElementById("bl-again").onclick=run;
+document.getElementById("bl-in").innerHTML="<thead><tr><th>Billing customer_name</th><th>amount_cents</th><th>period</th></tr></thead><tbody>"+
+  billing.map(b=>"<tr><td>"+b.customer_name+"</td><td>"+b.amount_cents+"</td><td>"+b.period+"</td></tr>").join("")+
+  "</tbody><thead><tr><th>CRM account.name</th><th>deal.amount</th><th>close_date</th></tr></thead><tbody>"+
+  crm.map(r=>"<tr><td>"+r.account.name+"</td><td>"+r.deal.amount+"</td><td>"+r.deal.close_date+"</td></tr>").join("")+"</tbody>";
+document.getElementById("bl-code").textContent="const norm = s => s.toLowerCase().replace(/[.,]/g, \"\")\n  .replace(/\\b(inc|llc)\\b/g, \"\").replace(/\\s+/g, \" \").trim();\n\n"+reconcile.toString();
+})();
+</script>
+
+    </div>
+    <p class="note">All records are invented sample data. The sync logic runs live in your browser; there is no AI step in this demo.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>Normalizes customer names, cents vs. dollars and billing period vs. close date, then matches billing records to CRM deals.</li><li>Marks matches reconciled with an idempotency key, so pressing "Run it again" writes nothing twice.</li><li>Flags amount conflicts, month mismatches and records missing on either side for a person to resolve, instead of overwriting.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Bland AI</h2>
+    <div class="panel"><p style="margin:0">The Internal Platform posting names this exact problem: syncing systems with incompatible APIs and reconciling conflicting revenue figures. Bland already ships internal apps for billing, commissions and sales reporting, and every new one depends on syncs like this being correct and safe to re-run.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to do this for your team</h2>
+    <div class="grid">
+      <div class="card"><b>4 hours/day</b>of manual work removed by my Python pipeline that generates 100% of a company's rental agreements ($22,000 a year)</div>
+      <div class="card"><b>2 live systems</b>(Apollo, Microsoft 365) connected through MCP to the production outreach agent I deployed for a VP</div>
+      <div class="card"><b>26 API routes</b>made safe under retries with idempotency keys, rate limits and signed webhooks, verified by 800+ tests (SignGate)</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: sit with revenue, finance and ops users, list the manual workflows and broken syncs, and rank them by hours lost.</li><li>Weeks 2–3: ship the top fix end to end, with auth, permissions, tests and an audit trail for every write.</li><li>Week 4: add monitoring and alerts so a tool that breaks after an upstream API change is caught before anyone files a ticket.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (Dec 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Bland AI's public information; not affiliated with or endorsed by Bland AI.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=bland-ai&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>

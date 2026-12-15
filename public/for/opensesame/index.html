@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>A self-serve RAG assistant with a release gate — built by Sapnil for OpenSesame</title>
+<meta name="description" content="A small internal knowledge assistant: live retrieval with citations, an honest "not found" answer, and an evaluation set that gates each release.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for OpenSesame · December 2026</p>
+  <h1>A self-serve RAG assistant with a release gate</h1>
+  <p class="lede">A small internal knowledge assistant: live retrieval with citations, an honest "not found" answer, and an evaluation set that gates each release.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      <style>
+  .os-q{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+  .os-q button{font:inherit;font-size:14px;padding:6px 10px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-align:left}
+  .os-q button:hover{border-color:var(--accent)}
+  .os-in{display:flex;gap:8px;flex-wrap:wrap}
+  .os-in input{flex:1 1 220px;min-width:0;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+  button.b{font:inherit;font-size:15px;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+  .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:14px}
+  .hit{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px}
+  .hit .src{font-size:12px;color:var(--muted)}
+  .ans{background:var(--accent-soft);border-radius:10px;padding:10px 12px;margin-top:6px;font-size:15px}
+  .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+  .eval{font-size:14px} .eval td{padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  .tw{overflow-x:auto}
+</style>
+<p style="margin-top:0"><b>Scenario:</b> a Sales "AI Champion" wants answers from internal docs without filing a ticket. This is the shape of a production RAG workflow: retrieval with citations, a fixed evaluation set that runs before every release, and a clear "I don't know" when nothing relevant is found. The 8 internal docs below are <b>invented samples</b>, not OpenSesame documents.</p>
+<div class="os-q" id="os-presets"></div>
+<div class="os-in"><input id="os-text" placeholder="Or type your own question (retrieval runs live)" aria-label="Question"><button class="b" id="os-ask">Ask</button></div>
+<div id="os-out"></div>
+<div class="lbl">Release gate: retrieval evaluation (runs live in your browser)</div>
+<div class="tw"><table class="eval" id="os-eval"></table></div>
+<p class="note" id="os-evalsum" style="margin-top:6px"></p>
+<script>
+(function(){
+const docs=[
+ {id:"SALES-01",title:"Enterprise renewal playbook",text:"Start renewal conversations 120 days before contract end. Pull the customer's course completion report and usage by department. Offer a multi-year discount only with sales director approval."},
+ {id:"SALES-02",title:"Discount approval matrix",text:"Account executives can approve discounts up to 10 percent. Discounts from 10 to 20 percent need sales director approval. Anything above 20 percent goes to the CFO."},
+ {id:"MKT-01",title:"Webinar launch checklist",text:"Book the speaker three weeks ahead. Publish the landing page two weeks ahead and send reminder emails at seven days, one day and one hour before the webinar."},
+ {id:"FIN-01",title:"Invoice and purchase order policy",text:"Invoices over 25,000 dollars need a purchase order number before they are sent. Finance closes the month on the fifth business day."},
+ {id:"FIN-02",title:"Expense reimbursement",text:"Submit expenses within 30 days with receipts. Client meals are reimbursed up to 75 dollars per person."},
+ {id:"PROD-01",title:"LMS integration FAQ",text:"Customers connect the course catalog to their learning management system through SCORM packages or an API connector. Completion data syncs back nightly."},
+ {id:"PROD-02",title:"Custom course requests",text:"Customers can request translated versions of a course. Translation requests take about ten business days and are tracked in the content queue."},
+ {id:"HR-01",title:"New hire IT access",text:"IT provisions email, the CRM and the LMS admin console on day one. Sales hires get CRM access only after security training is complete."}];
+const stop=new Set("a an the of to and or for in on is are do does what when who how can i we our my with by be it at from than up only".split(" "));
+const tok=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w&&!stop.has(w)).map(w=>w.replace(/(ing|es|s)$/,""));
+const D=docs.map(d=>tok(d.title+" "+d.text)), N=D.length, avg=D.reduce((a,d)=>a+d.length,0)/N;
+const df={}; D.forEach(d=>new Set(d).forEach(w=>df[w]=(df[w]||0)+1));
+function bm25(q){const qt=tok(q);return D.map((d,i)=>{let s=0;for(const w of qt){const f=d.filter(x=>x===w).length;if(!f)continue;
+  const idf=Math.log(1+(N-df[w]+.5)/(df[w]+.5));s+=idf*f*2.2/(f+1.2*(1-.75+.75*d.length/avg));}return {i,s};}).filter(r=>r.s>0).sort((a,b)=>b.s-a.s);}
+const presets=[
+ {q:"Who approves a 15 percent discount?",a:"A sales director. Account executives can approve up to 10 percent; 10 to 20 percent needs sales director approval; above 20 percent goes to the CFO.",cite:["SALES-02"]},
+ {q:"When should I start a renewal conversation?",a:"120 days before the contract ends. Bring the customer's course completion report and usage by department. A multi-year discount also needs sales director approval.",cite:["SALES-01","SALES-02"]},
+ {q:"Does an invoice for 40,000 dollars need a PO?",a:"Yes. Invoices over 25,000 dollars need a purchase order number before they are sent.",cite:["FIN-01"]},
+ {q:"What is our parental leave policy?",a:"I could not find this in the indexed docs, so I will not guess. Suggested next step: ask People Ops, and add the policy to the index.",cite:[]}];
+const MIN=2.0, out=document.getElementById("os-out");
+function show(q,preset){
+  const hits=bm25(q).filter(r=>r.s>=MIN).slice(0,3);
+  let h="<div class='lbl'>Retrieved passages (live BM25, relevance score 2.0 or higher)</div>";
+  h+=hits.length?hits.map(r=>"<div class='hit'><div class='src'>"+docs[r.i].id+" · "+docs[r.i].title+" · score "+r.s.toFixed(2)+"</div>"+docs[r.i].text+"</div>").join(""):"<div class='hit'>No passage cleared the relevance threshold.</div>";
+  if(preset) h+="<div class='ans'><span class='tag'>Answer · pre-computed</span><br>"+preset.a+(preset.cite.length?"<br><span class='src' style='font-size:12px;color:var(--muted)'>Cites: "+preset.cite.join(", ")+"</span>":"")+"</div>";
+  else h+="<div class='ans'><span class='tag'>Answer</span><br>"+(hits.length?"For typed questions this page shows retrieval only; the LLM answer step runs live on a call.":"Nothing relevant was found, so the assistant would say so instead of guessing.")+"</div>";
+  out.innerHTML=h;
+}
+const pr=document.getElementById("os-presets");
+presets.forEach(p=>{const b=document.createElement("button");b.textContent=p.q;b.onclick=()=>show(p.q,p);pr.appendChild(b);});
+document.getElementById("os-ask").onclick=()=>{const q=document.getElementById("os-text").value.trim();if(q)show(q,null);};
+document.getElementById("os-text").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("os-ask").click();});
+const evalset=[["Who signs off on a 25 percent discount?","SALES-02"],["How many days before contract end do renewals start?","SALES-01"],["When do webinar reminder emails go out?","MKT-01"],["Is there a limit on client meal expenses?","FIN-02"],["How does completion data get back into the customer's LMS?","PROD-01"],["How long does a course translation take?","PROD-02"],["When do new sales hires get CRM access?","HR-01"],["What day does finance close the month?","FIN-01"]];
+let pass=0;
+document.getElementById("os-eval").innerHTML="<tr><td><b>Test question</b></td><td><b>Expected</b></td><td><b>Top 3</b></td><td><b>Pass</b></td></tr>"+evalset.map(([q,exp])=>{
+  const top=bm25(q).slice(0,3).map(r=>docs[r.i].id), ok=top.includes(exp); if(ok)pass++;
+  return "<tr><td>"+q+"</td><td>"+exp+"</td><td>"+top.join(", ")+"</td><td>"+(ok?"yes":"no")+"</td></tr>";}).join("");
+document.getElementById("os-evalsum").textContent="Recall@3 on this sample set: "+pass+" of "+evalset.length+". In production this gate runs in CI, and a change that lowers it does not ship.";
+show(presets[0].q,presets[0]);
+})();
+</script>
+
+    </div>
+    <p class="note">Retrieval and the evaluation run live in your browser on 8 invented sample docs. Answers to the preset questions were written ahead of time so the page loads instantly and needs no API key; happy to run the LLM step live on a call.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>BM25 retrieval over sample Sales, Marketing, Finance, Product and HR docs, showing the passages and scores behind each answer.</li><li>Preset questions show the cited answer format, including a refusal when the docs do not contain the answer.</li><li>A fixed test set measures recall@3 on every load, the kind of check I would run in CI before any change ships.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to OpenSesame</h2>
+    <div class="panel"><p style="margin:0">The AI Automation Engineer posting asks for a production RAG workflow, mature proofs-of-concept, test-driven development and a 99.9% uptime target, working with AI Champions in Sales, Marketing and Finance. The hard part is not the first demo but trust: citations, refusals and a measured release gate are what let those teams self-serve.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to do this for your teams</h2>
+    <div class="grid">
+      <div class="card"><b>4 hours/day</b>of manual work removed by my Python pipeline that generates 100% of a company's rental agreements ($22,000 a year)</div>
+      <div class="card"><b>1.00 recall@5</b>for retrieval over past incidents in my RAG debugging agent, which names the right root cause for 94% of 52 held-out failures</div>
+      <div class="card"><b>61 tests</b>gate every change to that agent in CI across 3 Python versions</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: meet each AI Champion, collect the 10 questions their team asks most, and turn them into the first evaluation set.</li><li>Weeks 2–3: take one existing proof-of-concept to production with tests, logging, monitoring and a CI release gate.</li><li>Week 4: package the retrieval, evaluation and deployment steps as reusable components the next workflow can start from.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (Dec 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from OpenSesame's public information; not affiliated with or endorsed by OpenSesame.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=opensesame&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>

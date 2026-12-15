@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>Turning field injection logs into a daily review tool — built by Sapnil for Terranova</title>
+<meta name="description" content="An internal tool that merges injection runs with next-day uplift surveys, flags the runs an engineer should check, and writes the shift handoff.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Terranova · December 2026</p>
+  <h1>Turning field injection logs into a daily review tool</h1>
+  <p class="lede">An internal tool that merges injection runs with next-day uplift surveys, flags the runs an engineer should check, and writes the shift handoff.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      <style>
+  .tn-c{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:10px}
+  .tn-c label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+  .tn-c select,.tn-c input[type=range]{font:inherit;font-size:15px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+  .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table.t{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+  table.t th,table.t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+  table.t th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  table.t td.n{text-align:right;font-variant-numeric:tabular-nums}
+  .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .stat{flex:1 1 120px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+  .stat b{display:block;font-size:20px}
+  .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;margin:1px 2px 1px 0;white-space:nowrap}
+  .ok{background:#dff3e8;color:#1f7a4d}.warn{background:#fdf0d5;color:#8a5a00}.bad{background:#fbe1e1;color:#a12c2c}
+  @media (prefers-color-scheme: dark){.ok{background:#173b2a;color:#7fd6a6}.warn{background:#3d2f12;color:#f0c46a}.bad{background:#401c1c;color:#f19a9a}}
+  .shift{background:var(--accent-soft);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:15px;white-space:pre-line}
+</style>
+<p style="margin-top:0"><b>Scenario (invented sample data):</b> each injection run is logged by a field crew, and the next day's survey adds measured uplift. Today that review lives in spreadsheets. This internal tool merges both, flags runs an engineer should look at, and writes the shift handoff note automatically.</p>
+<div class="tn-c">
+  <label>Site<select id="tn-site"></select></label>
+  <label>Day<select id="tn-day"></select></label>
+  <label>Peak-pressure limit: <span id="tn-limv"></span> bar<input type="range" id="tn-lim" min="8" max="16" step="0.5" value="12"></label>
+</div>
+<div class="row" id="tn-stats"></div>
+<div class="tw"><table class="t"><thead><tr><th>Run</th><th>Well</th><th>Rig</th><th>Slurry (m³)</th><th>Peak (bar)</th><th>Uplift (mm)</th><th>mm per m³</th><th>Flags</th></tr></thead><tbody id="tn-body"></tbody></table></div>
+<div class="shift" id="tn-note"></div>
+<script>
+(function(){
+const runs=[
+ ["Site A","Dec 08","A-01","Rig 1",18.0,10.5,9.4],["Site A","Dec 08","A-02","Rig 1",21.5,11.2,10.8],["Site A","Dec 08","A-03","Rig 2",19.0,13.1,3.2],
+ ["Site A","Dec 08","A-04","Rig 2",17.5,10.9,null],["Site A","Dec 09","A-05","Rig 1",20.0,11.6,9.9],["Site A","Dec 09","A-06","Rig 2",22.0,12.4,11.5],
+ ["Site A","Dec 09","A-07","Rig 2",16.5,9.8,8.1],["Site B","Dec 08","B-01","Rig 3",24.0,12.8,14.2],["Site B","Dec 08","B-02","Rig 3",23.0,11.9,12.6],
+ ["Site B","Dec 08","B-03","Rig 3",25.5,14.6,13.0],["Site B","Dec 09","B-04","Rig 3",22.5,12.1,4.1],["Site B","Dec 09","B-05","Rig 3",24.5,11.4,13.4]
+].map((r,i)=>({id:"R"+String(i+1).padStart(3,"0"),site:r[0],day:r[1],well:r[2],rig:r[3],vol:r[4],peak:r[5],up:r[6]}));
+const $=id=>document.getElementById(id);
+const uniq=k=>[...new Set(runs.map(r=>r[k]))];
+uniq("site").forEach(s=>$("tn-site").add(new Option(s,s)));
+$("tn-day").add(new Option("Both days","all")); uniq("day").forEach(d=>$("tn-day").add(new Option(d,d)));
+const median=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;};
+function render(){
+  const site=$("tn-site").value, day=$("tn-day").value, lim=+$("tn-lim").value; $("tn-limv").textContent=lim.toFixed(1);
+  const siteRuns=runs.filter(r=>r.site===site), med=median(siteRuns.filter(r=>r.up!=null).map(r=>r.up/r.vol));
+  const rows=siteRuns.filter(r=>day==="all"||r.day===day);
+  let flagged=0; const notes=[];
+  $("tn-body").innerHTML=rows.map(r=>{
+    const f=[], eff=r.up==null?null:r.up/r.vol;
+    if(r.peak>lim){f.push("<span class='pill bad'>over pressure limit</span>");notes.push(r.well+" ("+r.rig+") peaked at "+r.peak+" bar, above the "+lim.toFixed(1)+" bar limit.");}
+    if(eff!=null&&eff<0.5*med){f.push("<span class='pill warn'>low uplift response</span>");notes.push(r.well+" lifted "+r.up+" mm for "+r.vol+" m³, under half the site median ("+med.toFixed(2)+" mm per m³). Check for a leak-off path before injecting nearby.");}
+    if(r.up==null){f.push("<span class='pill warn'>survey missing</span>");notes.push(r.well+" has no uplift survey yet; schedule it before the next run in that cell.");}
+    if(f.length)flagged++; else f.push("<span class='pill ok'>ok</span>");
+    return "<tr><td>"+r.id+"</td><td>"+r.well+"</td><td>"+r.rig+"</td><td class='n'>"+r.vol.toFixed(1)+"</td><td class='n'>"+r.peak.toFixed(1)+"</td><td class='n'>"+(r.up==null?"—":r.up.toFixed(1))+"</td><td class='n'>"+(eff==null?"—":eff.toFixed(2))+"</td><td>"+f.join("")+"</td></tr>";}).join("");
+  const vol=rows.reduce((a,r)=>a+r.vol,0), up=rows.filter(r=>r.up!=null);
+  $("tn-stats").innerHTML="<div class='stat'><span class='lbl'>Runs</span><b>"+rows.length+"</b></div><div class='stat'><span class='lbl'>Slurry injected</span><b>"+vol.toFixed(1)+" m³</b></div><div class='stat'><span class='lbl'>Avg uplift</span><b>"+(up.length?(up.reduce((a,r)=>a+r.up,0)/up.length).toFixed(1):"—")+" mm</b></div><div class='stat'><span class='lbl'>Need review</span><b>"+flagged+"</b></div>";
+  $("tn-note").textContent="Shift handoff, "+site+", "+(day==="all"?"Dec 08–09":day)+" (generated by rules in this page, no AI call):\n"+rows.length+" runs, "+vol.toFixed(1)+" m³ injected, "+flagged+" need review.\n"+(notes.length?notes.map(n=>"• "+n).join("\n"):"• No issues at the current limit.");
+}
+["tn-site","tn-day","tn-lim"].forEach(id=>$(id).addEventListener("input",render));
+render();
+})();
+</script>
+
+    </div>
+    <p class="note">All runs, wells and readings are invented sample data, not Terranova data. Calculations and the handoff note are generated by rules in this page; there is no AI step.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>Joins each injection run (slurry volume, peak pressure) with its measured uplift and computes uplift per cubic meter.</li><li>Flags runs over an adjustable pressure limit, runs with under half the site median response, and missing surveys.</li><li>Writes a plain-language shift note from the same rules, so the next crew sees exactly what to check.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Terranova</h2>
+    <div class="panel"><p style="margin:0">Terranova lifts land by injecting slurry 40 to 60 feet down, and public reporting describes software that plans injection patterns from geological data. Every field day produces flow, pressure, material and uplift data; internal tools that turn it into decisions the same day save engineers hours and catch problems early.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to do this for your team</h2>
+    <div class="grid">
+      <div class="card"><b>4 hours/day</b>of manual work removed by my Python pipeline that generates 100% of a company's rental agreements ($22,000 a year)</div>
+      <div class="card"><b>50 ms</b>per industrial gauge read in my inspection demo, with limit checks, drift detection and automatic work orders</div>
+      <div class="card"><b>1.45 million</b>log events parsed and redacted in 23 seconds by my log-analysis agent</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: shadow a field crew and an engineer, and map every spreadsheet and manual handoff between the rig and the office.</li><li>Weeks 2–3: ship the first internal tool on the real run and survey data, with tests and a simple interface crews can use on a tablet.</li><li>Week 4: add dashboards and alerts for pressure, material use and uplift, and agree with engineers on the thresholds.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (Dec 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Terranova's public information; not affiliated with or endorsed by Terranova.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=terranova&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>
