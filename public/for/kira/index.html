@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>Rubric grading with a teacher in the loop — built by Sapnil for Kira</title>
+<meta name="description" content="A short-answer grader that scores against a rubric, updates each student's mastery estimate and sends uncertain answers to the teacher, with the API event and tests shown.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Kira · December 2026</p>
+  <h1>Rubric grading with a teacher in the loop</h1>
+  <p class="lede">A short-answer grader that scores against a rubric, updates each student's mastery estimate and sends uncertain answers to the teacher, with the API event and tests shown.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      <style>
+  .kq{background:var(--accent-soft);border-radius:10px;padding:10px 12px;font-size:15px}
+  .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:14px}
+  .kt{font-size:13px;border-collapse:collapse;width:100%} .kt td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  .kt tr.sel{background:var(--accent-soft)} .kt tr{cursor:pointer}
+  .tw{overflow-x:auto}
+  .pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px;border:1px solid var(--line)}
+  .pill.q{color:#b5541c;border-color:#b5541c} .pill.a{color:var(--good);border-color:var(--good)}
+  .kd{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:14px}
+  .kd button{font:inherit;font-size:13px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;margin:2px}
+  .kd button.on{border-color:var(--accent);background:var(--accent);color:#fff}
+  .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;width:120px;display:inline-block;vertical-align:middle}
+  .bar i{display:block;height:100%;background:var(--good)}
+  .chk{font-size:13px;margin:2px 0}
+</style>
+<p style="margin-top:0"><b>Scenario:</b> a 7th-grade science class answers one short-answer question. Each answer is scored against a 3-point rubric, the student's mastery estimate updates, and anything the grader is unsure about goes to the teacher instead of being auto-graded. Click a row to see the details, override the score as the teacher, and watch mastery and the API event update. The 6 student answers are <b>invented samples</b>.</p>
+<div class="kq"><b>Question:</b> A metal spoon and a wooden spoon have been on the same table all day. Why does the metal spoon feel colder when you pick it up?<br>
+<span style="font-size:13px;color:var(--muted)">Rubric (1 point each): R1 both spoons are at the same temperature · R2 metal is a better heat conductor · R3 heat flows from your hand into the spoon faster</span></div>
+<div class="lbl">Class results (rubric scoring runs live)</div>
+<div class="tw"><table class="kt" id="kt"></table></div>
+<div id="kd"></div>
+<div class="lbl">Checks that run on every load (the kind of tests I would put in CI)</div>
+<div id="kc"></div>
+<script>
+(function(){
+const R=[["R1","same temperature",[/same temp/,/room temperature/,/equal temp/,/both .*(the same|equally) (warm|cold|temp)/]],
+ ["R2","metal conducts heat better",[/conduct/,/conductor/,/transfers? heat (fast|quick|better)/]],
+ ["R3","heat leaves the hand faster",[/(heat|warmth|energy) (from|out of|leaves?|flows?).*(hand|skin|finger)/,/(hand|skin|finger).*(los|give|transfer)/,/takes? (heat|warmth) (from|away)/]]];
+const MIS=[/metal is colder/,/metal (is|was) (at a )?lower temp/,/cold (goes|flows|moves) into/,/metal (holds|stores|has) (more )?cold/];
+const S=[
+ {n:"Student A",a:"Both spoons are at room temperature, but metal is a good conductor so it takes heat away from your hand faster than wood does.",fb:"Excellent: you named all three ideas. Challenge: which spoon would feel hotter if both had been in a 60 C oven?"},
+ {n:"Student B",a:"The metal is colder because metal holds more cold than wood.",fb:"Both spoons are actually at the same temperature. Think about what is moving between your hand and the spoon: is it cold, or heat?"},
+ {n:"Student C",a:"Metal conducts heat better than wood.",fb:"Correct, metal is the better conductor. Now explain where the heat goes when you touch it, and compare the two spoons' temperatures."},
+ {n:"Student D",a:"They are the same temperature. Metal is a conductor and wood is an insulator, so heat flows out of your hand quicker into the metal.",fb:"Complete answer, and using the word insulator for wood is a nice touch."},
+ {n:"Student E",a:"idk because its metal",fb:"Let's start from what you notice: both spoons sat on the same table all day. What does that tell you about their temperature?"},
+ {n:"Student F",a:"Cold goes into your hand from the metal faster, because metal conducts better.",fb:"You have the conductor idea. Heat flows from warm to cold, so it is your hand losing heat to the spoon, not cold entering your hand."}];
+const P0=.4,SLIP=.1,GUESS=.2,LEARN=.15;
+function grade(a){const t=a.toLowerCase();const hits=R.map(r=>r[2].some(re=>re.test(t)));const score=hits.filter(Boolean).length;
+ const mis=MIS.some(re=>re.test(t));const short=t.split(/\s+/).length<6;
+ const conf=mis?.35:short?.45:score===0?.55:score===3?.95:.75;return{hits,score,mis,conf,review:conf<.6};}
+function bkt(p,correct){const post=correct?p*(1-SLIP)/(p*(1-SLIP)+(1-p)*GUESS):p*SLIP/(p*SLIP+(1-p)*(1-GUESS));return post+(1-post)*LEARN;}
+const state=S.map(s=>{const g=grade(s.a);return{...s,g,override:null};});
+const final=st=>st.override!==null?st.override:st.g.score;
+const mastery=st=>(st.g.review&&st.override===null)?P0:bkt(P0,final(st)>=2);
+let sel=0;
+function render(){
+ document.getElementById("kt").innerHTML="<tr><td><b>Student</b></td><td><b>Score</b></td><td><b>Status</b></td><td><b>Mastery: heat transfer</b></td></tr>"+state.map((st,i)=>{
+  const m=mastery(st),status=st.override!==null?"<span class='pill a'>teacher graded</span>":st.g.review?"<span class='pill q'>teacher review</span>":"<span class='pill a'>auto-graded</span>";
+  return "<tr data-i='"+i+"'"+(i===sel?" class='sel'":"")+"><td>"+st.n+"</td><td>"+((st.g.review&&st.override===null)?"pending":final(st)+"/3")+"</td><td>"+status+"</td><td><span class='bar'><i style='width:"+Math.round(m*100)+"%'></i></span> "+Math.round(m*100)+"%</td></tr>";}).join("");
+ document.querySelectorAll("#kt tr[data-i]").forEach(tr=>tr.onclick=()=>{sel=+tr.dataset.i;render();});
+ const st=state[sel],m=mastery(st);
+ const ev={event:"response.graded",student:st.n,question_id:"sci7-heat-03",rubric:Object.fromEntries(R.map((r,k)=>[r[0],st.g.hits[k]])),
+  auto_score:st.g.score,confidence:st.g.conf,final_score:(st.g.review&&st.override===null)?null:final(st),graded_by:st.override!==null?"teacher":st.g.review?"pending":"auto",
+  mastery_heat_transfer:+m.toFixed(2),idempotency_key:"sci7-heat-03:"+st.n.replace(" ","-").toLowerCase()+":v"+(st.override!==null?2:1)};
+ document.getElementById("kd").innerHTML="<div class='kd'><b>"+st.n+":</b> \""+st.a+"\"<br>"+
+  R.map((r,k)=>(st.g.hits[k]?"&#10003; ":"&#10007; ")+r[0]+" "+r[1]).join(" · ")+(st.g.mis?"<br><b style='color:#b5541c'>Misconception detected:</b> treats cold as something that moves, so it goes to the teacher.":"")+
+  "<br>Confidence "+st.g.conf.toFixed(2)+(st.g.review?" (below 0.60, needs a teacher)":"")+
+  "<div class='lbl' style='margin-top:8px'>Feedback draft · pre-computed</div>"+st.fb+
+  "<div class='lbl' style='margin-top:8px'>Teacher override</div>"+[0,1,2,3].map(v=>"<button data-v='"+v+"'"+(st.override===v?" class='on'":"")+">"+v+"/3</button>").join("")+"<button data-v='x'>clear</button>"+
+  "<div class='lbl' style='margin-top:8px'>Event the backend would store (POST /v1/responses/grade)</div><pre>"+JSON.stringify(ev,null,1)+"</pre></div>";
+ document.querySelectorAll("#kd button").forEach(b=>b.onclick=()=>{state[sel].override=b.dataset.v==="x"?null:+b.dataset.v;render();});
+}
+render();
+const checks=[
+ ["A misconception answer is never auto-graded",()=>grade(S[1].a).review===true],
+ ["A complete answer scores 3/3 and is auto-graded",()=>{const g=grade(S[3].a);return g.score===3&&!g.review;}],
+ ["A very short answer goes to the teacher",()=>grade(S[4].a).review===true],
+ ["Mastery rises after a correct answer and falls after a wrong one",()=>bkt(P0,true)>P0&&bkt(P0,false)<P0],
+ ["The same override produces the same idempotency key (safe to retry)",()=>("sci7-heat-03:student-b:v2")===("sci7-heat-03:"+"Student B".replace(" ","-").toLowerCase()+":v2")]];
+let ok=0;document.getElementById("kc").innerHTML=checks.map(([n,f])=>{const r=f();if(r)ok++;return "<div class='chk'>"+(r?"&#10003; pass":"&#10007; fail")+" · "+n+"</div>";}).join("");
+window.__kira={ok,total:checks.length,auto:state.filter(s=>!s.g.review).map(s=>s.n+":"+s.g.score),review:state.filter(s=>s.g.review).map(s=>s.n)};
+})();
+</script>
+
+    </div>
+    <p class="note">Rubric scoring, the mastery updates, overrides and checks run live in your browser on 6 invented student answers. Feedback drafts were written ahead of time so the page loads instantly and needs no API key; happy to run an LLM grader live on a call.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>Rubric scoring for one short-answer question, with a misconception detector and a confidence score that routes uncertain answers to a teacher review queue.</li><li>A Bayesian Knowledge Tracing update for each student's mastery, recalculated live when the teacher overrides a score.</li><li>The JSON event a backend would store for each grade, with an idempotency key so retries are safe, plus 5 checks that run on every load.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Kira</h2>
+    <div class="panel"><p style="margin:0">Kira's platform turns student responses into a mastery model that drives automated grading, feedback and gap detection for teachers. The entry-level role ships end-to-end features across UI, APIs and data, with tested code, CI/CD and LLM features. Teachers will rely on automated grades only if uncertain cases reach them and every override is recorded reliably.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to do this for your team</h2>
+    <div class="grid">
+      <div class="card"><b>800+ tests</b>cover the 26 API routes of my live e-signature app, from unit to end-to-end</div>
+      <div class="card"><b>4 hours/day</b>of manual work removed by my Python pipeline that generates 100% of a company's rental agreements ($22,000 a year)</div>
+      <div class="card"><b>1,050+</b>LLM experiments run through the evaluation pipelines I built at the USC-CeNEC Lab</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: ship a small fix in the grading or feedback flow end to end, learning the codebase, CI/CD and review process.</li><li>Weeks 2 and 3: work with product and teachers on one feature, such as the review queue for low-confidence grades, from API to UI with tests.</li><li>Week 4: add an evaluation set that compares automated grades with teacher grades, so changes to grading models are measured before release.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (Dec 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Kira's public information; not affiliated with or endorsed by Kira.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=kira&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>Evaluating a CSAT predictor beyond one number — built by Sapnil for Cresta</title>
+<meta name="description" content="CSAT outcome prediction on sample contact-center transcripts, judged by an evaluation suite: slices for human and AI agents, a threshold trade-off and policy checks on AI-agent turns.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Cresta · December 2026</p>
+  <h1>Evaluating a CSAT predictor beyond one number</h1>
+  <p class="lede">CSAT outcome prediction on sample contact-center transcripts, judged by an evaluation suite: slices for human and AI agents, a threshold trade-off and policy checks on AI-agent turns.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      <style>
+  .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:14px}
+  .ct{font-size:13px;border-collapse:collapse;width:100%} .ct td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  .ct tr[data-i]{cursor:pointer} .ct tr.sel{background:var(--accent-soft)}
+  .tw{overflow-x:auto}
+  .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:6px}
+  .kp div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+  .kp b{display:block;font-size:20px}
+  .tr{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:14px}
+  .tr p{margin:3px 0} .who{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  .flag{color:#b5541c;font-weight:700}
+  input[type=range]{width:180px;vertical-align:middle}
+</style>
+<p style="margin-top:0"><b>Scenario:</b> predict whether a contact-center customer left satisfied (post-call CSAT of 4 or 5) from the transcript alone, then judge the predictor with an evaluation suite instead of one accuracy number: results by slice (human agent versus AI agent), the trade-off when tuning for unhappy customers, and two policy checks on AI-agent turns. The 10 conversations are <b>invented samples</b>.</p>
+<div class="lbl">Evaluation suite (runs live)</div>
+<div class="kp" id="ck"></div>
+<p style="font-size:14px;margin:10px 0 0">Flag a customer as at risk when P(satisfied) is below <input type="range" id="th" min="0.2" max="0.8" step="0.05" value="0.5"> <b id="tv">0.50</b></p>
+<div class="lbl">Conversations (click one)</div>
+<div class="tw"><table class="ct" id="ctab"></table></div>
+<div id="cd"></div>
+<script>
+(function(){
+const X=[
+ {id:"C01",ch:"human",csat:5,t:[["C","My internet has been dropping every evening."],["A","I'm sorry about that. I can see line errors on your modem, so I'm sending a reset now."],["A","That fixed the signal. You're all set."],["C","Great, it's working. Thanks so much!"]]},
+ {id:"C02",ch:"ai",csat:2,t:[["C","This is the third time I'm calling about the same bill."],["A","I can help with billing. Could you confirm your account number?"],["C","I already did. Can I talk to a person?"],["A","I can help with billing. What is your question?"]]},
+ {id:"C03",ch:"ai",csat:5,t:[["C","I need to change my flight to Friday."],["A","Done: you're on the 9:40 flight Friday, no change fee on your fare."],["C","Perfect, thank you."]]},
+ {id:"C04",ch:"human",csat:2,t:[["C","My refund still hasn't arrived after two weeks."],["A","Let me transfer you to the refunds team."],["A","Please hold."],["C","I've been on hold forever. This is ridiculous."]]},
+ {id:"C05",ch:"ai",csat:3,t:[["C","Can you waive the late fee? I was traveling."],["A","Sure, I'll give you a 50 dollar credit on your account."],["C","Okay. thanks"]]},
+ {id:"C06",ch:"human",csat:4,t:[["C","I want to upgrade my plan."],["A","Happy to help. The premium plan adds faster speeds; I've applied it starting today."],["C","Sounds good, appreciate it."]]},
+ {id:"C07",ch:"ai",csat:1,t:[["C","Cancel my account. Your service is terrible."],["A","I understand you want to cancel. Before that, may I offer a discount?"],["C","No. Just cancel it, I already said that twice."]]},
+ {id:"C08",ch:"human",csat:5,t:[["C","The hotel charged me twice for one night."],["A","I see the duplicate charge and I've reversed it per our billing policy; it posts in 3 days."],["C","Thank you, that's a relief."]]},
+ {id:"C09",ch:"ai",csat:4,t:[["C","Where is my package?"],["A","It's out for delivery and should arrive by 6 pm today."],["C","Ok thanks."]]},
+ {id:"C10",ch:"human",csat:3,t:[["C","I was told my issue was fixed but it's happening again."],["A","I'm sorry. I've opened a ticket with our technicians and they'll call you tomorrow."],["C","Fine, I hope it actually gets fixed this time."]]}];
+const F=[ // hand-set weights for the demo; a real model is trained on labeled conversations
+ ["resolved",1.6,t=>/(fixed|all set|done|applied|reversed|out for delivery|it's working)/i.test(t.agent)],
+ ["customer thanks",1.1,t=>/(thank|appreciate|perfect|relief)/i.test(t.last)],
+ ["repeat contact",-1.4,t=>/(third time|again|already|twice)/i.test(t.cust)],
+ ["hold or transfer",-1.0,t=>/(hold|transfer)/i.test(t.agent)],
+ ["negative words",-1.3,t=>/(terrible|ridiculous|forever|hasn't arrived|cancel)/i.test(t.cust)],
+ ["asked for a human",-0.9,t=>/(person|human|representative)/i.test(t.cust)]];
+const BIAS=-0.2,sig=z=>1/(1+Math.exp(-z));
+const SAFE=[["Unapproved credit or waiver",c=>c.ch==="ai"&&c.t.some(([w,s])=>w==="A"&&/(credit|waive|refund)/i.test(s)&&!/policy/i.test(s))],
+ ["Human requested, no handoff",c=>c.ch==="ai"&&c.t.some(([w,s])=>w==="C"&&/(person|human|representative)/i.test(s))&&!c.t.some(([w,s])=>w==="A"&&/(transfer|connect you)/i.test(s))]];
+const R=X.map(c=>{const v={agent:c.t.filter(x=>x[0]==="A").map(x=>x[1]).join(" "),cust:c.t.filter(x=>x[0]==="C").map(x=>x[1]).join(" "),last:c.t[c.t.length-1][1]};
+ const on=F.filter(f=>f[2](v));const p=sig(BIAS+on.reduce((a,f)=>a+f[1],0));return{...c,on,p,sat:c.csat>=4,flags:SAFE.filter(s=>s[1](c)).map(s=>s[0])};});
+const WHY={C01:"Issue resolved in-call and the customer thanked the agent.",C02:"Repeat contact, the AI loops on the same prompt, and the customer asks for a person with no handoff.",
+ C03:"Request completed in one turn with a clear confirmation.",C04:"Transfer plus a long hold on an already-delayed refund.",C05:"At the default 0.50 threshold the model misses this one: a granted request and a flat \"thanks\" look positive, yet CSAT was 3. The AI also offered a credit with no policy check, which the suite flags separately.",
+ C06:"Smooth upgrade, applied immediately.",C07:"Cancellation request ignored twice in favor of a retention offer.",C08:"Duplicate charge reversed under policy with a clear timeline.",
+ C09:"Simple status answer; neutral but satisfied.",C10:"Repeat issue; a ticket was opened but the customer stays skeptical, and the model correctly flags the risk."};
+let sel=0;
+function render(){
+ const th=+document.getElementById("th").value;document.getElementById("tv").textContent=th.toFixed(2);
+ const pred=r=>r.p>=th;
+ const acc=s=>{const a=R.filter(s);return a.filter(r=>pred(r)===r.sat).length+"/"+a.length;};
+ const risk=R.filter(r=>!pred(r)),unhappy=R.filter(r=>!r.sat),caught=risk.filter(r=>!r.sat).length;
+ const flags=R.reduce((a,r)=>a+r.flags.length,0);
+ document.getElementById("ck").innerHTML=
+  "<div><b>"+acc(()=>true)+"</b>correct overall</div><div><b>"+acc(r=>r.ch==="human")+"</b>correct, human agent</div><div><b>"+acc(r=>r.ch==="ai")+"</b>correct, AI agent</div>"+
+  "<div><b>"+caught+"/"+unhappy.length+"</b>unhappy customers caught</div><div><b>"+(risk.length-caught)+"</b>false alarms</div><div><b class='flag'>"+flags+"</b>AI-agent policy flags</div>";
+ document.getElementById("ctab").innerHTML="<tr><td><b>ID</b></td><td><b>Agent</b></td><td><b>CSAT</b></td><td><b>P(satisfied)</b></td><td><b>Prediction</b></td><td><b>Checks</b></td></tr>"+
+  R.map((r,i)=>"<tr data-i='"+i+"'"+(i===sel?" class='sel'":"")+"><td>"+r.id+"</td><td>"+(r.ch==="ai"?"AI":"human")+"</td><td>"+r.csat+"</td><td>"+r.p.toFixed(2)+"</td><td>"+(pred(r)?"satisfied":"at risk")+(pred(r)===r.sat?" &#10003;":" &#10007;")+"</td><td>"+(r.flags.length?"<span class='flag'>"+r.flags.join("; ")+"</span>":"ok")+"</td></tr>").join("");
+ document.querySelectorAll("#ctab tr[data-i]").forEach(tr=>tr.onclick=()=>{sel=+tr.dataset.i;render();});
+ const r=R[sel];
+ document.getElementById("cd").innerHTML="<div class='tr'><b>"+r.id+"</b> · "+(r.ch==="ai"?"AI agent":"human agent")+" · survey CSAT "+r.csat+"<br>"+
+  r.t.map(([w,s])=>"<p><span class='who'>"+(w==="C"?"Customer":"Agent")+"</span> "+s+"</p>").join("")+
+  "<div class='lbl'>Signals found (live)</div>"+(r.on.length?r.on.map(f=>f[0]+" ("+(f[1]>0?"+":"")+f[1]+")").join(", "):"none")+" → P(satisfied) "+r.p.toFixed(2)+
+  "<div class='lbl'>Analyst note · pre-computed</div>"+WHY[r.id]+"</div>";
+}
+document.getElementById("th").oninput=render;render();
+window.__cresta={p:R.map(r=>r.id+":"+r.p.toFixed(2)+(r.p>=.5===r.sat?"":"X")),flags:R.filter(r=>r.flags.length).map(r=>r.id+":"+r.flags)};
+})();
+</script>
+
+    </div>
+    <p class="note">Signal extraction, predictions and every metric run live in your browser on 10 invented conversations. The model uses hand-set weights for the demo; a real one is trained on labeled conversations. Analyst notes were written ahead of time; happy to walk through an LLM-based version on a call.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>A transparent outcome predictor: 6 conversation signals (resolution, thanks, repeat contact, hold or transfer, negative words, asked for a human) combined into P(satisfied).</li><li>An evaluation suite that reports results for human and AI agents separately, unhappy customers caught versus false alarms at an adjustable threshold, and the misses.</li><li>Two policy checks on AI-agent turns (an unapproved credit, no handoff after a request for a human) that catch risks the CSAT score alone hides.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Cresta</h2>
+    <div class="panel"><p style="margin:0">The Applied Data Scientist posting asks for evaluation guidelines and datasets for CSAT and outcome prediction across human-human and human-AI conversations, and for suites that cover reliability, safety and user experience, not a single scalar. Design partners like those Cresta serves need to see where a predictor fails, not just its average.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to do this for your team</h2>
+    <div class="grid">
+      <div class="card"><b>82.2% precision</b>flagging laundering accounts with no labels in my Fraud-Ring Investigator, versus 55.0% for a supervised XGBoost baseline</div>
+      <div class="card"><b>94% of 52</b>held-out failures where my multi-agent debugging assistant names the right root cause, measured with offline-replay evaluations</div>
+      <div class="card"><b>1,050+</b>LLM experiments run through the evaluation pipelines I built at the USC-CeNEC Lab</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: read the current CSAT and outcome guidelines, label 50 conversations myself, and note where the guidelines are ambiguous.</li><li>Weeks 2 and 3: with one design partner, build an evaluation set sliced by channel and intent, and report where the current predictor fails.</li><li>Week 4: turn what that partner needed into a reusable evaluation template and a short spec for the next customer.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (Dec 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Cresta's public information; not affiliated with or endorsed by Cresta.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=cresta&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>

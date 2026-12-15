@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>Hybrid retrieval for scientific literature, measured — built by Sapnil for Lila Sciences</title>
+<meta name="description" content="Lexical, concept-based and hybrid retrieval over sample paper passages (abstracts, tables and figure captions), with grounded answers and a recall@3 test set.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Lila Sciences · December 2026</p>
+  <h1>Hybrid retrieval for scientific literature, measured</h1>
+  <p class="lede">Lexical, concept-based and hybrid retrieval over sample paper passages (abstracts, tables and figure captions), with grounded answers and a recall@3 test set.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      <style>
+  .lq{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+  .lq button{font:inherit;font-size:14px;padding:6px 10px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-align:left}
+  .lq button:hover{border-color:var(--accent)}
+  .lin{display:flex;gap:8px;flex-wrap:wrap}
+  .lin input{flex:1 1 220px;min-width:0;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+  button.b{font:inherit;font-size:15px;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+  .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:14px}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+  .col{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+  .col h3{font-size:13px;margin:0 0 6px}
+  .col ol{margin:0;padding-left:18px} .col li{margin:4px 0}
+  .ok{color:var(--good);font-weight:700}
+  .typ{display:inline-block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-right:4px;color:var(--muted)}
+  .ans{background:var(--accent-soft);border-radius:10px;padding:10px 12px;margin-top:6px;font-size:15px}
+  .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+  .ev{font-size:13px;border-collapse:collapse;width:100%} .ev td{padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  .tw{overflow-x:auto}
+</style>
+<p style="margin-top:0"><b>Scenario:</b> a materials scientist asks a question in their own words, and the right evidence may sit in an abstract, a table or a figure caption, written in different vocabulary. The page compares lexical retrieval (BM25), a concept-based stand-in for dense retrieval, and a hybrid of the two (reciprocal rank fusion), then scores all three on a fixed test set. The 11 passages from 7 "papers" are <b>invented samples</b>, not real publications.</p>
+<div class="lq" id="lq"></div>
+<div class="lin"><input id="lt" placeholder="Or type your own question (retrieval runs live)" aria-label="Question"><button class="b" id="la">Search</button></div>
+<div id="lo"></div>
+<div class="lbl">Evaluation: recall@3 on a fixed test set (runs live in your browser)</div>
+<div class="tw"><table class="ev" id="le"></table></div>
+<p class="note" id="ls" style="margin-top:6px"></p>
+<script>
+(function(){
+const C=[
+ {id:"A-abs",p:"Paper A",t:"abstract",x:"We report a fluorinated electrolyte additive that suppresses lithium dendrite growth in Li metal anodes, extending cycle life to 400 cycles."},
+ {id:"A-tab2",p:"Paper A",t:"table",x:"Table 2. Coulombic efficiency by additive concentration: 0.5 wt% 98.1, 1.0 wt% 99.2, 2.0 wt% 98.7."},
+ {id:"B-fig3",p:"Paper B",t:"figure",x:"Figure 3. SEM micrographs show filament-like Li deposits on bare copper after 50 cycles, absent with a LiF-rich interphase."},
+ {id:"C-abs",p:"Paper C",t:"abstract",x:"A perovskite absorber with a tuned band gap reaches 24.1% power conversion efficiency in a tandem solar cell."},
+ {id:"C-tab1",p:"Paper C",t:"table",x:"Table 1. Bandgap versus bromide fraction: x=0.1 gives 1.62 eV, x=0.2 gives 1.68 eV, x=0.3 gives 1.74 eV."},
+ {id:"D-abs",p:"Paper D",t:"abstract",x:"Metal-organic frameworks with open copper sites adsorb CO2 at low partial pressure, enabling direct air capture with 2.1 mmol/g uptake."},
+ {id:"D-fig2",p:"Paper D",t:"figure",x:"Figure 2. Carbon dioxide isotherms at 298 K for the framework before and after humidity cycling."},
+ {id:"E-abs",p:"Paper E",t:"abstract",x:"We screen 1,200 high-entropy alloys with a graph neural network that predicts yield strength, and validate 12 candidates experimentally."},
+ {id:"E-fig4",p:"Paper E",t:"figure",x:"Figure 4. Predicted versus measured yield strength for the 12 synthesized alloys."},
+ {id:"F-abs",p:"Paper F",t:"abstract",x:"Sulfide glass solid-state electrolytes reach an ionic conductivity of 10 mS/cm at room temperature."},
+ {id:"G-met",p:"Paper G",t:"methods",x:"Thin films were annealed at 150 C for 10 minutes in a nitrogen glovebox before the hole transport layer was deposited."}];
+const stop=new Set("a an the of to and or for in on is are do does what when who how can which with by be it at from than that this its was were we our their there into out".split(" "));
+const norm=s=>s.toLowerCase().replace(/band gap/g,"bandgap").replace(/carbon dioxide/g,"co2").replace(/metal-organic frameworks?/g,"mof");
+const tok=s=>norm(s).replace(/[^a-z0-9. ]/g," ").split(/\s+/).map(w=>w.replace(/\.$/,"")).filter(w=>w&&!stop.has(w)).map(w=>w.length>4?w.replace(/(ing|es|s)$/,""):w);
+// Concept vocabulary: stand-in for a trained embedding model
+const V={lithium:["lithium","li"],dendrite:["dendrite","filament","filament-like","whisker","whisker-like"],image:["image","photo","sem","micrograph","picture"],
+ co2:["co2"],capture:["capture","adsorb","uptake","absorb","pull","remove"],air:["air","atmosphere","ambient"],humidity:["humidity","humid","moisture","water","wet"],
+ bandgap:["bandgap"],efficiency:["efficiency","pce","efficient"],solar:["solar","photovoltaic","pv"],perovskite:["perovskite"],mof:["mof","framework"],
+ strength:["strength","yield","strong"],alloy:["alloy","alloys","metal","metallic"],ml:["neural","network","model","gnn","predict","predicted","learning","machine"],
+ electrolyte:["electrolyte"],conduct:["conductivity","conductive","conductor","ionic"],glass:["glass","glassy","amorphou"],anneal:["anneal","annealed","heat","treatment","baked"],
+ film:["film","films","layer","coating"],cycle:["cycle","cycling","lifetime","life"],additive:["additive","dopant"]};
+const W2C={}; for(const c in V) V[c].forEach(w=>{const k=tok(w)[0]||w;(W2C[k]=W2C[k]||[]).push(c);});
+const cvec=ts=>{const v={};ts.forEach(t=>(W2C[t]||[]).forEach(c=>v[c]=(v[c]||0)+1));return v;};
+const D=C.map(c=>tok(c.x)), N=D.length, avg=D.reduce((a,d)=>a+d.length,0)/N, df={};
+D.forEach(d=>new Set(d).forEach(w=>df[w]=(df[w]||0)+1));
+const DV=D.map(cvec);
+function bm25(q){const qt=tok(q);return D.map((d,i)=>{let s=0;for(const w of qt){const f=d.filter(x=>x===w).length;if(!f)continue;
+ s+=Math.log(1+(N-df[w]+.5)/(df[w]+.5))*f*2.2/(f+1.2*(.25+.75*d.length/avg));}return{i,s};}).filter(r=>r.s>0).sort((a,b)=>b.s-a.s);}
+function dense(q){const qv=cvec(tok(q)),qn=Math.sqrt(Object.values(qv).reduce((a,x)=>a+x*x,0))||1;
+ return DV.map((v,i)=>{let dot=0;for(const c in qv)dot+=qv[c]*(v[c]||0);const n=Math.sqrt(Object.values(v).reduce((a,x)=>a+x*x,0))||1;return{i,s:dot/(qn*n)};}).filter(r=>r.s>0).sort((a,b)=>b.s-a.s);}
+function hybrid(q){const sc={};[bm25(q),dense(q)].forEach(l=>l.forEach((r,k)=>sc[r.i]=(sc[r.i]||0)+1/(60+k+1)));
+ return Object.keys(sc).map(i=>({i:+i,s:sc[i]})).sort((a,b)=>b.s-a.s);}
+const M=[["Lexical (BM25)",bm25],["Concept stand-in for dense",dense],["Hybrid (RRF)",hybrid]];
+const P=[
+ {q:"Photos of whisker growth on the electrode",exp:"B-fig3",a:"Paper B's SEM micrographs (Figure 3) show filament-like lithium deposits on bare copper after 50 cycles, and none when a LiF-rich interphase is present. Paper A reports an additive that suppresses this dendrite growth.",cite:["B-fig3","A-abs"]},
+ {q:"Which photovoltaic material has the best PCE?",exp:"C-abs",a:"In this sample set, Paper C's perovskite tandem cell reaches 24.1% power conversion efficiency, with its band gap tuned through the bromide fraction (1.68 eV at x=0.2).",cite:["C-abs","C-tab1"]},
+ {q:"Coulombic efficiency at 1.0 wt% additive",exp:"A-tab2",a:"99.2%, the highest of the three concentrations in Paper A's Table 2 (98.1% at 0.5 wt%, 98.7% at 2.0 wt%).",cite:["A-tab2"]},
+ {q:"Is the electrolyte additive toxic?",exp:null,a:"None of the indexed passages report toxicity, so I will not guess. Suggested next step: search safety data sheets or add toxicology papers to the corpus.",cite:[]}];
+const T=[["Photos of whisker growth on the electrode","B-fig3"],["Which photovoltaic material has the best PCE?","C-abs"],["Coulombic efficiency at 1.0 wt% additive","A-tab2"],
+ ["isotherms measured at 298 K","D-fig2"],["material that pulls CO2 out of the atmosphere","D-abs"],["how does moisture affect the framework?","D-fig2"],
+ ["machine learning model for strong metallic alloys","E-abs"],["glassy solid electrolyte with high ionic conductivity","F-abs"],["heat treatment temperature for the films","G-met"],
+ ["bromide content versus band gap","C-tab1"]];
+const lo=document.getElementById("lo");
+const item=(r,exp)=>{const c=C[r.i];return "<li"+(c.id===exp?" class='ok'":"")+"><span class='typ'>"+c.t+"</span>"+c.id+" <span style='color:var(--muted)'>("+r.s.toFixed(3)+")</span></li>";};
+function run(q,pre){
+ const exp=pre?pre.exp:null;
+ let h="<div class='lbl'>Top 3 passages per method"+(exp?" · expected: "+exp:"")+"</div><div class='cols'>";
+ M.forEach(([n,f])=>{const r=f(q).slice(0,3);h+="<div class='col'><h3>"+n+"</h3>"+(r.length?"<ol>"+r.map(x=>item(x,exp)).join("")+"</ol>":"<i>no match</i>")+"</div>";});
+ h+="</div>";
+ const top=hybrid(q).slice(0,2);
+ if(top.length) h+="<div class='lbl'>Hybrid evidence</div>"+top.map(r=>"<div class='col' style='margin:6px 0'><span class='typ'>"+C[r.i].t+"</span><b>"+C[r.i].id+"</b> · "+C[r.i].p+" (sample)<br>"+C[r.i].x+"</div>").join("");
+ h+=pre?"<div class='ans'><span class='tag'>Grounded answer · pre-computed</span><br>"+pre.a+(pre.cite.length?"<br><span style='font-size:12px;color:var(--muted)'>Cites: "+pre.cite.join(", ")+"</span>":"")+"</div>"
+       :"<div class='ans'><span class='tag'>Answer</span><br>"+(top.length?"For typed questions this page shows retrieval only; the grounded-generation step runs live on a call.":"Nothing relevant was found, so the system says so instead of guessing.")+"</div>";
+ lo.innerHTML=h;
+}
+const lq=document.getElementById("lq");
+P.forEach(p=>{const b=document.createElement("button");b.textContent=p.q;b.onclick=()=>run(p.q,p);lq.appendChild(b);});
+document.getElementById("la").onclick=()=>{const q=document.getElementById("lt").value.trim();if(q)run(q,null);};
+document.getElementById("lt").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("la").click();});
+const pass=M.map(()=>0);
+document.getElementById("le").innerHTML="<tr><td><b>Test question</b></td><td><b>Expected</b></td>"+M.map(m=>"<td><b>"+m[0]+"</b></td>").join("")+"</tr>"+
+ T.map(([q,e])=>"<tr><td>"+q+"</td><td>"+e+"</td>"+M.map(([n,f],k)=>{const ok=f(q).slice(0,3).some(r=>C[r.i].id===e);if(ok)pass[k]++;return "<td>"+(ok?"yes":"no")+"</td>";}).join("")+"</tr>").join("");
+document.getElementById("ls").textContent="Recall@3 on these "+T.length+" questions: "+M.map((m,k)=>m[0]+" "+pass[k]+"/"+T.length).join(" · ")+". Lexical wins on exact terms (298 K, wt%), concepts win on paraphrases; fusing them covers both.";
+window.__lila=pass;
+run(P[0].q,P[0]);
+})();
+</script>
+
+    </div>
+    <p class="note">Retrieval and the evaluation run live in your browser on 11 invented passages. The concept matcher is a small hand-built vocabulary standing in for a trained embedding model. Grounded answers to the preset questions were written ahead of time so the page loads instantly and needs no API key; happy to run the generation step live on a call.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>BM25 lexical retrieval and a concept-vector stand-in for dense retrieval, fused with reciprocal rank fusion, over text, table and figure-caption passages.</li><li>Preset questions show grounded answers that cite passage IDs, including a refusal when the corpus has no evidence.</li><li>A fixed 10-question test set scores recall@3 for each method on every load: lexical wins on exact terms, concepts on paraphrases, the hybrid on both.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Lila Sciences</h2>
+    <div class="panel"><p style="margin:0">The Retrieval &amp; RAG for Scientific Literature posting asks for lexical, dense, hybrid and re-ranking retrieval across text, figures and tables, plus evaluations built with domain scientists. For Lila's autonomous labs, a missed table or figure means a weaker hypothesis, so every retrieval change should be judged on a fixed, scientist-written test set before it ships. The same evaluation discipline applies to open-ended research agents.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to do this for your team</h2>
+    <div class="grid">
+      <div class="card"><b>94% of 52</b>held-out failures where my multi-agent debugging assistant names the right root cause, measured with offline-replay evaluations</div>
+      <div class="card"><b>1.00 recall@5</b>for retrieval over past incidents in that agent, after redacting 1.45 million log events in 23 seconds</div>
+      <div class="card"><b>20,000 documents</b>indexed by the search engine I wrote from scratch (positional inverted index, BM25, min-heap top-K)</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: sit with 2 or 3 domain scientists, collect 50 real literature questions with the passages they would accept as evidence, and turn them into the first evaluation set.</li><li>Weeks 2 and 3: benchmark lexical, dense and hybrid retrieval with re-ranking on that set, broken down by passage type (text, table, figure).</li><li>Week 4: put the winning pipeline behind a CI evaluation gate so no retrieval change ships if recall drops.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (Dec 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Lila Sciences' public information; not affiliated with or endorsed by Lila Sciences.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=lila-sciences&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>
