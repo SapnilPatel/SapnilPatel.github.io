@@ -2,3 +2,6 @@ User-agent: *
 Allow: /
 
 Sitemap: https://sapnilpatel.github.io/sitemap-index.xml
+
+User-agent: *
+Disallow: /dash/
