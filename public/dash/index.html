@@ -114,6 +114,27 @@ main{padding:30px 40px 60px;max-width:1240px;width:100%}
 .empty{padding:26px 20px;color:var(--muted)}
 .more{display:block;width:calc(100% - 16px);margin:0 8px 10px;text-align:center;color:var(--muted);background:none;border:1px dashed var(--line);border-radius:var(--r-md);padding:8px;cursor:pointer}
 
+/* ---------- online assessments ---------- */
+.oa-alert{display:flex;align-items:center;gap:14px;padding:14px 18px;margin-bottom:18px;border-radius:var(--r-lg);background:var(--mari-wash);border:1px solid rgba(251,191,91,.35)}
+.oa-alert .ic{background:rgba(251,191,91,.18);color:var(--marigold)}
+.oa-alert b{font-weight:800}
+.oa{margin-top:18px}
+.oa-body{display:grid;grid-template-columns:260px 1fr;gap:0}
+.oa-stats{display:grid;grid-template-rows:repeat(3,1fr);border-right:1px solid var(--line-soft);padding:8px 0 14px}
+.oa-stat{padding:10px 20px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.oa-stat .k{color:var(--muted);font-weight:600;font-size:13px}
+.oa-stat .v{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.oa-stat.todo .v{color:var(--marigold)}
+.oa-stat.done .v{color:var(--mint)}
+.oa-list{list-style:none;margin:0;padding:8px 10px 12px}
+.oa-list li{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:10px;border-radius:var(--r-md)}
+.oa-list li+li{border-top:1px solid var(--line-soft)}
+.oa-list .when{color:var(--faint);font-size:12px;margin-top:2px}
+.pill{font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.p-todo{background:var(--mari-wash);color:var(--marigold)}.p-done{background:var(--mint-wash);color:var(--mint)}
+.p-pass{background:rgba(110,231,168,.13);color:var(--good)}.p-fail{background:var(--bad-wash);color:var(--bad)}
+@media (max-width:980px){.oa-body{grid-template-columns:1fr}.oa-stats{grid-template-rows:none;grid-template-columns:repeat(3,1fr);border-right:0;border-bottom:1px solid var(--line-soft)}.oa-stat{flex-direction:column;gap:0;padding:10px 14px}}
+
 /* ---------- week ---------- */
 .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line-soft);border-radius:var(--r-md);overflow:hidden;margin:14px 20px 6px}
 .kpi{background:var(--surface);padding:14px 14px 12px}
@@ -229,6 +250,8 @@ main{padding:30px 40px 60px;max-width:1240px;width:100%}
   <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></symbol>
   <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
   <symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.5-2.5z"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></symbol>
+  <symbol id="i-q" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.7-2.5 2-2.5 3.5M12 17h.01"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/></symbol>
   <symbol id="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#0E1422" stroke="#263249"/><path d="M7 20l9 5 9-5" stroke="#5EEAD4" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 14l9 5 9-5-9-5z" fill="#A5B4FC"/></symbol>
@@ -270,10 +293,15 @@ main{padding:30px 40px 60px;max-width:1240px;width:100%}
         <div><h1 class="hello" id="hello"></h1><p class="sub" id="helloSub"></p></div>
         <div class="tools"><a class="btn" id="trackerLink" target="_blank" rel="noopener">Open tracker</a></div>
       </div>
+      <div id="oaAlert"></div>
       <div class="panel flow reveal">
         <div class="flow-head"><h2>Where every job is</h2><span class="hint" id="flowHint"></span></div>
         <svg id="flowSvg" viewBox="0 0 1100 230" role="img" aria-label="Jobs at each stage"></svg>
         <div class="flow-legend" id="flowLegend"></div>
+      </div>
+      <div class="panel oa" id="oaPanel">
+        <div class="panel-h"><h2>Online assessments</h2><span class="hint" id="oaHint"></span></div>
+        <div class="oa-body"><div class="oa-stats" id="oaStats"></div><ul class="oa-list" id="oaList"></ul></div>
       </div>
       <div class="grid g-today">
         <div class="panel">
@@ -364,15 +392,16 @@ let BOX = null;
 async function loadBox(){ const r = await fetch('data.enc.json?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) throw new Error('no data'); return r.json(); }
 async function unlock(pass, remember){
   const btn = $('#unlockBtn'); btn.disabled = true; btn.textContent = 'Decrypting…'; $('#lockErr').textContent = '';
+  let data = null;
   try {
     BOX = BOX || await loadBox();
-    const data = await decrypt(pass, BOX);
+    data = await decrypt(pass, BOX);
     if (remember) store.set('layer_pass', pass); else store.del('layer_pass');
-    start(data);
   } catch(e){
     $('#lockErr').textContent = BOX ? 'That passphrase does not open this data. Check it and try again.' : 'The data file could not be loaded. Refresh the page in a minute.';
     store.del('layer_pass');
   } finally { btn.disabled = false; btn.textContent = 'Unlock'; }
+  if (data) { try { start(data); } catch(e){ console.error(e); $('#lock').style.display = ''; $('#app').classList.remove('on'); $('#lockErr').textContent = 'Unlocked, but the page could not show this data (' + e.message + '). Tell Claude this message.'; } }
 }
 $('#lockForm').addEventListener('submit', e => { e.preventDefault(); unlock($('#pw').value, $('#remember').checked); });
 $('#lockBtn').addEventListener('click', () => { store.del('layer_pass'); location.hash=''; location.reload(); });
@@ -412,9 +441,11 @@ window.addEventListener('hashchange', route);
 /* ---------- today ---------- */
 function todoItems(){
   const out = [];
+  (D.assessments||[]).filter(a => a.status === 'to do').sort((x,y) => String(x.deadline||'9').localeCompare(String(y.deadline||'9'))).forEach(a => out.push({k:'promise', icon:'i-code', t:`Complete the ${a.company} online assessment`, s:`${a.role && !/to confirm/.test(a.role) ? a.role + ' · ' : ''}${a.deadline ? 'due ' + fmtDay(a.deadline) : 'received ' + fmtDay(a.invited_on)}`, co:a.company, links:[['Find the email','https://mail.google.com/mail/u/1/#search/' + encodeURIComponent(a.company + ' assessment')]]}));
+  (D.unmatched||[]).forEach(u => out.push({k:'ref', icon:'i-q', t:`Which ${u.company_guess} role was this ${u.kind === 'OA' ? 'assessment' : u.kind.toLowerCase()} email about?`, s:`${u.subject} · ${fmtDay(u.date)}`, co:u.company_guess, links:[['Open email','https://mail.google.com/mail/u/1/#all/' + encodeURIComponent(u.thread_id)]]}));
   C.filter(c => c.status === 'Replied - your turn').forEach(c => out.push({k:'reply', icon:'i-reply', t:`Reply to ${c.name || 'them'} at ${c.company}`, s:`${c.title || ''} replied ${ago(c.reply_date)}`, co:c.company, links:[['Open Gmail','https://mail.google.com/mail/u/1/#inbox']]}));
   A.filter(a => ['Interview','OA','Offer'].includes(a.outcome) && inDays(a.outcome_date, 0, 15)).forEach(a => out.push({k:'prep', icon:'i-star', t:`Prepare: ${a.outcome === 'OA' ? 'online assessment' : a.outcome.toLowerCase()} at ${a.company}`, s:a.title + ' · ' + ago(a.outcome_date), co:a.company, links:[['Prep sheet', `https://github.com/${D.repo}/blob/main/history/companies/${slug(a.company)}.md`]]}));
-  (D.promises||[]).filter(p => (p.status||'open') === 'open' && d(p.due) && (d(p.due) - today)/DAY <= 3).forEach(p => out.push({k:'promise', icon:'i-clock', t:p.what, s:`${p.company} · due ${fmtDay(p.due)}`, co:p.company, links:[]}));
+  (D.promises||[]).filter(p => (p.status||'open') === 'open' && !/online assessment/i.test(p.what) && d(p.due) && (d(p.due) - today)/DAY <= 3).forEach(p => out.push({k:'promise', icon:'i-clock', t:p.what, s:`${p.company} · due ${fmtDay(p.due)}`, co:p.company, links:[]}));
   C.filter(c => c.status === 'Draft ready - send').forEach(c => out.push({k:'send', icon:'i-send', t:`Send the email draft to ${c.name || c.company}`, s:`${c.company}${c.title ? ' · ' + c.title : ''}`, co:c.company, links:[['Drafts','https://mail.google.com/mail/u/1/#drafts']]}));
   (D.referrals||[]).filter(r => r.status === 'to ask').forEach(r => out.push({k:'ref', icon:'i-user', t:`Ask ${r.name} for a referral`, s:`${r.company}${r.relation ? ' · ' + r.relation : ''}`, co:r.company, links: r.profile_link ? [['Profile', r.profile_link]] : []}));
   A.filter(a => a.demo_status === 'fix').forEach(a => out.push({k:'fix', icon:'i-wrench', t:`Fix the demo page for ${a.company}`, s:a.title, co:a.company, links: a.demo_link ? [['Demo', a.demo_link]] : []}));
@@ -443,7 +474,7 @@ function renderToday(){
   $('#helloSub').innerHTML = (parts.length ? parts.join(' and ') + '. ' : 'All caught up. ') + 'Goal: an offer closed in January 2027.';
   $('#navTodo').textContent = urgent || '';
   $('#todoHint').textContent = todoAll.length ? todoAll.length + ' open' : '';
-  renderTodo(); renderFlow(); renderWeek();
+  renderTodo(); renderFlow(); renderWeek(); renderOA();
 }
 function renderFlow(){
   const counts = STAGES.map(s => A.filter(s.test).length);
@@ -501,6 +532,22 @@ function renderWeek(){
   $('#weeksSvg').innerHTML = s;
 }
 
+function renderOA(){
+  const as = (D.assessments||[]).slice().sort((a,b) => String(b.invited_on||b.completed_on||'').localeCompare(String(a.invited_on||a.completed_on||'')));
+  const todo = as.filter(a => a.status === 'to do'), done = as.filter(a => a.status !== 'to do');
+  const passed = as.filter(a => a.result === 'passed').length;
+  $('#oaStats').innerHTML = `<div class="oa-stat"><span class="k">Received</span><span class="v">${as.length}</span></div>
+    <div class="oa-stat done"><span class="k">Completed</span><span class="v">${done.length}</span></div>
+    <div class="oa-stat todo"><span class="k">To do</span><span class="v">${todo.length}</span></div>`;
+  $('#oaHint').textContent = as.length ? (passed ? passed + ' passed so far' : 'results arrive by email') : '';
+  const pill = a => a.status === 'to do' ? '<span class="pill p-todo">To do</span>' : a.result === 'passed' || a.status === 'passed' ? '<span class="pill p-pass">Passed</span>' : a.result === 'not passed' || a.status === 'not passed' ? '<span class="pill p-fail">Not passed</span>' : '<span class="pill p-done">Completed</span>';
+  $('#oaList').innerHTML = as.length ? as.map(a => `<li><div><div class="t1">${esc(a.company)}${a.role && !/to confirm/.test(a.role) ? ' <span class="t2">' + esc(a.role) + '</span>' : ''}</div>
+      <div class="when">${a.invited_on ? 'Received ' + esc(fmtDay(a.invited_on)) : ''}${a.deadline && a.status === 'to do' ? ' · due ' + esc(fmtDay(a.deadline)) : ''}${a.completed_on ? ' · completed ' + esc(fmtDay(a.completed_on)) : ''}</div></div>${pill(a)}</li>`).join('')
+    : '<li style="display:block"><div class="t2">No online assessments yet. Invites are picked up from your inbox automatically and show here with their deadline.</div></li>';
+  const next = todo.slice().sort((a,b) => String(a.deadline||'9').localeCompare(String(b.deadline||'9')))[0];
+  $('#oaAlert').innerHTML = next ? `<div class="oa-alert" role="status"><span class="ic"><svg><use href="#i-code"/></svg></span><div><b>You have ${todo.length === 1 ? 'an online assessment' : todo.length + ' online assessments'} to complete.</b> <span class="t2">Next: ${esc(next.company)}${next.deadline ? ', due ' + esc(fmtDay(next.deadline)) : ', received ' + esc(fmtDay(next.invited_on))}.</span></div></div>` : '';
+}
+
 /* ---------- pipeline ---------- */
 const COLS = [
   {label:'Resume ready', color:'var(--faint)', test:a => a.status === 'Ready to apply'},
@@ -542,6 +589,7 @@ function companies(){
   C.forEach(c => { const b = box(c.company); b && b.contacts.push(c); });
   (D.referrals||[]).forEach(r => { const b = box(r.company); b && b.refs.push(r); });
   (D.promises||[]).forEach(p => { const b = box(p.company); b && b.promises.push(p); });
+  (D.assessments||[]).forEach(a => box(a.company));
   return Object.values(m);
 }
 function coState(c){
@@ -580,6 +628,7 @@ function openCompany(name){
   });
   c.contacts.forEach(x => { if (x.first_sent_date) ev.push([x.first_sent_date, `Emailed ${x.name || 'contact'}${x.title ? ', ' + x.title : ''}`, '']); });
   c.promises.forEach(p => ev.push([p.due, `Promise: ${p.what}`, 'warn']));
+  (D.assessments||[]).filter(a => key(a.company) === key(c.name)).forEach(a => { if (a.invited_on) ev.push([a.invited_on, `Online assessment received${a.role && !/to confirm/.test(a.role) ? ': ' + a.role : ''}`, 'warn']); if (a.completed_on) ev.push([a.completed_on, 'Online assessment completed', 'good']); });
   ev.sort((a,b) => String(b[0]).localeCompare(String(a[0])));
   const links = c.apps.map(a => { const b = [a.url && `<a class="btn sm" href="${esc(a.url)}" target="_blank" rel="noopener">Posting</a>`, a.resume_link && `<a class="btn sm" href="${esc(a.resume_link)}" target="_blank" rel="noopener">Resume</a>`, a.cover_letter_link && `<a class="btn sm" href="${esc(a.cover_letter_link)}" target="_blank" rel="noopener">Letter</a>`].filter(Boolean);
     return b.length ? `<div style="margin-bottom:10px"><div class="t1" style="font-size:13px">${esc(a.title)}</div><div class="acts" style="margin-top:6px">${b.join('')}</div></div>` : ''; }).join('');
