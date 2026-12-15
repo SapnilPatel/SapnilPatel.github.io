@@ -563,6 +563,7 @@ function renderOA(){
 /* ---------- pipeline ---------- */
 const COLS = [
   {label:'Resume ready', color:'var(--faint)', test:a => a.status === 'Ready to apply'},
+  {label:'Spotted, not started', color:'var(--line)', test:a => a.status === 'Found'},
   {label:'Applied', color:'var(--iris)', test:a => a.status === 'Applied'},
   {label:'Outreach running', color:'var(--iris)', test:a => a.status === 'Outreach running'},
   {label:'Replied', color:'var(--mint)', test:a => a.status === 'Replied - your turn'},
@@ -631,10 +632,11 @@ function openCompany(name){
   $('#drTitle').textContent = c.name; $('#drSub').textContent = coState(c)[0];
   const ev = [];
   c.apps.forEach(a => {
-    if (a.date_found) ev.push([a.date_found, `Found: ${a.title}`, '']);
+    if (a.date_found) ev.push([a.date_found, a.applied_date ? `Job scout spotted the posting: ${a.title}` : `Job scout spotted this posting (you haven't applied): ${a.title}`, '']);
     if (a.resume_built) ev.push([a.resume_built, `Resume built (${a.resume_variant || ''}${a.ats_coverage ? ', ' + a.ats_coverage + '% keyword match' : ''})${a.resume_projects ? ' · projects: ' + a.resume_projects : ''}`, '']);
     if (a.applied_date) ev.push([a.applied_date, `Applied: ${a.title}`, '']);
     if (a.reply_date) ev.push([a.reply_date, 'Reply received', 'good']);
+    if (a.status === 'Rejected' && !a.outcome_date) ev.push([a.applied_date || a.date_found, `Rejected: ${a.title} (date not recorded)`, 'bad']);
     if (a.outcome && a.outcome_date) { const days = d(a.applied_date) ? Math.round((d(a.outcome_date) - d(a.applied_date))/DAY) : null;
       ev.push([a.outcome_date, `${a.outcome === 'OA' ? 'Online assessment' : a.outcome}${days != null ? ` ${days} days after applying` : ''}${a.outcome === 'Rejected' && days != null ? (days <= 2 ? ' (automated screen)' : ' (a person reviewed it)') : ''}`, a.outcome === 'Rejected' ? 'bad' : 'good']); }
   });
