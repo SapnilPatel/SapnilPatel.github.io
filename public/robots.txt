@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /dash/
 
 Sitemap: https://sapnilpatel.github.io/sitemap-index.xml
