@@ -275,6 +275,7 @@ main{padding:30px 40px 60px;max-width:1240px;width:100%}
     <div class="brand"><svg width="28" height="28"><use href="#logo"/></svg><span class="lbl">Layer</span></div>
     <nav class="nav" aria-label="Sections">
       <a href="#today" data-v="today"><svg><use href="#i-today"/></svg><span class="lbl">Today</span><span class="count" id="navTodo"></span></a>
+      <a href="#assessments" data-v="assessments"><svg><use href="#i-code"/></svg><span class="lbl">Assessments</span><span class="count" id="navOa"></span></a>
       <a href="#pipeline" data-v="pipeline"><svg><use href="#i-pipe"/></svg><span class="lbl">Pipeline</span></a>
       <a href="#companies" data-v="companies"><svg><use href="#i-co"/></svg><span class="lbl">Companies</span></a>
       <a href="#learning" data-v="learning"><svg><use href="#i-learn"/></svg><span class="lbl">Learning</span></a>
@@ -316,6 +317,13 @@ main{padding:30px 40px 60px;max-width:1240px;width:100%}
           <div class="flow-legend" style="padding:0 20px 18px;margin:0"><span><i class="sw" style="background:var(--iris)"></i>Applied</span><span><i class="sw" style="background:var(--mint)"></i>Replies and interviews</span></div>
         </div>
       </div>
+    </section>
+
+    <!-- ASSESSMENTS -->
+    <section class="view" id="v-assessments">
+      <div class="topbar"><div><h1 class="hello">Online assessments</h1><p class="sub">Every assessment you've been sent: when it arrived, its deadline, when you finished it, and how it went. Invites and "thank you for completing" emails are picked up from your inbox; anything you tell Claude is added too.</p></div></div>
+      <div id="oaAlert2"></div>
+      <div class="panel"><div class="oa-body"><div class="oa-stats" id="oaStats2"></div><ul class="oa-list" id="oaList2"></ul></div></div>
     </section>
 
     <!-- PIPELINE -->
@@ -431,7 +439,7 @@ function start(data){
 }
 function route(){
   const v = (location.hash || '#today').slice(1);
-  const ok = ['today','pipeline','companies','learning','system'].includes(v) ? v : 'today';
+  const ok = ['today','assessments','pipeline','companies','learning','system'].includes(v) ? v : 'today';
   $$('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + ok));
   $$('.nav a').forEach(x => x.classList.toggle('on', x.dataset.v === ok));
   window.scrollTo(0,0);
@@ -536,16 +544,20 @@ function renderOA(){
   const as = (D.assessments||[]).slice().sort((a,b) => String(b.invited_on||b.completed_on||'').localeCompare(String(a.invited_on||a.completed_on||'')));
   const todo = as.filter(a => a.status === 'to do'), done = as.filter(a => a.status !== 'to do');
   const passed = as.filter(a => a.result === 'passed').length;
-  $('#oaStats').innerHTML = `<div class="oa-stat"><span class="k">Received</span><span class="v">${as.length}</span></div>
+  const statsHtml = `<div class="oa-stat"><span class="k">Received</span><span class="v">${as.length}</span></div>
     <div class="oa-stat done"><span class="k">Completed</span><span class="v">${done.length}</span></div>
     <div class="oa-stat todo"><span class="k">To do</span><span class="v">${todo.length}</span></div>`;
   $('#oaHint').textContent = as.length ? (passed ? passed + ' passed so far' : 'results arrive by email') : '';
   const pill = a => a.status === 'to do' ? '<span class="pill p-todo">To do</span>' : a.result === 'passed' || a.status === 'passed' ? '<span class="pill p-pass">Passed</span>' : a.result === 'not passed' || a.status === 'not passed' ? '<span class="pill p-fail">Not passed</span>' : '<span class="pill p-done">Completed</span>';
-  $('#oaList').innerHTML = as.length ? as.map(a => `<li><div><div class="t1">${esc(a.company)}${a.role && !/to confirm/.test(a.role) ? ' <span class="t2">' + esc(a.role) + '</span>' : ''}</div>
+  const listHtml = as.length ? as.map(a => `<li><div><div class="t1">${esc(a.company)}${a.role && !/to confirm/.test(a.role) ? ' <span class="t2">' + esc(a.role) + '</span>' : ''}</div>
       <div class="when">${a.invited_on ? 'Received ' + esc(fmtDay(a.invited_on)) : ''}${a.deadline && a.status === 'to do' ? ' · due ' + esc(fmtDay(a.deadline)) : ''}${a.completed_on ? ' · completed ' + esc(fmtDay(a.completed_on)) : ''}</div></div>${pill(a)}</li>`).join('')
     : '<li style="display:block"><div class="t2">No online assessments yet. Invites are picked up from your inbox automatically and show here with their deadline.</div></li>';
   const next = todo.slice().sort((a,b) => String(a.deadline||'9').localeCompare(String(b.deadline||'9')))[0];
-  $('#oaAlert').innerHTML = next ? `<div class="oa-alert" role="status"><span class="ic"><svg><use href="#i-code"/></svg></span><div><b>You have ${todo.length === 1 ? 'an online assessment' : todo.length + ' online assessments'} to complete.</b> <span class="t2">Next: ${esc(next.company)}${next.deadline ? ', due ' + esc(fmtDay(next.deadline)) : ', received ' + esc(fmtDay(next.invited_on))}.</span></div></div>` : '';
+  const alertHtml = next ? `<div class="oa-alert" role="status"><span class="ic"><svg><use href="#i-code"/></svg></span><div><b>You have ${todo.length === 1 ? 'an online assessment' : todo.length + ' online assessments'} to complete.</b> <span class="t2">Next: ${esc(next.company)}${next.deadline ? ', due ' + esc(fmtDay(next.deadline)) : ', received ' + esc(fmtDay(next.invited_on))}.</span></div></div>` : '';
+  $('#oaStats').innerHTML = statsHtml; $('#oaStats2').innerHTML = statsHtml;
+  $('#oaList').innerHTML = listHtml; $('#oaList2').innerHTML = listHtml;
+  $('#oaAlert').innerHTML = alertHtml; $('#oaAlert2').innerHTML = alertHtml;
+  $('#navOa').textContent = todo.length || '';
 }
 
 /* ---------- pipeline ---------- */
