@@ -129,7 +129,7 @@ function run(q,pre){
  const top=hybrid(q).slice(0,2);
  if(top.length) h+="<div class='lbl'>Hybrid evidence</div>"+top.map(r=>"<div class='col' style='margin:6px 0'><span class='typ'>"+C[r.i].t+"</span><b>"+C[r.i].id+"</b> · "+C[r.i].p+" (sample)<br>"+C[r.i].x+"</div>").join("");
  h+=pre?"<div class='ans'><span class='tag'>Grounded answer · pre-computed</span><br>"+pre.a+(pre.cite.length?"<br><span style='font-size:12px;color:var(--muted)'>Cites: "+pre.cite.join(", ")+"</span>":"")+"</div>"
-       :"<div class='ans'><span class='tag'>Answer</span><br>"+(top.length?"For typed questions this page shows retrieval only; the grounded-generation step runs live on a call.":"Nothing relevant was found, so the system says so instead of guessing.")+"</div>";
+       :"<div class='ans'><span class='tag'>Answer</span><br>"+(top.length?"For typed questions this page shows retrieval only; the grounded-generation step is left out so no API key is needed.":"Nothing relevant was found, so the system says so instead of guessing.")+"</div>";
  lo.innerHTML=h;
 }
 const lq=document.getElementById("lq");
@@ -146,7 +146,7 @@ run(P[0].q,P[0]);
 </script>
 
     </div>
-    <p class="note">Retrieval and the evaluation run live in your browser on 11 invented passages. The concept matcher is a small hand-built vocabulary standing in for a trained embedding model. Grounded answers to the preset questions were written ahead of time so the page loads instantly and needs no API key; happy to run the generation step live on a call.</p>
+    <p class="note">Retrieval and the evaluation run live in your browser on 11 invented passages. The concept matcher is a small hand-built vocabulary standing in for a trained embedding model. Grounded answers to the preset questions were written ahead of time so the page loads instantly and needs no API key; the generation step can be switched on with an API key.</p>
   </section>
 
   <section>

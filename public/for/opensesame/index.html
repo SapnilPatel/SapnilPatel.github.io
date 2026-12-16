@@ -98,7 +98,7 @@ function show(q,preset){
   let h="<div class='lbl'>Retrieved passages (live BM25, relevance score 2.0 or higher)</div>";
   h+=hits.length?hits.map(r=>"<div class='hit'><div class='src'>"+docs[r.i].id+" · "+docs[r.i].title+" · score "+r.s.toFixed(2)+"</div>"+docs[r.i].text+"</div>").join(""):"<div class='hit'>No passage cleared the relevance threshold.</div>";
   if(preset) h+="<div class='ans'><span class='tag'>Answer · pre-computed</span><br>"+preset.a+(preset.cite.length?"<br><span class='src' style='font-size:12px;color:var(--muted)'>Cites: "+preset.cite.join(", ")+"</span>":"")+"</div>";
-  else h+="<div class='ans'><span class='tag'>Answer</span><br>"+(hits.length?"For typed questions this page shows retrieval only; the LLM answer step runs live on a call.":"Nothing relevant was found, so the assistant would say so instead of guessing.")+"</div>";
+  else h+="<div class='ans'><span class='tag'>Answer</span><br>"+(hits.length?"For typed questions this page shows retrieval only; the LLM answer step is left out so no API key is needed.":"Nothing relevant was found, so the assistant would say so instead of guessing.")+"</div>";
   out.innerHTML=h;
 }
 const pr=document.getElementById("os-presets");
@@ -116,7 +116,7 @@ show(presets[0].q,presets[0]);
 </script>
 
     </div>
-    <p class="note">Retrieval and the evaluation run live in your browser on 8 invented sample docs. Answers to the preset questions were written ahead of time so the page loads instantly and needs no API key; happy to run the LLM step live on a call.</p>
+    <p class="note">Retrieval and the evaluation run live in your browser on 8 invented sample docs. Answers to the preset questions were written ahead of time so the page loads instantly and needs no API key; the LLM step can be switched on with an API key.</p>
   </section>
 
   <section>
