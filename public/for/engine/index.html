@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>Routing new business sign-ups to the right rep — built by Sapnil for Engine</title>
+<meta name="description" content="A working sign-up router for a GTM team: CRM dedupe by domain, travel-intent scoring, routing to sales, groups or self-serve, and an AI first touch a rep approves before it goes out.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Engine · December 2026</p>
+  <h1>Routing new business sign-ups to the right rep</h1>
+  <p class="lede">A working sign-up router for a GTM team: CRM dedupe by domain, travel-intent scoring, routing to sales, groups or self-serve, and an AI first touch a rep approves before it goes out.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      <style>
+  .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0}
+  table.t{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+  table.t th,table.t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+  table.t th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  table.t tr.sel td{background:var(--accent-soft)}
+  table.t tbody tr{cursor:pointer}
+  .pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+  .ok{background:#dff3e8;color:#1f7a4d}.warn{background:#fdf0d5;color:#8a5a00}.bad{background:#fbe1e1;color:#a12c2c}.inf{background:var(--accent-soft);color:var(--accent)}
+  @media (prefers-color-scheme: dark){.ok{background:#173b2a;color:#7fd6a6}.warn{background:#3d2f12;color:#f0c46a}.bad{background:#401c1c;color:#f19a9a}}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+  .stat{flex:1 1 110px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+  .stat b{display:block;font-size:20px}
+  .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  button.b{font:inherit;font-size:15px;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+  button.b.sec{background:var(--panel);color:var(--accent)}
+  button.b:disabled{opacity:.45;cursor:default}
+  .en-card{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;font-size:14px}
+  .en-card ul{margin:4px 0 8px}
+  .en-draft{background:var(--accent-soft);border-radius:8px;padding:10px;white-space:pre-wrap;font-size:14px}
+  details{margin-top:12px} summary{cursor:pointer;font-weight:600}
+  .rng{display:flex;align-items:center;gap:8px;font-size:14px;flex-wrap:wrap}
+</style>
+<p style="margin-top:0"><b>Scenario (sample data):</b> a morning's new business sign-ups land in the CRM. Most should stay self-serve; a few deserve a person today. The router below enriches each account, matches it against existing CRM accounts by domain (so a second traveler from a known company never becomes a duplicate lead), scores travel intent, routes it, and prepares a first touch that a rep approves before anything is sent.</p>
+<div class="rng"><label for="en-thr">Sales-assist threshold:</label><input type="range" id="en-thr" min="30" max="80" step="5" value="55"><b id="en-thrv">55</b><span class="note" style="margin:0">(move it and re-run to see the trade-off)</span></div>
+<div class="row">
+  <button class="b" id="en-run">Route sign-ups</button>
+  <button class="b sec" id="en-again" disabled>Run it again</button>
+  <span class="note" id="en-msg" style="margin:0">Nothing routed yet.</span>
+</div>
+<div class="row" id="en-stats"></div>
+<div class="tw"><table class="t" id="en-out" style="min-width:0"><thead><tr><th>Sign-up</th><th>Score</th><th>Route and owner</th></tr></thead><tbody><tr><td colspan="3" style="color:var(--muted)">Press "Route sign-ups", then tap a row.</td></tr></tbody></table></div>
+<div id="en-detail"></div>
+<details><summary>Scoring rules</summary>
+<div class="tw"><table class="t" style="min-width:420px"><thead><tr><th>Signal</th><th>Points</th></tr></thead><tbody>
+<tr><td>Field-heavy industry (construction, energy, field services, live events, sports)</td><td>+25</td></tr>
+<tr><td>Employees: 50–199 / 200–999 / 1,000+</td><td>+10 / +20 / +30</td></tr>
+<tr><td>Searched a group room block at sign-up</td><td>+20</td></tr>
+<tr><td>Booked in first 24 hours</td><td>+10</td></tr>
+<tr><td>Personal email domain</td><td>−20</td></tr>
+<tr><td colspan="2">Domain already in CRM → attach to that account and notify its owner; never a new lead. Group-block searches route to a groups specialist.</td></tr>
+</tbody></table></div></details>
+<details><summary>The router code (runs in this page)</summary><pre id="en-code"></pre></details>
+<script>
+(function(){
+const crm={"ridgelinebuilders.com":{account:"Ridgeline Builders",owner:"Maya (AE)"}};
+const signups=[
+ {id:"S-101",name:"Dana Ortiz",company:"Ridgeline Builders",domain:"ridgelinebuilders.com",industry:"construction",emp:340,group:false,booked:true},
+ {id:"S-102",name:"Priya Nair",company:"Canyon Wind Services",domain:"canyonwind.co",industry:"energy",emp:1200,group:false,booked:true},
+ {id:"S-103",name:"Leo Grant",company:"Brightside Dental",domain:"brightsidedental.com",industry:"healthcare",emp:35,group:false,booked:false},
+ {id:"S-104",name:"Ana Ruiz",company:"Summit Stage Co.",domain:"summitstage.com",industry:"live events",emp:120,group:true,booked:false},
+ {id:"S-105",name:"Tom Becker",company:"(none given)",domain:"gmail.com",industry:"unknown",emp:1,group:false,booked:true},
+ {id:"S-106",name:"Grace Kim",company:"Northfork Field Services",domain:"northforkfs.com",industry:"field services",emp:85,group:false,booked:true},
+ {id:"S-107",name:"Raj Mehta",company:"Ledgerly Software",domain:"ledgerly.io",industry:"software",emp:210,group:false,booked:false}];
+const FIELD=new Set(["construction","energy","field services","live events","sports"]);
+const PERSONAL=new Set(["gmail.com","yahoo.com","outlook.com","icloud.com"]);
+const REPS=["Jordan (AE)","Sam (AE)"];
+function score(s){const why=[];let p=0;
+  if(FIELD.has(s.industry)){p+=25;why.push("field-heavy industry: "+s.industry+" (+25)");}
+  const e=s.emp>=1000?30:s.emp>=200?20:s.emp>=50?10:0; if(e){p+=e;why.push(s.emp.toLocaleString("en-US")+" employees (+"+e+")");}
+  if(s.group){p+=20;why.push("searched a group room block (+20)");}
+  if(s.booked){p+=10;why.push("booked within 24 hours (+10)");}
+  if(PERSONAL.has(s.domain)){p-=20;why.push("personal email domain (−20)");}
+  return {p:Math.max(p,0),why};}
+function route(signups,threshold,state){
+  const out=[];
+  for(const s of signups){
+    const {p,why}=score(s), known=crm[s.domain];
+    let r,owner,cls;
+    if(known){r="Attach to existing account";owner=known.owner;cls="inf";}
+    else if(s.group){r="Groups specialist";owner="Groups desk";cls="warn";}
+    else if(p>=threshold){r="Sales-assist";cls="ok";
+      owner=state.assigned[s.id]||(state.assigned[s.id]=REPS[state.rr++%REPS.length]);}
+    else {r="Self-serve nurture";owner="Automated";cls="";}
+    out.push({s,p,why,r,owner,cls});
+  }
+  return out;}
+const drafts={
+ "S-101":"Hi Maya, Dana Ortiz from Ridgeline Builders (your account) just created a traveler login and booked within a day. Worth a check-in on whether their other crews should be added under the same company account.",
+ "S-102":"Hi Priya, thanks for setting up Canyon Wind Services on Engine. Teams that send technicians to remote sites usually care about two things: rooms near the job and one invoice at month end. If it helps, I can set up your travel policy and consolidated billing so your site leads can book on their own.",
+ "S-104":"Hi Ana, I saw you searched for a room block for Summit Stage Co. A groups specialist can quote the block and handle the rooming list, so your crew lead does not have to book rooms one by one. Reply with dates and headcount and we will take it from there.",
+ "S-106":"Hi Grace, welcome to Engine. With 85 people at Northfork Field Services and a booking already made on day one, you may want company-wide policies and one monthly invoice instead of expense reports. Happy to set that up for your team."};
+const state={assigned:{},rr:0,notified:new Set()};
+let rows=[];
+function run(){
+  const thr=+document.getElementById("en-thr").value;
+  rows=route(signups,thr,state);
+  let newAssign=0;
+  for(const r of rows){if(r.r!=="Self-serve nurture"&&!state.notified.has(r.s.id+"|"+r.r)){state.notified.add(r.s.id+"|"+r.r);newAssign++;}}
+  const tb=document.querySelector("#en-out tbody");tb.innerHTML="";
+  rows.forEach((r,i)=>{const tr=document.createElement("tr");
+    tr.innerHTML="<td><b>"+r.s.company+"</b><br><span style='color:var(--muted);font-size:12px'>"+r.s.domain+" · "+r.s.industry+", "+r.s.emp.toLocaleString("en-US")+" emp."+(r.s.group?", group search":"")+"</span></td><td>"+r.p+"</td><td><span class='pill "+r.cls+"' style='white-space:normal'>"+r.r+"</span><br><span style='font-size:12px;color:var(--muted)'>"+r.owner+"</span></td>";
+    tr.onclick=()=>detail(i);tb.appendChild(tr);});
+  const c=k=>rows.filter(r=>r.r===k).length;
+  document.getElementById("en-stats").innerHTML=[["Sign-ups",rows.length],["Sales-assist",c("Sales-assist")],["Groups",c("Groups specialist")],["Existing accounts",c("Attach to existing account")],["Self-serve",c("Self-serve nurture")]]
+    .map(([l,v])=>"<div class='stat'><span class='lbl'>"+l+"</span><b>"+v+"</b></div>").join("");
+  document.getElementById("en-msg").textContent=newAssign+" new owner notification(s) this run"+(newAssign===0?" — re-run is idempotent, no rep is pinged twice.":".");
+  document.getElementById("en-again").disabled=false;
+  detail(rows.findIndex(r=>r.r==="Sales-assist")>=0?rows.findIndex(r=>r.r==="Sales-assist"):0);
+}
+function detail(i){const r=rows[i];if(!r)return;
+  document.querySelectorAll("#en-out tbody tr").forEach((tr,j)=>tr.classList.toggle("sel",j===i));
+  const d=drafts[r.s.id];
+  document.getElementById("en-detail").innerHTML="<div class='en-card'><div class='lbl'>Why "+r.s.company+" → "+r.r+"</div><ul>"+
+   (r.why.length?r.why.map(w=>"<li>"+w+"</li>").join(""):"<li>no strong signals</li>")+(crm[r.s.domain]?"<li>domain matches CRM account "+crm[r.s.domain].account+"</li>":"")+"</ul>"+
+   (d&&r.r!=="Self-serve nurture"?"<div class='lbl'>First touch draft (pre-computed AI, waits for rep approval)</div><div class='en-draft' id='en-d'>"+d+"</div><div class='row'><button class='b' id='en-ap'>Approve</button><button class='b sec' id='en-rj'>Send back</button><span class='note' id='en-st' style='margin:0'>Pending review.</span></div>"
+     :"<div class='note'>"+(r.r==="Self-serve nurture"?"Stays in the automated self-serve track; no rep time spent.":"No draft for this route.")+"</div>")+"</div>";
+  const ap=document.getElementById("en-ap"); if(ap){ap.onclick=()=>{document.getElementById("en-st").textContent="Approved by rep, logged on the CRM activity timeline.";ap.disabled=true;};
+    document.getElementById("en-rj").onclick=()=>{document.getElementById("en-st").textContent="Sent back with a note; nothing was sent to the customer.";ap.disabled=true;};}
+}
+document.getElementById("en-thr").oninput=e=>document.getElementById("en-thrv").textContent=e.target.value;
+document.getElementById("en-run").onclick=run; document.getElementById("en-again").onclick=run;
+document.getElementById("en-code").textContent=score.toString()+"\n\n"+route.toString();
+})();
+</script>
+
+    </div>
+    <p class="note">All companies and people are invented sample data. Scoring, routing, dedupe and owner assignment run live in your browser; the first-touch drafts were generated ahead of time so the page loads instantly and needs no API key.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>Scores each sign-up on travel intent (field-heavy industry, company size, a group room-block search, an early booking) and shows the reasons behind every score.</li><li>Routes it to sales-assist, the groups desk, an existing account's owner or self-serve nurture, with round-robin assignment that stays stable on re-runs so no rep is pinged twice.</li><li>Prepares a first-touch draft for routed accounts that waits for a rep to approve or send back; nothing reaches a customer without a person.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Engine</h2>
+    <div class="panel"><p style="margin:0">Engine says 40,000+ businesses use it, with no contracts or setup costs, so most accounts start self-serve and the GTM team's leverage is spotting the few that need a person today. The GTM Engineering role builds internal AI tools for pipeline generation and deal execution alongside Sales, Customer Success and Revenue Operations. A router like this, plus rep-approved drafts, is the kind of tool that turns a sign-up feed into pipeline without adding noise for reps.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to build this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>2 live systems</b>(Apollo, Microsoft 365) connected through MCP to the production outreach agent I deployed for a VP: it researches prospects and drafts each email</div>
+      <div class="card"><b>4 hours/day</b>of manual work removed by my Python pipeline that generates 100% of a company's rental agreements ($22,000 a year)</div>
+      <div class="card"><b>90%</b>query accuracy from the LLM text-to-SQL service I built (PaLM API, LangChain, ChromaDB), with 40% less processing time</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: shadow Sales, Customer Success and Revenue Operations, and list where reps lose time between a sign-up and a first conversation.</li><li>Weeks 2–3: ship the top tool end to end with senior engineers, with tests, CRM writes that are safe to re-run, and a human approval step for anything customer-facing.</li><li>Week 4: measure it with the team (response time, accounts touched, reps' edits to drafts) and fix what the numbers show.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (Dec 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Engine's public information; not affiliated with or endorsed by Engine.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=engine&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>

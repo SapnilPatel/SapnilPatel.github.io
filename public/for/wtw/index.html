@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>From messy client loss runs to reviewed, reusable data — built by Sapnil for WTW</title>
+<meta name="description" content="A working extraction workflow for risk consulting: redact names, extract one schema with a source quote for every value, validate the numbers, and keep a consultant in the loop before anything is published.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for WTW · December 2026</p>
+  <h1>From messy client loss runs to reviewed, reusable data</h1>
+  <p class="lede">A working extraction workflow for risk consulting: redact names, extract one schema with a source quote for every value, validate the numbers, and keep a consultant in the loop before anything is published.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      <style>
+  .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0}
+  table.t{border-collapse:collapse;width:100%;font-size:14px;min-width:600px}
+  table.t th,table.t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+  table.t th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  .pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+  .ok{background:#dff3e8;color:#1f7a4d}.warn{background:#fdf0d5;color:#8a5a00}.bad{background:#fbe1e1;color:#a12c2c}
+  @media (prefers-color-scheme: dark){.ok{background:#173b2a;color:#7fd6a6}.warn{background:#3d2f12;color:#f0c46a}.bad{background:#401c1c;color:#f19a9a}}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+  .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  button.b{font:inherit;font-size:15px;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+  button.b.sec{background:var(--panel);color:var(--accent)}
+  button.b.sm{font-size:13px;padding:4px 10px}
+  button.b:disabled{opacity:.45;cursor:default}
+  .wt-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .wt-tabs button{font:inherit;font-size:13px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+  .wt-tabs button.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+  .wt-doc{background:var(--accent-soft);border-radius:8px;padding:10px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word}
+  .wt-steps{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;font-size:13px}
+  .wt-steps span{padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+  .wt-steps span.on{border-color:var(--good);color:var(--good);font-weight:600}
+  .src{font-size:12px;color:var(--muted);word-break:break-word}
+  mark{background:#fdf0d5;color:inherit;border-radius:3px;padding:0 2px}
+  @media (prefers-color-scheme: dark){mark{background:#3d2f12}}
+  input.ed{font:inherit;font-size:14px;width:110px;padding:2px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+</style>
+<p style="margin-top:0"><b>Scenario (sample data):</b> a risk consultant receives a client's claims history as 3 messy documents: an email with a pasted table, a PDF text dump and a spreadsheet export, each with its own date format and column names. The workflow redacts claimant names before any model sees them, extracts one shared schema with a source quote for every value, checks the numbers, and puts every doubtful row in front of the consultant before the data is published for reuse.</p>
+<div class="lbl">Source documents (sample)</div>
+<div class="wt-tabs" id="wt-tabs"></div>
+<div class="wt-doc" id="wt-doc"></div>
+<div class="wt-steps" id="wt-steps"><span data-s="1">1 Redact</span><span data-s="2">2 Extract</span><span data-s="3">3 Validate</span><span data-s="4">4 Review</span><span data-s="5">5 Publish</span></div>
+<div class="row">
+  <button class="b" id="wt-redact">1. Redact names</button>
+  <button class="b" id="wt-extract" disabled>2. Extract and validate</button>
+  <button class="b sec" id="wt-publish" disabled>Publish to shared dataset</button>
+  <span class="note" id="wt-msg" style="margin:0"></span>
+</div>
+<div class="tw"><table class="t" id="wt-out" style="min-width:0"><thead><tr><th>Claim (extracted)</th><th>Paid / reserve</th><th>Checks and review</th></tr></thead><tbody><tr><td colspan="3" style="color:var(--muted)">Redact, then extract.</td></tr></tbody></table></div>
+<div id="wt-pub"></div>
+<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Validation rules (run live)</summary><pre id="wt-code"></pre></details>
+<script>
+(function(){
+const docs=[
+ {id:"email",title:"Email from client",text:"From: risk manager, Harborline Logistics (sample)\nHi, see our open claims below.\n\nClaim  | Date     | Claimant        | What happened          | Paid    | Reserve\nHL-201 | 03/14/25 | Maria Gonzales  | Forklift collision     | 12,400  | 3,000\nHL-202 | 07/02/25 | James Whitfield | Slip in loading dock   | 8,150   | 0\nHL-203 | 11/30/25 | Tom Reyes       | Cargo water damage     | 41,000  | 15,500"},
+ {id:"pdf",title:"PDF text dump",text:"LOSS RUN REPORT   Valued as of 2026-10-31   Page 1 of 1\nClaim No. HL-204   Date of Loss 2026-02-09   Claimant: Ellen Park\nCause: Vehicle accident, delivery van   Total Incurred: $27,900   Paid: $19,900\nClaim No. HL-205   Date of Loss 2026-13-05   Claimant: Ravi Shah\nCause: Theft from yard   Paid: $5,200   Reserve: $1,800"},
+ {id:"xlsx",title:"Spreadsheet export",text:"claim_ref,loss_dt,injured_party,desc,paid_amt,os_reserve,currency\nHL-206,5-Aug-2026,Chen Wu,Back strain lifting,\"3,600\",\"6,400\",USD\nHL-202,2-Jul-2025,James Whitfield,Slip in loading dock,\"8,150\",0,USD"}];
+const names=["Maria Gonzales","James Whitfield","Tom Reyes","Ellen Park","Ravi Shah","Chen Wu"];
+// pre-computed model output (run ahead of time on the redacted text)
+const extracted=[
+ {claim:"HL-201",date:"2025-03-14",cause:"Forklift collision",paid:12400,reserve:3000,src:"email",quote:"HL-201 | 03/14/25 | [CLAIMANT_1] | Forklift collision | 12,400 | 3,000",conf:0.97},
+ {claim:"HL-202",date:"2025-07-02",cause:"Slip in loading dock",paid:8150,reserve:0,src:"email",quote:"HL-202 | 07/02/25 | [CLAIMANT_2] | Slip in loading dock | 8,150 | 0",conf:0.96},
+ {claim:"HL-203",date:"2025-11-30",cause:"Cargo water damage",paid:41000,reserve:15500,src:"email",quote:"HL-203 | 11/30/25 | [CLAIMANT_3] | Cargo water damage | 41,000 | 15,500",conf:0.95},
+ {claim:"HL-204",date:"2026-02-09",cause:"Vehicle accident, delivery van",paid:19900,reserve:8000,incurred:27900,src:"pdf",quote:"Total Incurred: $27,900   Paid: $19,900",conf:0.81,note:"reserve not stated; model derived 8,000 from incurred minus paid"},
+ {claim:"HL-205",date:"2026-13-05",cause:"Theft from yard",paid:5200,reserve:1800,src:"pdf",quote:"Date of Loss 2026-13-05",conf:0.62},
+ {claim:"HL-206",date:"2026-08-05",cause:"Back strain lifting",paid:3600,reserve:6400,src:"xlsx",quote:"HL-206,5-Aug-2026,[CLAIMANT_6],Back strain lifting,\"3,600\",\"6,400\",USD",conf:0.94},
+ {claim:"HL-202",date:"2025-07-02",cause:"Slip in loading dock",paid:8150,reserve:0,src:"xlsx",quote:"HL-202,2-Jul-2025,[CLAIMANT_2],...",conf:0.95}];
+const VALUATION="2026-10-31";
+function validate(rows){
+  const seen={}, out=[];
+  for(const r of rows){const issues=[];
+    const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(r.date);
+    if(!m||+m[2]<1||+m[2]>12||+m[3]<1||+m[3]>31) issues.push("invalid date");
+    else if(r.date>VALUATION) issues.push("after valuation date");
+    if(r.paid<0||r.reserve<0) issues.push("negative amount");
+    if(r.incurred!=null&&r.paid+r.reserve!==r.incurred) issues.push("paid + reserve ≠ incurred");
+    if(r.note) issues.push("derived value");
+    if(r.conf<0.8) issues.push("low confidence");
+    if(seen[r.claim]) issues.push("duplicate of row from "+seen[r.claim]);
+    seen[r.claim]=seen[r.claim]||r.src;
+    out.push({...r,issues});}
+  return out;}
+let tab=0, redacted=false, rows=[], decisions={};
+function showDoc(){
+  document.querySelectorAll("#wt-tabs button").forEach((b,i)=>b.classList.toggle("on",i===tab));
+  let t=docs[tab].text.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+  if(redacted) names.forEach((n,i)=>{t=t.split(n).join("<mark>[CLAIMANT_"+(i+1)+"]</mark>");});
+  document.getElementById("wt-doc").innerHTML=t;}
+function steps(n){document.querySelectorAll("#wt-steps span").forEach(s=>s.classList.toggle("on",+s.dataset.s<=n));}
+docs.forEach((d,i)=>{const b=document.createElement("button");b.textContent=d.title;b.onclick=()=>{tab=i;showDoc();};document.getElementById("wt-tabs").appendChild(b);});
+document.getElementById("wt-redact").onclick=function(){redacted=true;showDoc();steps(1);this.disabled=true;
+  document.getElementById("wt-extract").disabled=false;
+  document.getElementById("wt-msg").textContent=names.length+" claimant names replaced with tokens before extraction; the mapping stays in the client's environment.";};
+document.getElementById("wt-extract").onclick=function(){rows=validate(extracted);decisions={};steps(3);this.disabled=true;draw();};
+function draw(){
+  const tb=document.querySelector("#wt-out tbody");tb.innerHTML="";
+  rows.forEach((r,i)=>{const tr=document.createElement("tr");const flagged=r.issues.length>0, d=decisions[i];
+    tr.innerHTML="<td><b>"+r.claim+"</b> · "+(flagged&&r.issues.includes("invalid date")&&!d?"<input class='ed' id='wt-date-"+i+"' value='"+r.date+"' aria-label='Loss date'>":r.date)+
+     "<br>"+r.cause+"<div class='src'>"+r.src+" · conf "+r.conf.toFixed(2)+" · “"+r.quote+"”</div></td>"+
+     "<td>"+r.paid.toLocaleString("en-US")+"<br>"+r.reserve.toLocaleString("en-US")+(r.note?"<div class='src'>"+r.note+"</div>":"")+"</td>"+
+     "<td>"+(flagged?r.issues.map(x=>"<span class='pill "+(x.startsWith("duplicate")||x==="invalid date"?"bad":"warn")+"' style='white-space:normal'>"+x+"</span>").join(" "):"<span class='pill ok'>passed</span>")+
+     "<div style='margin-top:6px'>"+(!flagged?"<span class='src'>auto-accepted</span>":d?("<span class='pill "+(d==="drop"?"bad":"ok")+"'>"+(d==="drop"?"dropped":"accepted")+"</span>"):"<button class='b sm' data-a='ok' data-i='"+i+"'>Accept</button> <button class='b sec sm' data-a='drop' data-i='"+i+"'>Drop</button>")+"</div></td>";
+    tb.appendChild(tr);});
+  tb.querySelectorAll("input.ed").forEach(inp=>inp.oninput=()=>{rows[+inp.id.split("-").pop()].date=inp.value.trim();});
+  tb.querySelectorAll("button[data-a]").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+    if(b.dataset.a==="ok"){const inp=document.getElementById("wt-date-"+i);
+      if(inp){rows[i].date=inp.value.trim();const v=validate([rows[i]])[0].issues.filter(x=>x!=="low confidence");
+        if(v.includes("invalid date")){document.getElementById("wt-msg").textContent="Still an invalid date: fix it from the source (the PDF says 2026-13-05; month and day look swapped) or drop the row.";return;}}
+    }
+    decisions[i]=b.dataset.a;draw();});
+  const open=rows.filter((r,i)=>r.issues.length&&!decisions[i]).length;
+  steps(open?3:4);
+  document.getElementById("wt-publish").disabled=open>0;
+  document.getElementById("wt-msg").textContent=open?open+" row(s) need a decision before publishing.":"All rows reviewed. Ready to publish.";}
+document.getElementById("wt-publish").onclick=function(){
+  const keep=rows.filter((r,i)=>decisions[i]!=="drop").map(r=>({claim_id:r.claim,loss_date:r.date,cause:r.cause,paid_usd:r.paid,reserve_usd:r.reserve,source:r.src}));
+  steps(5);this.disabled=true;
+  document.getElementById("wt-pub").innerHTML="<div class='lbl' style='margin-top:10px'>Published: "+keep.length+" claims, total incurred $"+keep.reduce((a,r)=>a+r.paid_usd+r.reserve_usd,0).toLocaleString("en-US")+" · "+Object.keys(decisions).length+" review decisions logged with the dataset</div><pre>"+JSON.stringify(keep.slice(0,2),null,2)+"\n... "+(keep.length-2)+" more</pre>";
+  document.getElementById("wt-msg").textContent="Any practice can now reuse this dataset without re-reading the documents.";};
+document.getElementById("wt-code").textContent=validate.toString();
+showDoc();
+})();
+</script>
+
+    </div>
+    <p class="note">All documents, companies and people are invented sample data. Redaction, validation, review and publishing run live in your browser; the model's extraction was run ahead of time on the redacted text so the page loads instantly and needs no API key.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>Replaces claimant names with tokens before any model sees the documents, so sensitive client data stays out of the prompt.</li><li>Maps 3 differently formatted documents into one claims schema, each value with its source quote and a confidence score.</li><li>Flags invalid dates, totals that do not add up, derived values, low confidence and duplicate claims across documents, and blocks publishing until a consultant accepts, fixes or drops every flagged row.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to WTW</h2>
+    <div class="panel"><p style="margin:0">The AI Solutions Engineer posting asks for redesigning consulting workflows rather than only automating them, handling messy documents and reports, evaluating AI outputs with humans in the loop, and connecting practices through shared data under governance rules. A loss run is a daily example in risk work: once one is extracted, checked and reviewed, every practice can reuse it instead of re-reading the PDF.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to build this with your practices</h2>
+    <div class="grid">
+      <div class="card"><b>4 hours/day</b>of manual work removed by my Python pipeline that generates 100% of a company's rental agreements from live data ($22,000 a year)</div>
+      <div class="card"><b>1.45 million</b>log events redacted in 23 seconds before any reached the model in my multi-agent debugging assistant, which names the right root cause for 94% of 52 held-out failures</div>
+      <div class="card"><b>50 of 50</b>case reports citing only real transfers from my Claude agent, whose validator rejects unsupported evidence until the agent corrects itself</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: sit with one Risk &amp; Analytics practice, map a document-heavy workflow end to end, and agree on success measures (time saved, turnaround, quality).</li><li>Weeks 2–3: prototype the redesigned workflow on real but approved data, with an evaluation set and a human review step, inside the security and deployment standards.</li><li>Week 4: take it toward production with the architects, document it, and train the first users so the practice owns it.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (Dec 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from WTW's public information; not affiliated with or endorsed by WTW.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=wtw&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>

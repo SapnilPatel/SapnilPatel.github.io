@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>Agent sessions that survive a crashed worker — built by Sapnil for ServiceNow</title>
+<meta name="description" content="A working model of a long-running agent session with lease-based ownership, heartbeats, checkpoint recovery and fencing tokens, so a crash never runs a side-effecting tool twice.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for ServiceNow · December 2026</p>
+  <h1>Agent sessions that survive a crashed worker</h1>
+  <p class="lede">A working model of a long-running agent session with lease-based ownership, heartbeats, checkpoint recovery and fencing tokens, so a crash never runs a side-effecting tool twice.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      <style>
+  .sn-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+  button.b{font:inherit;font-size:14px;font-weight:600;padding:8px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+  button.b.sec{background:var(--panel);color:var(--accent)}
+  button.b:disabled{opacity:.45;cursor:default}
+  .sn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}
+  .sn-box{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;min-width:0}
+  .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .sn-box b.big{display:block;font-size:18px;margin:2px 0}
+  .pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+  .ok{background:#dff3e8;color:#1f7a4d}.warn{background:#fdf0d5;color:#8a5a00}.bad{background:#fbe1e1;color:#a12c2c}
+  @media (prefers-color-scheme: dark){.ok{background:#173b2a;color:#7fd6a6}.warn{background:#3d2f12;color:#f0c46a}.bad{background:#401c1c;color:#f19a9a}}
+  .sn-steps{list-style:none;padding:0;margin:6px 0;font-size:14px}
+  .sn-steps li{display:flex;gap:8px;align-items:flex-start;margin:4px 0}
+  .sn-steps .dot{flex:0 0 auto;width:10px;height:10px;border-radius:50%;margin-top:6px;border:2px solid var(--line)}
+  .sn-steps li.done .dot{background:var(--good);border-color:var(--good)}
+  .sn-steps li.cur .dot{border-color:var(--accent);background:var(--accent-soft)}
+  .sn-log{max-height:260px;overflow:auto;background:var(--accent-soft);border-radius:8px;padding:8px 10px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word}
+  .sn-chat{font-size:14px;background:var(--accent-soft);border-radius:8px;padding:8px 10px;margin-top:6px}
+</style>
+<p style="margin-top:0"><b>Scenario (sample):</b> an employee asks the assistant, <i>"I'm locked out of VPN. Reset my MFA and add me to the Design-Tools group."</i> The session runs for minutes: it plans, calls tools, waits for the employee to confirm, and resumes. Two workers can own it. Crash the owner at any moment and watch the other take over from the last checkpoint, without running a side-effecting tool twice.</p>
+<div class="sn-row">
+  <button class="b" id="sn-step">Next tick</button>
+  <button class="b sec" id="sn-auto">Auto-run</button>
+  <button class="b sec" id="sn-crash">Crash owner</button>
+  <button class="b sec" id="sn-revive">Revive crashed worker</button>
+  <button class="b sec" id="sn-reply" disabled>Employee replies "yes"</button>
+  <button class="b sec" id="sn-reset">Reset</button>
+</div>
+<div class="sn-row"><button class="b sec" id="sn-worst">Preset: crash right after a tool call, before its checkpoint</button></div>
+<div class="sn-grid">
+  <div class="sn-box"><span class="lbl">Session</span><b class="big" id="sn-state"></b><span id="sn-tick"></span></div>
+  <div class="sn-box"><span class="lbl">Lease</span><b class="big" id="sn-owner"></b><span id="sn-lease"></span></div>
+  <div class="sn-box"><span class="lbl">Workers</span><div id="sn-workers" style="margin-top:4px"></div></div>
+  <div class="sn-box"><span class="lbl">Tool gateway (side effects)</span><div id="sn-gw" style="margin-top:4px"></div></div>
+</div>
+<div class="lbl">Plan and checkpoint</div>
+<ul class="sn-steps" id="sn-steps"></ul>
+<div id="sn-chat"></div>
+<div class="lbl" style="margin-top:10px">Trace (one trace id across workers)</div>
+<div class="sn-log" id="sn-log"></div>
+<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">The lease and fencing logic (runs in this page)</summary><pre id="sn-code"></pre></details>
+<script>
+(function(){
+const PLAN=[
+ {id:"plan",kind:"llm",label:"Plan: look up user, reset MFA, confirm, add to group",out:"3 tool calls + 1 confirmation"},
+ {id:"lookup_user",kind:"tool",label:"lookup_user(employee) → directory",side:false,out:"user u-4821, dept Design"},
+ {id:"reset_mfa",kind:"tool",label:"reset_mfa(u-4821) → identity provider",side:true,out:"MFA reset, new enrollment link sent"},
+ {id:"confirm",kind:"ask",label:"Ask employee: add to Design-Tools group?",out:"employee said yes"},
+ {id:"add_group",kind:"tool",label:"add_to_group(u-4821, Design-Tools) → directory",side:true,out:"membership added"},
+ {id:"reply",kind:"llm",label:"Reply to employee with a summary",out:"\"Done: MFA reset and you're in Design-Tools.\""}];
+const TTL=3, TRACE="tr-7f3a";
+let S, timer=null;
+function reset(){
+  S={t:0,state:"RUNNING",
+     store:{checkpoint:0,results:{},token:1,owner:"W1",expires:TTL},   // durable store: checkpoint + lease
+     workers:{W1:{alive:true,token:1,pending:null},W2:{alive:true,token:0,pending:null}},
+     gw:{},    // idempotency key -> result (the tool side of exactly-once)
+     calls:0, dedup:0, waiting:false, replied:false, log:[], crashed:null, done:false};
+  log("W1","acquired lease, fencing token 1");
+  stop(); render();
+}
+function log(w,msg,cls){S.log.push("t="+String(S.t).padStart(2,"0")+"  "+TRACE+"  "+w.padEnd(3)+" "+msg);}
+// --- the store only accepts writes carrying the current fencing token ---
+function writeCheckpoint(w,step,result){
+  const W=S.workers[w];
+  if(W.token!==S.store.token){log(w,"checkpoint REJECTED: stale token "+W.token+" (current "+S.store.token+"), worker stops");W.pending=null;return false;}
+  S.store.results[PLAN[step].id]=result; S.store.checkpoint=step+1; log(w,"checkpoint saved → step "+(step+1)); return true;
+}
+function callTool(w,step){
+  const key=TRACE+":"+PLAN[step].id;
+  if(S.gw[key]){S.dedup++;log(w,"tool "+PLAN[step].id+" key="+key+" → DEDUPLICATED, cached result returned");return S.gw[key];}
+  S.calls++; S.gw[key]=PLAN[step].out; log(w,"tool "+PLAN[step].id+" key="+key+" → executed"+(PLAN[step].side?" (side effect)":"")); return S.gw[key];
+}
+function tick(){
+  if(S.done) return;
+  S.t++;
+  const st=S.store;
+  // 1. lease expiry and takeover
+  if(S.t>=st.expires){
+    const cand=Object.keys(S.workers).find(w=>S.workers[w].alive&&w!==st.owner) || (S.workers[st.owner].alive?st.owner:null);
+    if(cand && (cand!==st.owner || !S.workers[st.owner].alive)){
+      st.token++; log(cand,"lease of "+st.owner+" expired → acquired, fencing token "+st.token+", resuming from checkpoint step "+st.checkpoint);
+      st.owner=cand; st.expires=S.t+TTL; S.workers[cand].token=st.token; S.workers[cand].pending=null;
+    }
+  }
+  // 2. a revived stale worker tries to finish what it was doing
+  for(const w in S.workers){const W=S.workers[w];
+    if(W.alive&&w!==st.owner&&W.pending!==null){writeCheckpoint(w,W.pending.step,W.pending.result);} }
+  // 3. owner heartbeats and does one unit of work
+  const o=st.owner, O=S.workers[o];
+  if(!O.alive){log("--","no heartbeat from "+o+" (lease expires t="+st.expires+")");render();return;}
+  st.expires=S.t+TTL;
+  if(O.pending){ if(writeCheckpoint(o,O.pending.step,O.pending.result)) O.pending=null; render(); return; }
+  const i=st.checkpoint;
+  if(i>=PLAN.length){S.done=true;S.state="DONE";log(o,"session complete: "+S.calls+" real tool calls, "+S.dedup+" deduplicated");stop();render();return;}
+  const p=PLAN[i];
+  if(p.kind==="ask"){
+    if(!S.replied){ if(!S.waiting){S.waiting=true;log(o,"WAITING_USER: asked employee to confirm");} S.state="WAITING_USER"; render(); return; }
+    S.state="RUNNING"; S.waiting=false; writeCheckpoint(o,i,p.out); render(); return;
+  }
+  S.state="RUNNING";
+  const r = p.kind==="tool" ? callTool(o,i) : (log(o,"LLM step: "+p.label+" (pre-computed)"),p.out);
+  O.pending={step:i,result:r};   // checkpoint is written on the next tick (the crash window)
+  render();
+}
+function render(){
+  const st=S.store;
+  document.getElementById("sn-state").textContent=S.state;
+  document.getElementById("sn-tick").textContent="tick "+S.t+" · checkpoint step "+st.checkpoint+" of "+PLAN.length;
+  document.getElementById("sn-owner").textContent=st.owner+" · token "+st.token;
+  document.getElementById("sn-lease").textContent="expires at tick "+st.expires+" (TTL "+TTL+")";
+  document.getElementById("sn-workers").innerHTML=Object.keys(S.workers).map(w=>{const W=S.workers[w];
+    return "<div>"+w+" <span class='pill "+(W.alive?"ok":"bad")+"'>"+(W.alive?"alive":"crashed")+"</span> token "+W.token+"</div>";}).join("");
+  const keys=Object.keys(S.gw);
+  document.getElementById("sn-gw").innerHTML="<div>"+S.calls+" executed · <b>"+S.dedup+"</b> deduplicated</div>"+keys.map(k=>"<div style='font-size:12px;color:var(--muted)'>"+k.split(":")[1]+"</div>").join("");
+  document.getElementById("sn-steps").innerHTML=PLAN.map((p,i)=>{const cls=i<st.checkpoint?"done":(i===st.checkpoint&&!S.done?"cur":"");
+    return "<li class='"+cls+"'><span class='dot'></span><span>"+p.label+(st.results[p.id]?" — <span style='color:var(--muted)'>"+st.results[p.id]+"</span>":"")+"</span></li>";}).join("");
+  document.getElementById("sn-chat").innerHTML=S.waiting?"<div class='sn-chat'><b>Assistant:</b> Your MFA is reset. Should I also add you to the Design-Tools group?</div>":(S.done?"<div class='sn-chat'><b>Assistant:</b> Done: MFA reset and you're in Design-Tools.</div>":"");
+  document.getElementById("sn-reply").disabled=!S.waiting||S.replied;
+  const owner=S.workers[st.owner];
+  document.getElementById("sn-crash").disabled=S.done||!owner.alive;
+  document.getElementById("sn-revive").disabled=!Object.values(S.workers).some(W=>!W.alive);
+  const lg=document.getElementById("sn-log"); lg.textContent=S.log.join("\n"); lg.scrollTop=lg.scrollHeight;
+}
+function crash(){const o=S.store.owner;S.workers[o].alive=false;log(o,"CRASHED (process killed; in-memory state lost except what it was about to write)");render();}
+function revive(){for(const w in S.workers)if(!S.workers[w].alive){S.workers[w].alive=true;log(w,"revived, still believes it holds token "+S.workers[w].token);}render();}
+function stop(){if(timer){clearInterval(timer);timer=null;}const a=document.getElementById("sn-auto");if(a)a.textContent="Auto-run";}
+document.getElementById("sn-step").onclick=tick;
+document.getElementById("sn-auto").onclick=function(){if(timer){stop();return;}this.textContent="Pause";timer=setInterval(()=>{tick();if(S.done)stop();},700);};
+document.getElementById("sn-crash").onclick=crash;
+document.getElementById("sn-revive").onclick=revive;
+document.getElementById("sn-reply").onclick=function(){S.replied=true;log("usr","employee replied: yes");render();};
+document.getElementById("sn-reset").onclick=reset;
+document.getElementById("sn-worst").onclick=function(){reset();let n=0;
+  while(n++<20){tick();const O=S.workers[S.store.owner];if(O.pending&&PLAN[O.pending.step].id==="reset_mfa")break;}
+  crash();log("--","owner crashed after reset_mfa ran but before its checkpoint: press Next tick to watch recovery");render();};
+document.getElementById("sn-code").textContent=writeCheckpoint.toString()+"\n\n"+callTool.toString();
+reset();
+})();
+</script>
+
+    </div>
+    <p class="note">The state machine, leases, fencing and idempotent tool gateway all run live in your browser. The two LLM steps (plan and final reply) and the tool results are pre-written sample text, and the employee request is invented; no real systems are called.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>A session state machine (RUNNING, WAITING_USER, DONE) that plans, calls tools, pauses for the employee's confirmation and resumes, with a checkpoint written after every step.</li><li>Lease-based ownership between two workers: the owner heartbeats each tick; when it stops, the lease expires and the other worker takes over with a higher fencing token, so a revived stale worker's writes are rejected.</li><li>A tool gateway keyed by trace id and step, so a tool call repeated after a crash returns the cached result instead of resetting MFA a second time.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to ServiceNow</h2>
+    <div class="panel"><p style="margin:0">The Agentic Systems posting describes exactly this runtime: an orchestration state machine for long-running sessions across LLM and tool calls, lease-based ownership with heartbeats, and checkpoint-based crash recovery, for millions of enterprise users. At that scale workers will crash mid-session, and the hard part is the window between a side effect and its checkpoint. This page shows how I reason about that window; in production the store would be DynamoDB or Redis with conditional writes, and the trace id would carry through OpenTelemetry.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to build this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>94%</b>of 52 held-out failures diagnosed correctly by my LangGraph multi-agent system (Claude), benchmarked across 3 designs at 1, 3.9 and 18 LLM calls per failure</div>
+      <div class="card"><b>26 API routes</b>made safe under retries with idempotency keys, rate limits, signed webhooks and guarded state transitions, verified by 800+ tests (SignGate)</div>
+      <div class="card"><b>150,000 requests/s</b>from my C++ epoll web server, 1.58x nginx throughput at half its memory, with no locks on the request path</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: read the orchestration engine and session code end to end, trace one real session through the queues and caches, and pick up on-call shadowing.</li><li>Weeks 2–3: ship a scoped improvement with tests, for example a fault-injection test that kills a worker between a tool call and its checkpoint and asserts exactly-once side effects.</li><li>Week 4: check that trace context survives every async boundary in one session path and fix any gap, so a failed session can be followed from the first message to the last tool call.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (Dec 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from ServiceNow's public information; not affiliated with or endorsed by ServiceNow.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=servicenow&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>
