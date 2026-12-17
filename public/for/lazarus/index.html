@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>Every error in a monthly submission, with its cell and rule — built by Sapnil for Lazarus AI</title>
+<meta name="description" content="A working validator for a recurring Excel submission: deterministic layout and business rules first, a model that may only flag the free-text notes, and an audit trail that names the cell, the rule and the reason for every finding.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Lazarus AI · December 2026</p>
+  <h1>Every error in a monthly submission, with its cell and rule</h1>
+  <p class="lede">A working validator for a recurring Excel submission: deterministic layout and business rules first, a model that may only flag the free-text notes, and an audit trail that names the cell, the rule and the reason for every finding.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+<style>
+  .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;border:1px solid var(--line);border-radius:8px}
+  table.xs{border-collapse:collapse;font-size:13px;min-width:760px;width:100%}
+  table.xs th,table.xs td{border:1px solid var(--line);padding:4px 6px;text-align:left;white-space:nowrap}
+  table.xs th{background:var(--accent-soft);font-weight:600;font-size:12px;color:var(--muted);text-align:center}
+  table.xs td.rn{background:var(--accent-soft);color:var(--muted);text-align:center;font-size:12px;width:28px}
+  table.xs td[contenteditable]{outline:none}
+  table.xs td[contenteditable]:focus{box-shadow:inset 0 0 0 2px var(--accent)}
+  table.xs tr.hdr td{font-weight:600}
+  table.xs tr.tot td{font-weight:600;border-top:2px solid var(--muted)}
+  td.e{background:#fbe1e1}td.w{background:#fdf0d5}td.hit{box-shadow:inset 0 0 0 2px var(--accent)}
+  @media (prefers-color-scheme: dark){td.e{background:#401c1c}td.w{background:#3d2f12}}
+  .pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+  .ok{background:#dff3e8;color:#1f7a4d}.warn{background:#fdf0d5;color:#8a5a00}.bad{background:#fbe1e1;color:#a12c2c}
+  @media (prefers-color-scheme: dark){.ok{background:#173b2a;color:#7fd6a6}.warn{background:#3d2f12;color:#f0c46a}.bad{background:#401c1c;color:#f19a9a}}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+  .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  button.b{font:inherit;font-size:15px;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+  button.b.sec{background:var(--panel);color:var(--accent)}
+  button.b:disabled{opacity:.45;cursor:default}
+  ul.iss{list-style:none;padding:0;margin:8px 0}
+  ul.iss li{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;cursor:pointer;font-size:14px;overflow-wrap:anywhere}
+  ul.iss li:hover{border-color:var(--accent)}
+  .cell{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700}
+  .why{font-size:13px;color:var(--muted)}
+  .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+  .sum div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--muted)}
+  .sum b{display:block;font-size:20px;color:var(--ink)}
+</style>
+<p style="margin-top:0"><b>Scenario (sample data):</b> a state agency collects a monthly Excel submission from each county office. Before anyone reads it, every row is checked against the agency's layout and business rules, and the free-text notes are read by a model that may only flag, never fix. Each finding names the cell, the rule it broke and why, so an analyst can send it back to the county or sign it off.</p>
+<div class="lbl">Sheet "Nov-2026" · Harbor County workforce programs (sample) · cells are editable</div>
+<div class="tw"><table class="xs" id="lz-grid"></table></div>
+<div class="row">
+  <button class="b" id="lz-run">Validate submission</button>
+  <button class="b sec" id="lz-reset">Reset sample</button>
+  <button class="b sec" id="lz-dl" disabled>Download findings (CSV)</button>
+</div>
+<div id="lz-sum"></div>
+<ul class="iss" id="lz-iss"></ul>
+<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">The rules (this code runs in your browser)</summary><pre id="lz-code" style="white-space:pre-wrap"></pre></details>
+<script>
+(function(){
+const COLS=["Site ID","Program","Reporting Month","Carried In","Opened","Closed","Active End","Funding ($)","Notes"];
+const SAMPLE=[
+ ["Site ID","Program","Reporting Month","Carried In","Opened","Closed Cases","Active End","Funding ($)","Notes"],
+ ["HC-101","WIOA-A","2026-11","42","15","9","48","18,400","Normal month."],
+ ["HC-101","WIOA-Y","2026-11","20","6","4","23","9,150",""],
+ ["HC-102","SNAP-ET","2026-11","35","14","11","38","12,700","Site closed all month for renovation; no intake."],
+ ["HC-103","TANF-WP","2026-10","18","5","3","20","7,300",""],
+ ["HC-104","WIOA-A","2026-11","27","-2","6","19","10,050","Correction for October over-count."],
+ ["HC104","WIOA-A","2026-11","12","4","2","14","5,600",""],
+ ["HC-105","SNAP-ETX","2026-11","9","3","1","11","0","Transferred 6 cases to HC-102."],
+ ["HC-101","WIOA-A","2026-11","42","15","9","48","18,400","Normal month."],
+ ["TOTAL","","","205","60","45","215","81,600",""]];
+// Model review of the Notes column: run ahead of time on these exact notes; the model may only flag, never edit.
+const LLM={
+ "Site closed all month for renovation; no intake.":{fields:["Opened"],msg:"Note says the site was closed all month with no intake, but Opened is not 0.",quote:"no intake"},
+ "Transferred 6 cases to HC-102.":{fields:["Closed"],msg:"Note reports 6 cases transferred out, but Closed is 1; transfers usually count as closures. Ask the county which is right.",quote:"Transferred 6 cases"},
+ "Correction for October over-count.":{fields:["Opened"],msg:"Note explains the negative value as a correction to last month; corrections belong in a resubmission of October, not in November's counts.",quote:"Correction for October"}};
+const PROGRAMS=["WIOA-A","WIOA-Y","SNAP-ET","TANF-WP"], MONTH="2026-11";
+let data=SAMPLE.map(r=>r.slice()), findings=[];
+const L=i=>String.fromCharCode(65+i);
+const num=v=>{const s=String(v).replace(/,/g,"").trim();return /^-?\d+(\.\d+)?$/.test(s)?+s:NaN;};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function validate(rows){
+  const out=[], add=(r,c,rule,sev,msg,src)=>out.push({cell:L(c)+(r+1),r,c,rule,sev,msg,src:src||"rule"});
+  // R1 layout: header must match the agency template exactly
+  COLS.forEach((h,c)=>{if((rows[0][c]||"").trim()!==h)add(0,c,"R1 Layout","error",'Header is "'+(rows[0][c]||"")+'"; the template expects "'+h+'".');});
+  const body=rows.slice(1,-1), seen={};
+  body.forEach((row,i)=>{const r=i+1;
+    if(!/^HC-\d{3}$/.test(row[0]))add(r,0,"R2 Site ID","error",'"'+row[0]+'" is not in the form HC-### .');
+    if(!PROGRAMS.includes(row[1]))add(r,1,"R3 Program code","error",'"'+row[1]+'" is not one of '+PROGRAMS.join(", ")+".");
+    if(row[2]!==MONTH)add(r,2,"R4 Reporting month","error","Month is "+row[2]+"; this submission is for "+MONTH+".");
+    [3,4,5,6,7].forEach(c=>{const v=num(row[c]);if(isNaN(v)||v<0||(c<7&&v%1))add(r,c,"R5 Whole, non-negative number","error",'"'+row[c]+'" must be a whole number 0 or more.');});
+    const [ci,op,cl,ac]=[3,4,5,6].map(c=>num(row[c]));
+    if(![ci,op,cl,ac].some(isNaN)&&ci+op-cl!==ac)add(r,6,"R6 Caseload balance","error","Carried In + Opened − Closed = "+(ci+op-cl)+", but Active End is "+ac+".");
+    const k=row[0]+"|"+row[1];
+    if(seen[k])add(r,0,"R7 Duplicate row","error","Same Site and Program as row "+seen[k]+".");else seen[k]=r+1;
+    if(ac>0&&num(row[7])===0)add(r,7,"R8 Funding","warning","Active cases but $0 funding reported.");
+    const n=LLM[row[8]];
+    if(n)n.fields.forEach(f=>add(r,8,"M1 Notes vs numbers (model)","review",n.msg+' Quote: "'+n.quote+'". Related cell: '+L(COLS.indexOf(f)===-1?4:COLS.indexOf(f))+(r+1)+".","model"));
+  });
+  const t=rows.length-1;
+  [3,4,5,6,7].forEach(c=>{const s=body.reduce((a,row)=>a+(isNaN(num(row[c]))?0:num(row[c])),0);
+    if(num(rows[t][c])!==s)add(t,c,"R9 Totals row","error","Column total is "+s.toLocaleString("en-US")+"; the TOTAL row says "+rows[t][c]+".");});
+  return out;}
+function draw(){
+  const g=document.getElementById("lz-grid");
+  const bad={};findings.forEach(f=>{const k=f.r+"_"+f.c;bad[k]=bad[k]==="e"?"e":(f.sev==="error"?"e":"w");});
+  let h="<tr><th></th>"+data[0].map((_,c)=>"<th>"+L(c)+"</th>").join("")+"</tr>";
+  data.forEach((row,r)=>{h+="<tr class='"+(r===0?"hdr":r===data.length-1?"tot":"")+"'><td class='rn'>"+(r+1)+"</td>"+row.map((v,c)=>"<td contenteditable='true' spellcheck='false' data-r='"+r+"' data-c='"+c+"' id='lz-"+L(c)+(r+1)+"' class='"+(bad[r+"_"+c]||"")+"'>"+esc(v)+"</td>").join("")+"</tr>";});
+  g.innerHTML=h;
+  g.querySelectorAll("td[contenteditable]").forEach(td=>td.addEventListener("input",()=>{data[+td.dataset.r][+td.dataset.c]=td.textContent.trim();}));}
+function list(){
+  const e=findings.filter(f=>f.sev==="error").length,w=findings.filter(f=>f.sev==="warning").length,m=findings.filter(f=>f.sev==="review").length;
+  document.getElementById("lz-sum").innerHTML="<div class='sum'><div><b>"+(data.length-2)+"</b>data rows checked</div><div><b>"+e+"</b>rule errors</div><div><b>"+w+"</b>warnings</div><div><b>"+m+"</b>model flags for a human</div></div>"+
+   (e?"<span class='pill bad'>Return to county</span> Errors must be fixed and resubmitted.":m||w?"<span class='pill warn'>Analyst review</span> No rule errors; confirm the flags.":"<span class='pill ok'>Accepted</span> Every rule passed.");
+  const ul=document.getElementById("lz-iss");
+  ul.innerHTML=findings.map((f,i)=>"<li data-i='"+i+"'><span class='cell'>"+f.cell+"</span> · <span class='pill "+(f.sev==="error"?"bad":"warn")+"'>"+f.rule+"</span><div class='why'>"+esc(f.msg)+"</div></li>").join("");
+  ul.querySelectorAll("li").forEach(li=>li.onclick=()=>{const f=findings[+li.dataset.i];document.querySelectorAll("td.hit").forEach(t=>t.classList.remove("hit"));
+    const td=document.getElementById("lz-"+f.cell);if(td){td.classList.add("hit");td.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});}});
+  document.getElementById("lz-dl").disabled=false;}
+document.getElementById("lz-run").onclick=()=>{findings=validate(data);draw();list();};
+document.getElementById("lz-reset").onclick=()=>{data=SAMPLE.map(r=>r.slice());findings=[];draw();document.getElementById("lz-iss").innerHTML="";document.getElementById("lz-sum").innerHTML="";document.getElementById("lz-dl").disabled=true;};
+document.getElementById("lz-dl").onclick=()=>{
+  const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+  const csv="cell,rule,severity,source,message\n"+findings.map(f=>[f.cell,f.rule,f.sev,f.src,f.msg].map(q).join(",")).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="findings-harbor-county-2026-11-sample.csv";a.click();};
+document.getElementById("lz-code").textContent=validate.toString();
+draw();
+})();
+</script>
+
+    </div>
+    <p class="note">The county, the programs and every number are invented sample data. All rule checks run live in your browser, and you can edit any cell and validate again. The model review of the Notes column was run ahead of time on these exact notes so the page loads instantly and needs no API key; the model can only flag a row for a person, never change a value.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>Checks the sheet against the template layout, ID formats, allowed program codes, the reporting month, whole non-negative counts, caseload balance, duplicate rows and the TOTAL row, and names the exact cell for each finding.</li><li>Keeps the model in a narrow, auditable role: it reads only the free-text notes, compares them with the numbers, and must quote the words it relied on; its findings go to an analyst as flags, not edits.</li><li>Gives one decision per submission (return to county, analyst review or accepted) and exports the findings as CSV, so the audit trail travels with the file.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Lazarus AI</h2>
+    <div class="panel"><p style="margin:0">Lazarus AI's pitch, repeated with its $43 million raise in November 2026, is AI that enterprises and governments can control and verify: customers keep sensitive data inside their walls and see the evidence behind every result. Recurring spreadsheet submissions are a common public-sector workload where that matters most, because a reviewer has to defend every rejection. Putting deterministic rules first and the model second makes each finding explainable, and keeps the model's cost and risk small.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to do this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>4 hours/day</b>of manual work removed by my Python pipeline that turns live scheduling data into 100% of a company's rental agreements ($22,000 a year)</div><div class="card"><b>50 of 50</b>case reports citing only real transfers from my Claude agent, whose validator rejects evidence outside the ring until the agent corrects itself</div><div class="card"><b>1.45 million</b>log events redacted in 23 seconds before any reached the model in my multi-agent debugging assistant (94% right root cause on 52 held-out failures)</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: sit with one client team and collect their real templates, rule documents and a few months of past submissions, including the ones they rejected and why.</li><li>Weeks 2–3: encode the rules as tested code, add the model only where text has to be read, and measure both against the past decisions before anyone relies on them.</li><li>Week 4: package it for the client's own environment with run scripts and documentation, and train the analysts who will sign off on each submission.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (December 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Lazarus AI's public information; not affiliated with or endorsed by Lazarus AI.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=lazarus&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>

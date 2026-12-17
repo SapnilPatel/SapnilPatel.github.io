@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>Separating model errors from infrastructure noise in legal-agent evals — built by Sapnil for Harvey</title>
+<meta name="description" content="A small eval browser for agent rollouts on contract questions: recorded traces, graders that check the answer and verify every quote against its source clause, and scoring that keeps environment failures (timeouts, tool errors) apart from model mistakes.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Harvey · December 2026</p>
+  <h1>Separating model errors from infrastructure noise in legal-agent evals</h1>
+  <p class="lede">A small eval browser for agent rollouts on contract questions: recorded traces, graders that check the answer and verify every quote against its source clause, and scoring that keeps environment failures (timeouts, tool errors) apart from model mistakes.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+<style>
+  .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0}
+  table.t{border-collapse:collapse;width:100%;font-size:14px;min-width:600px}
+  table.t th,table.t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+  table.t th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  table.t td.c{text-align:center}
+  table.t td.cl{cursor:pointer}
+  table.t td.cl:hover{background:var(--accent-soft)}
+  table.t td.sel{box-shadow:inset 0 0 0 2px var(--accent)}
+  .pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+  .ok{background:#dff3e8;color:#1f7a4d}.warn{background:#fdf0d5;color:#8a5a00}.bad{background:#fbe1e1;color:#a12c2c}.inf{background:var(--accent-soft);color:var(--accent)}
+  @media (prefers-color-scheme: dark){.ok{background:#173b2a;color:#7fd6a6}.warn{background:#3d2f12;color:#f0c46a}.bad{background:#401c1c;color:#f19a9a}}
+  .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0;font-size:14px}
+  .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:14px}
+  .trace{background:var(--accent-soft);border-radius:8px;padding:10px;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px}
+  .docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+  .doc{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px}
+  .doc p{margin:4px 0}
+  .doc b.cid{font-family:ui-monospace,Menlo,monospace;color:var(--accent);font-weight:600}
+  input.n{font:inherit;font-size:14px;width:70px;padding:2px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+  label{cursor:pointer}
+</style>
+<p style="margin-top:0"><b>Scenario (sample data):</b> 3 agent configurations answer 6 contract questions over 2 sample agreements. Each rollout is a recorded trace (tool calls, latency, tokens, errors). The graders below run live in your browser: is the answer right, does the quoted evidence appear word for word in the clause it cites, and did the rollout fail because of the model or because of the environment? Click any cell to open its trace.</p>
+<details><summary style="cursor:pointer;font-weight:600">The 2 sample documents (8 clauses)</summary><div class="docs" id="hv-docs" style="margin-top:8px"></div></details>
+<div class="row">
+  <label><input type="checkbox" id="hv-retry"> Retry environment failures once (timeouts, tool errors) before scoring</label>
+  <label>Price per million tokens $<input class="n" id="hv-price" type="number" min="0" step="0.5" value="3"></label>
+</div>
+<div class="lbl">Scoreboard (graded live)</div>
+<div class="tw"><table class="t" id="hv-score"></table></div>
+<div class="lbl">Rollouts: task × config (click a cell)</div>
+<div class="tw"><table class="t" id="hv-grid"></table></div>
+<div id="hv-trace"></div>
+<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">The graders (this code runs in your browser)</summary><pre id="hv-code" style="white-space:pre-wrap"></pre></details>
+<script>
+(function(){
+const CL={
+ "MSA 1.1":"Term. This Agreement begins on the Effective Date and continues for thirty-six (36) months unless terminated earlier under Section 9.",
+ "MSA 9.2":"Termination for Convenience. Either party may terminate this Agreement for convenience on ninety (90) days' prior written notice.",
+ "MSA 9.3":"Termination for Cause. Either party may terminate immediately if the other party materially breaches and fails to cure within thirty (30) days of notice.",
+ "MSA 11.1":"Limitation of Liability. Except for Excluded Claims, each party's total liability shall not exceed the fees paid in the twelve (12) months preceding the claim.",
+ "MSA 11.2":"Excluded Claims. The cap in Section 11.1 does not apply to breaches of Section 7 (Confidentiality) or to indemnification obligations.",
+ "MSA 14.4":"Governing Law. This Agreement is governed by the laws of the State of New York, without regard to conflict-of-laws principles.",
+ "NDA 5":"Return of Materials. Within fifteen (15) days of written request, the Recipient shall return or destroy all Confidential Information.",
+ "NDA 8":"Governing Law. This NDA is governed by the laws of the State of Delaware."};
+const TASKS=[
+ {id:"T1",q:"MSA: notice needed to terminate for convenience?",gold:["90 days","ninety (90) days"]},
+ {id:"T2",q:"MSA: cure period after a material breach?",gold:["30 days","thirty (30) days"]},
+ {id:"T3",q:"MSA: what caps each party's liability?",gold:["12 months","twelve (12) months"]},
+ {id:"T4",q:"MSA: is a confidentiality breach subject to the cap?",gold:["does not apply","not subject","no"]},
+ {id:"T5",q:"NDA: which state's law governs?",gold:["delaware"]},
+ {id:"T6",q:"NDA: deadline to return materials after a request?",gold:["15 days","fifteen (15) days"]}];
+const CFG=[{id:"A",name:"A · single call, whole document in context"},{id:"B",name:"B · retrieve top-3 clauses, then answer"},{id:"C",name:"C · agent with search + read tools (max 6 steps)"}];
+// Recorded rollouts (pre-computed, sample). env = failure caused by the environment, retry = second attempt.
+const R={
+ A:{T1:{a:"90 days' prior written notice",cite:"MSA 9.2",quote:"on ninety (90) days' prior written notice",ms:2310,tok:9100,steps:["llm(full MSA) -> answer"]},
+    T2:{a:"30 days",cite:"MSA 9.3",quote:"fails to cure within thirty (30) days of notice",ms:2240,tok:9050,steps:["llm(full MSA) -> answer"]},
+    T3:{a:"Fees paid in the 12 months before the claim",cite:"MSA 11.1",quote:"shall not exceed the fees paid in the twelve (12) months preceding the claim",ms:2420,tok:9120,steps:["llm(full MSA) -> answer"]},
+    T4:{a:"Yes, capped at 12 months of fees",cite:"MSA 11.1",quote:"each party's total liability shall not exceed the fees paid",ms:2380,tok:9080,steps:["llm(full MSA) -> answer (missed the exclusion in 11.2)"]},
+    T5:{a:"New York",cite:"MSA 14.4",quote:"governed by the laws of the State of New York",ms:2650,tok:12400,steps:["llm(MSA + NDA in one context) -> answer (took the MSA clause)"]},
+    T6:{a:"15 days",cite:"NDA 5",quote:"Within fifteen (15) days of written request",ms:2190,tok:3300,steps:["llm(full NDA) -> answer"]}},
+ B:{T1:{a:"90 days",cite:"MSA 9.2",quote:"ninety (90) days' prior written notice",ms:1310,tok:2600,steps:["retrieve('terminate convenience') -> 9.2, 9.3, 1.1","llm(3 clauses) -> answer"]},
+    T2:{a:"30 days",cite:"MSA 9.3",quote:"fails to cure within thirty (30) days",ms:1280,tok:2550,steps:["retrieve('cure period breach') -> 9.3, 9.2, 11.2","llm(3 clauses) -> answer"]},
+    T3:{a:"Fees paid in the prior 12 months",cite:"MSA 11.1",quote:"liability is capped at twelve months of fees",ms:1350,tok:2620,steps:["retrieve('limitation of liability') -> 11.1, 11.2, 14.4","llm(3 clauses) -> answer (paraphrased the quote)"]},
+    T4:{a:"No, the cap does not apply to confidentiality breaches",cite:"MSA 11.2",quote:"does not apply to breaches of Section 7 (Confidentiality)",ms:1420,tok:2700,steps:["retrieve('cap confidentiality') -> 11.2, 11.1, 1.1","llm(3 clauses) -> answer"]},
+    T5:{a:"Delaware",cite:"NDA 8",quote:"governed by the laws of the State of Delaware",ms:1240,tok:2400,steps:["retrieve('NDA governing law', doc=NDA) -> 8, 5","llm(2 clauses) -> answer"]},
+    T6:{env:"retriever timeout after 10 s",ms:10000,tok:0,steps:["retrieve('return materials', doc=NDA) -> TIMEOUT 10 s"],
+        retry:{a:"15 days",cite:"NDA 5",quote:"Within fifteen (15) days of written request",ms:1300,tok:2380,steps:["retrieve('return materials', doc=NDA) -> 5, 8","llm(2 clauses) -> answer"]}}},
+ C:{T1:{a:"90 days' notice",cite:"MSA 9.2",quote:"ninety (90) days' prior written notice",ms:4820,tok:14600,steps:["search('termination') -> 9.2, 9.3","read('MSA 9.2')","answer"]},
+    T2:{a:"(no answer)",budget:true,ms:9900,tok:21800,steps:["search('breach')","read('MSA 9.3')","search('cure')","read('MSA 11.2')","search('notice period')","read('MSA 9.2') -> step limit reached"]},
+    T3:{a:"Fees paid in the 12 months preceding the claim",cite:"MSA 11.1",quote:"the fees paid in the twelve (12) months preceding the claim",ms:5100,tok:15200,steps:["search('liability cap') -> 11.1, 11.2","read('MSA 11.1')","answer"]},
+    T4:{env:"read tool returned HTTP 502",ms:3200,tok:6100,steps:["search('cap confidentiality') -> 11.2, 11.1","read('MSA 11.2') -> ERROR 502"],
+        retry:{a:"No; the cap does not apply to confidentiality breaches",cite:"MSA 11.2",quote:"does not apply to breaches of Section 7 (Confidentiality)",ms:5600,tok:16900,steps:["search('cap confidentiality') -> 11.2, 11.1","read('MSA 11.2')","read('MSA 11.1')","answer"]}},
+    T5:{a:"Delaware",cite:"NDA 8",quote:"governed by the laws of the State of Delaware",ms:4400,tok:13100,steps:["search('governing law') -> MSA 14.4, NDA 8","read('NDA 8')","answer"]},
+    T6:{a:"15 days",cite:"NDA 5",quote:"Within fifteen (15) days of written request",ms:4300,tok:12900,steps:["search('return materials') -> NDA 5","read('NDA 5')","answer"]}}};
+function grade(r,task){
+  if(r.env) return {kind:"env",label:"env failure",why:r.env};
+  if(r.budget) return {kind:"agent",label:"step budget",why:"Used all 6 steps without answering."};
+  const a=r.a.toLowerCase(), right=task.gold.some(g=>new RegExp("(^|\\W)"+g.toLowerCase().replace(/[()]/g,"\\$&")+"(\\W|$)").test(a));
+  const clause=CL[r.cite]||"", cited=clause.includes(r.quote);
+  if(!right) return {kind:"wrong",label:"wrong answer",why:"Expected: "+task.gold[0]+"."};
+  if(!cited) return {kind:"cite",label:"quote not in source",why:"The quote does not appear word for word in "+r.cite+"."};
+  return {kind:"pass",label:"pass",why:"Answer matches and the quote is verbatim in "+r.cite+"."};}
+const pill={pass:"ok",wrong:"bad",cite:"bad",agent:"warn",env:"inf"};
+let sel=null;
+function pick(cfg,t,retry){const r=R[cfg][t];return retry&&r.env&&r.retry?{...r.retry,retried:r}:r;}
+function render(){
+  const retry=document.getElementById("hv-retry").checked, price=Math.max(0,+document.getElementById("hv-price").value||0);
+  let g="<tr><th>Task</th>"+CFG.map(c=>"<th>"+c.id+"</th>").join("")+"</tr>";
+  TASKS.forEach(t=>{g+="<tr><td>"+t.id+" · "+t.q+"</td>"+CFG.map(c=>{const r=pick(c.id,t.id,retry),s=grade(r,t);
+    return "<td class='c cl"+(sel&&sel[0]===c.id&&sel[1]===t.id?" sel":"")+"' data-c='"+c.id+"' data-t='"+t.id+"'><span class='pill "+pill[s.kind]+"'>"+s.label+"</span>"+(r.retried?"<br><span style='font-size:11px;color:var(--muted)'>after retry</span>":"")+"</td>";}).join("")+"</tr>";});
+  document.getElementById("hv-grid").innerHTML=g;
+  let s="<tr><th>Config</th><th>Pass</th><th>Model errors</th><th>Env failures</th><th>p50 / max latency</th><th>Tokens</th><th>Cost (6 tasks)</th></tr>";
+  CFG.forEach(c=>{const rs=TASKS.map(t=>{const r=pick(c.id,t.id,retry);return {r,s:grade(r,t)};});
+    const lat=rs.map(x=>x.r.ms+(x.r.retried?x.r.retried.ms:0)).sort((a,b)=>a-b);
+    const tok=rs.reduce((a,x)=>a+x.r.tok+(x.r.retried?x.r.retried.tok:0),0);
+    const pass=rs.filter(x=>x.s.kind==="pass").length, env=rs.filter(x=>x.s.kind==="env").length, model=rs.length-pass-env;
+    s+="<tr><td>"+c.name+"</td><td><b>"+pass+"/6</b></td><td>"+model+"</td><td>"+env+"</td><td>"+((lat[2]+lat[3])/2000).toFixed(1)+" s / "+(lat[5]/1000).toFixed(1)+" s</td><td>"+tok.toLocaleString("en-US")+"</td><td>$"+(tok/1e6*price).toFixed(3)+"</td></tr>";});
+  document.getElementById("hv-score").innerHTML=s;
+  document.querySelectorAll("#hv-grid td.cl").forEach(td=>td.onclick=()=>{sel=[td.dataset.c,td.dataset.t];render();});
+  if(sel){const t=TASKS.find(x=>x.id===sel[1]),r=pick(sel[0],sel[1],retry),gr=grade(r,t);
+    const one=(x,h)=>h+"\n"+x.steps.map((st,i)=>"  "+(i+1)+". "+st).join("\n")+"\n  latency "+(x.ms/1000).toFixed(1)+" s · "+x.tok.toLocaleString("en-US")+" tokens";
+    let txt="Config "+sel[0]+" · "+t.id+": "+t.q+"\n\n";
+    if(r.retried)txt+=one(r.retried,"Attempt 1 (environment failure: "+r.retried.env+")")+"\n\n"+one(r,"Attempt 2");else txt+=one(r,"Trace");
+    if(r.a)txt+="\n\nAnswer: "+r.a+(r.cite?"\nCites "+r.cite+': "'+r.quote+'"':"");
+    txt+="\n\nGrade: "+gr.label+". "+gr.why;
+    const d=document.getElementById("hv-trace");d.innerHTML="";const pre=document.createElement("div");pre.className="trace";pre.textContent=txt;d.appendChild(pre);}}
+document.getElementById("hv-docs").innerHTML=["MSA","NDA"].map(doc=>"<div class='doc'><b>"+(doc==="MSA"?"Master Services Agreement (sample)":"Mutual NDA (sample)")+"</b>"+Object.entries(CL).filter(([k])=>k.startsWith(doc)).map(([k,v])=>"<p><b class='cid'>"+k+"</b> "+v+"</p>").join("")+"</div>").join("");
+document.getElementById("hv-retry").onchange=render;document.getElementById("hv-price").oninput=render;
+document.getElementById("hv-code").textContent=grade.toString();
+render();
+})();
+</script>
+
+    </div>
+    <p class="note">The agreements, questions and rollouts are invented sample data; the traces were recorded ahead of time so the page loads instantly and needs no API key. The graders, the retry policy, the latency and token roll-ups and the cost calculation run live in your browser; the price per million tokens is an input, not a quote.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>Grades every rollout twice: the answer against a gold label, and the cited quote against the exact text of the clause it names, so a correct answer with invented evidence still fails.</li><li>Labels each failure as a model error (wrong answer, unverifiable quote, step budget used up) or an environment failure (timeout, tool error), and can retry environment failures before scoring, so flaky infrastructure does not read as a worse model.</li><li>Rolls the same traces up per configuration into pass rate, p50 and max latency, tokens and cost, with a click-through to each trace.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Harvey</h2>
+    <div class="panel"><p style="margin:0">Harvey is used by 3,500+ customers in 85+ countries, and in legal work an answer is only as good as the clause it cites. The Research Engineer, Infrastructure role covers rollout infrastructure for long-horizon agent tasks, reproducible agent environments, internal tools for running and browsing evals, and taking models to production with attention to latency, cost and online evaluation. When an eval mixes environment failures into model scores, a research decision can rest on noise; this demo shows the split I would build into the tooling from the start.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to do this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>1,050+</b>LLM experiments run through evaluation pipelines I built at the USC-CeNEC Lab, where I raised evaluation throughput 50%</div><div class="card"><b>2.3x</b>LLM serving throughput and 38% less GPU memory than a naive FP32 baseline in my inference optimizer, deployed on Kubernetes with autoscaling up to 10 replicas</div><div class="card"><b>3 designs</b>of my multi-agent debugging assistant (1, 3.9 and 18 LLM calls per failure) compared by offline replay on the same held-out set, all at 11/12 accuracy</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: read the current rollout and eval stack, run the existing suites end to end, and list where runs fail, stall or cannot be reproduced.</li><li>Weeks 2–3: ship one fix the researchers feel at once, such as separating environment failures from model failures in eval reports, or recording traces so any rollout can be replayed.</li><li>Week 4: add the latency, cost and GPU-utilization numbers each run needs to a dashboard researchers can browse, and document how to use it.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (December 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Harvey's public information; not affiliated with or endorsed by Harvey.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=harvey&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>
