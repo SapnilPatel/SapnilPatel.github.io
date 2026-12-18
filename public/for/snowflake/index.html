@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>Support cases answered from past incidents — built by Sapnil for Snowflake</title>
+<meta name="description" content="A small support-engineering tool: it masks customer data, matches a new case to past cases, and drafts a first reply only when the match is strong.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Snowflake · December 2026</p>
+  <h1>Support cases answered from past incidents</h1>
+  <p class="lede">A small support-engineering tool: it masks customer data, matches a new case to past cases, and drafts a first reply only when the match is strong.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      
+<style>
+ .cx-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+ .cx-row button{font:inherit;font-size:14px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-align:left;max-width:100%}
+ .cx-row button.on{border-color:var(--accent);background:var(--accent-soft)}
+ .cx-step{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:14px;opacity:.35;transition:opacity .25s;min-width:0}
+ .cx-step.show{opacity:1}
+ .cx-lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px}
+ .cx-mono{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--accent-soft);border-radius:8px;padding:8px 10px;white-space:pre-wrap;word-break:break-word}
+ .cx-m{background:#fdf0d5;color:#8a5a00;border-radius:4px;padding:0 3px}
+ .cx-pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600}
+ .cx-ok{background:#dff3e8;color:#1f7a4d}.cx-warn{background:#fdf0d5;color:#8a5a00}
+ @media (prefers-color-scheme: dark){.cx-m,.cx-warn{background:#3d2f12;color:#f0c46a}.cx-ok{background:#173b2a;color:#7fd6a6}}
+ .cx-tbl{width:100%;border-collapse:collapse;font-size:13px}.cx-tbl td{border-top:1px solid var(--line);padding:4px 6px;vertical-align:top}
+</style>
+<p style="margin-top:0"><b>Pick a sample support case.</b> The assistant masks customer identifiers, reduces the error to a signature, finds the closest past cases, and drafts a first response for the support engineer. When the match is weak it says so and routes the case to a human instead of guessing.</p>
+<div class="cx-row" id="cx-cases"></div>
+<div id="cx-out"></div>
+<script>
+(function(){
+const PAST={
+ "C-1042":"Scheduled task stopped running after its warehouse was auto-suspended; fixed by granting the task owner role USAGE on the replacement warehouse.",
+ "C-1187":"Task history showed 'insufficient privileges' after an ownership transfer; fixed by re-granting EXECUTE TASK.",
+ "C-0931":"CSV load rejected rows with embedded quotes; fixed with FIELD_OPTIONALLY_ENCLOSED_BY and ON_ERROR = CONTINUE for triage.",
+ "C-1220":"Load succeeded with silently truncated text column; fixed by widening the target column and adding a validation-mode dry run.",
+ "C-0877":"Dashboard query slowed after a large backfill; fixed by checking partition pruning in the query profile and reclustering the hot table.",
+ "C-1301":"BI connector failed after the identity provider rotated its signing key; fixed by refreshing the security integration."
+};
+const CASES=[
+ {id:"S-2201",t:"Nightly task stopped after warehouse change",
+  raw:"Hi, our nightly task in account acme-prod-77 stopped running yesterday. Owner is Jane Doe. Error: 'Cannot execute task, warehouse ETL_WH_2 does not exist or not authorized.' We renamed the warehouse last week.",
+  sig:"task_execution_failed :: warehouse <WH> does not exist or not authorized :: recent change = warehouse rename",
+  m:[["C-1042",0.91],["C-1187",0.74],["C-0877",0.22]],conf:"high",cat:"Tasks / privileges",
+  draft:"Thanks for the detail. The task still points at the old warehouse name, or its owner role has no USAGE on the renamed one. Please run ALTER TASK ... SET WAREHOUSE to the new name and confirm the owner role has USAGE on it, then resume the task. If it fails again, send the task history row and we will look at the grant chain together."},
+ {id:"S-2202",t:"CSV load rejects rows with quotes",
+  raw:"Loading vendor files for account globex-analytics-12. About 3% of rows rejected: 'Found character \" instead of field delimiter'. Contact: Priya Raman",
+  sig:"load_rows_rejected :: unexpected quote character instead of field delimiter :: file format = CSV",
+  m:[["C-0931",0.88],["C-1220",0.41],["C-1042",0.09]],conf:"high",cat:"Data loading / file format",
+  draft:"This usually means some fields contain quotes and the file format does not declare an enclosing character. Setting FIELD_OPTIONALLY_ENCLOSED_BY = '\"' on the file format should load them. To see every affected row first, run the load in validation mode and share the output if anything remains."},
+ {id:"S-2203",t:"Intermittent wrong totals in a shared report",
+  raw:"Customer initech-fin-03 says a shared report shows different totals on refresh, no error. Started this week. Contact: Dana Kim",
+  sig:"result_inconsistency :: no error text :: shared report :: started this week",
+  m:[["C-1220",0.38],["C-0877",0.31],["C-1301",0.12]],conf:"low",cat:"Unclear",
+  draft:null}
+];
+const PEOPLE=["Jane Doe","Priya Raman","Dana Kim"];
+function mask(s){PEOPLE.forEach(n=>{s=s.split(n).join("\u0001")});return s.replace(/\u0001/g,"<span class='cx-m'>&lt;person&gt;</span>").replace(/\b[a-z]+-[a-z]+-\d+\b/g,m=>"<span class='cx-m'>&lt;account&gt;</span>");}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+let timers=[];
+function run(c,btn){
+ timers.forEach(clearTimeout);timers=[];
+ document.querySelectorAll("#cx-cases button").forEach(b=>b.classList.toggle("on",b===btn));
+ const steps=[
+  "<span class='cx-lbl'>1 · Case as received, customer identifiers masked before any model sees it</span><div class='cx-mono'>"+mask(esc(c.raw))+"</div>",
+  "<span class='cx-lbl'>2 · Error signature</span><div class='cx-mono'>"+esc(c.sig)+"</div>",
+  "<span class='cx-lbl'>3 · Closest past cases</span><table class='cx-tbl'>"+c.m.map(([id,s])=>"<tr><td><b>"+id+"</b></td><td>"+s.toFixed(2)+"</td><td>"+PAST[id]+"</td></tr>").join("")+"</table>",
+  c.conf==="high"
+   ? "<span class='cx-lbl'>4 · Suggested category and first response</span><span class='cx-pill cx-ok'>match "+c.m[0][1].toFixed(2)+" · "+c.cat+"</span><p style='margin:8px 0 0'>"+esc(c.draft)+"</p><p style='margin:6px 0 0;color:var(--muted);font-size:13px'>Cites "+c.m[0][0]+". The engineer edits and sends; nothing goes to the customer automatically.</p>"
+   : "<span class='cx-lbl'>4 · Decision</span><span class='cx-pill cx-warn'>best match "+c.m[0][1].toFixed(2)+" is below the 0.60 threshold</span><p style='margin:8px 0 0'>No draft. Routed to a support engineer with the 2 closest cases attached and one question to ask the customer first: which report, and the query ids of two refreshes with different totals.</p>"
+ ];
+ const out=document.getElementById("cx-out");
+ out.innerHTML=steps.map(s=>"<div class='cx-step'>"+s+"</div>").join("");
+ [...out.children].forEach((el,i)=>timers.push(setTimeout(()=>el.classList.add("show"),250+i*450)));
+}
+const row=document.getElementById("cx-cases");
+CASES.forEach(c=>{const b=document.createElement("button");b.textContent=c.id+" · "+c.t;b.onclick=()=>run(c,b);row.appendChild(b);});
+run(CASES[0],row.children[0]);
+})();
+</script>
+
+    </div>
+    <p class="note">The cases, past incidents, similarity scores and drafts are invented sample data, computed ahead of time so the page loads instantly; the masking runs live in your browser. Happy to run the real pipeline on a call.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>Masking first: account ids and people's names are replaced before any model or index sees the case text.</li><li>Retrieval over past cases by error signature, the same pattern my Silicon Validation Log Analysis Agent uses to match new failures to past incidents (1.00 recall@5 on its test set).</li><li>A confidence gate: below the threshold there is no draft, only the closest cases and the question a human should ask next.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Snowflake</h2>
+    <div class="panel"><p style="margin:0">Customer Experience Engineering builds the tools Snowflake's support engineers use every day. The expensive cases are the repeats: an error someone already solved, answered again from scratch. A tool that surfaces the past fix, protects customer data and refuses to guess when it is unsure saves engineer time without putting a wrong answer in front of a customer.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to build this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>94%</b>of 52 held-out failures diagnosed correctly by my LangGraph multi-agent debugging assistant (Claude), measured by offline replay</div>
+      <div class="card"><b>1,050+</b>LLM experiments run through the evaluation pipelines I built at the USC-CeNEC Lab, with data validation made 50% faster</div>
+      <div class="card"><b>4 hours/day</b>of manual work removed (and $22,000 a year) by the Python tool I built that generates 100% of a production company's rental agreements</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: sit with support engineers on live queues and list the 10 case types that repeat most.</li><li>Weeks 2–3: build an offline replay of closed cases so any triage or search change is measured before it ships.</li><li>Week 4: ship one scoped improvement to an existing support tool, with tests and a before/after number.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (Dec 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Snowflake's public information; not affiliated with or endorsed by Snowflake.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=snowflake&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>

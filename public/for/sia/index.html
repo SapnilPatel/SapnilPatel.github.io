@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>Rolling out document AI for an asset manager — built by Sapnil for Sia</title>
+<meta name="description" content="A deployment teardown: one sample client's workflow before and after, a 4-week rollout plan with exit criteria, and the 3 gaps I would expect on site.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Sia · December 2026</p>
+  <h1>Rolling out document AI for an asset manager</h1>
+  <p class="lede">A deployment teardown: one sample client's workflow before and after, a 4-week rollout plan with exit criteria, and the 3 gaps I would expect on site.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      
+<style>
+ .sa-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+ .sa-tabs button{font:inherit;font-size:14px;font-weight:600;padding:8px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);cursor:pointer}
+ .sa-tabs button.on{background:var(--accent);color:#fff}
+ .sa-flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:6px 0}
+ .sa-node{flex:1 1 150px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;min-width:0}
+ .sa-node b{display:block;font-size:14px}
+ .sa-node.pain{border-color:#d9a441}.sa-node.auto{border-color:var(--good)}
+ .sa-lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:14px 0 4px}
+ .sa-week{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+ .sa-week h3{font-size:15px;margin:0 0 6px}
+ .sa-exit{margin-top:8px;font-size:13px;background:var(--accent-soft);border-radius:8px;padding:6px 10px}
+ .sa-gaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+ .sa-gap{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;cursor:pointer;min-width:0}
+ .sa-gap p{margin:6px 0 0;display:none;color:var(--muted)}.sa-gap.open p{display:block}
+ .sa-gap.open{border-color:var(--accent)}
+</style>
+<p style="margin-top:0"><b>Sample client:</b> a mid-size asset manager whose operations team receives about 300 PDF reports a month from external fund managers and keys holdings and fees into the portfolio system by hand. Sia is asked to deploy an AI extraction pipeline on the client's own data platform.</p>
+<div class="sa-tabs" id="sa-ba"><button data-k="before" class="on">Before</button><button data-k="after">After</button></div>
+<div class="sa-flow" id="sa-flow"></div>
+<div class="sa-lbl">Rollout plan · click a week</div>
+<div class="sa-tabs" id="sa-weeks"></div>
+<div class="sa-week" id="sa-week"></div>
+<div class="sa-lbl">3 gaps I would expect, and how I would close them · click to open</div>
+<div class="sa-gaps" id="sa-gaps"></div>
+<script>
+(function(){
+const FLOW={
+ before:[["Inbox","Reports arrive by email in 40+ layouts",""],["Analyst reads PDF","Finds holdings, NAV, fees by hand","pain"],["Re-keys into spreadsheet","Copy errors caught weeks later, if at all","pain"],["Upload to portfolio system","Month-end backlog","pain"]],
+ after:[["Inbox → landing zone","Reports land in the client's own storage, access-controlled",""],["Extraction pipeline","Layout parsing + LLM field extraction, each field with a source page","auto"],["Validation rules","Holdings sum to NAV, fees within limits, currency known","auto"],["Review queue","Only failed or low-confidence fields go to an analyst","auto"],["Portfolio system","Approved rows load through an idempotent job, safe to re-run",""]]
+};
+const WEEKS=[
+ {t:"Week 1 · Shadow and measure",d:["Sit with 2 analysts and time 20 real reports end to end","Collect a labeled set: 50 reports with the correct fields, signed off by the client","Agree the target: which fields, what accuracy, who approves"],x:"Exit: a baseline (minutes per report, error rate) and a held-out labeled set"},
+ {t:"Week 2 · First pipeline on the client's platform",d:["Land reports in the client's storage; nothing leaves their environment","Extract the top 10 fields with page citations","Score against the labeled set on every change"],x:"Exit: field-level accuracy on the held-out set, reported per layout"},
+ {t:"Week 3 · Guardrails and review",d:["Validation rules from the analysts' own checks (holdings sum to NAV)","Confidence gate: low-confidence fields go to a review queue","Idempotent load so a re-run never duplicates a row"],x:"Exit: analysts review only flagged fields on a live month"},
+ {t:"Week 4 · Hand over",d:["Run book, alerting on validation failure rate, and a retraining/re-prompting checklist","Train the operations team; they own the review queue","Report time saved against the week 1 baseline"],x:"Exit: the client team runs it without the FDE in the loop"}
+];
+const GAPS=[
+ ["Layouts nobody labeled","A new fund manager's layout will arrive in month 2. Fix: track accuracy per layout, send unseen layouts to review by default, and add 5 labeled examples before trusting them."],
+ ["Sensitive data and access","Holdings and fees are confidential. Fix: run inside the client's environment, mask client names before any model call, and log who approved every loaded row."],
+ ["Trust from the operations team","If analysts do not trust the output they will re-key it anyway. Fix: every field links to its source page, and the review queue starts wide and narrows only as measured accuracy holds."]
+];
+function flow(k){document.querySelectorAll("#sa-ba button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
+ document.getElementById("sa-flow").innerHTML=FLOW[k].map(([h,s,c])=>"<div class='sa-node "+c+"'><b>"+h+"</b>"+s+"</div>").join("");}
+function week(i){[...document.getElementById("sa-weeks").children].forEach((b,j)=>b.classList.toggle("on",i===j));
+ const w=WEEKS[i];document.getElementById("sa-week").innerHTML="<h3>"+w.t+"</h3><ul>"+w.d.map(x=>"<li>"+x+"</li>").join("")+"</ul><div class='sa-exit'>"+w.x+"</div>";}
+document.querySelectorAll("#sa-ba button").forEach(b=>b.onclick=()=>flow(b.dataset.k));
+const wk=document.getElementById("sa-weeks");
+WEEKS.forEach((w,i)=>{const b=document.createElement("button");b.textContent="Week "+(i+1);b.onclick=()=>week(i);wk.appendChild(b);});
+const g=document.getElementById("sa-gaps");
+GAPS.forEach(([h,p])=>{const d=document.createElement("div");d.className="sa-gap";d.innerHTML="<b>"+h+"</b><p>"+p+"</p>";d.onclick=()=>d.classList.toggle("open");g.appendChild(d);});
+flow("before");week(0);
+})();
+</script>
+
+    </div>
+    <p class="note">The client, its volumes and its workflow are invented sample data for illustration; the plan is how I would run the engagement, not a description of Sia's methods.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>A before/after view of one realistic workflow: fund reports re-keyed by hand, replaced by extraction with validation and a review queue.</li><li>A clickable 4-week rollout where every week ends with a measurable exit criterion, starting from a labeled held-out set.</li><li>Three gaps that usually decide whether a deployment sticks (unseen layouts, sensitive data, user trust) and how I would close each.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Sia</h2>
+    <div class="panel"><p style="margin:0">Sia's forward deployed engineers ship AI and data solutions inside clients' own environments. The hard part is rarely the model; it is measuring accuracy on the client's real documents, keeping their data where it belongs, and leaving a team that trusts and runs the system. That is the part of the work I have already done on a small scale with operations teams.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to do this for your clients</h2>
+    <div class="grid">
+      <div class="card"><b>4 hours/day</b>of manual work removed (and $22,000 a year) by the Python tool I built that generates 100% of a production company's rental agreements</div>
+      <div class="card"><b>94%</b>of 52 held-out failures diagnosed correctly by my LangGraph multi-agent debugging assistant (Claude), measured by offline replay</div>
+      <div class="card"><b>50 of 50</b>case reports from my Claude investigator agent cite only real transfers, because a validator rejects any evidence outside the ring</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: learn Sia's delivery playbook and shadow a live client engagement.</li><li>Weeks 2–3: take one scoped workstream on that engagement, with a labeled evaluation set and tests from day one.</li><li>Week 4: hand over with a run book and a before/after number the client can repeat.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (Dec 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Sia's public information; not affiliated with or endorsed by Sia.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=sia&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>

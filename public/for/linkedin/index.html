@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>Catching an AI recruiter agent's made-up qualifications — built by Sapnil for LinkedIn</title>
+<meta name="description" content="A working check for an AI sourcing agent: every qualification it claims must be backed by a quote from the profile, and the shortlist is scored against a recruiter's labels.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for LinkedIn · December 2026</p>
+  <h1>Catching an AI recruiter agent's made-up qualifications</h1>
+  <p class="lede">A working check for an AI sourcing agent: every qualification it claims must be backed by a quote from the profile, and the shortlist is scored against a recruiter's labels.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      
+<style>
+ .li-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px}
+ .li-row button{font:inherit;font-size:14px;font-weight:600;padding:8px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);cursor:pointer}
+ .li-row button.on{background:var(--accent);color:#fff}
+ .li-req{font-size:14px;background:var(--accent-soft);border-radius:8px;padding:8px 10px;margin-bottom:10px}
+ .li-c{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:14px;min-width:0}
+ .li-c h3{font-size:15px;margin:0 0 4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+ .li-ev{margin:4px 0 0;padding-left:18px}.li-ev li{margin:3px 0;word-break:break-word}
+ .li-pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600}
+ .li-ok{background:#dff3e8;color:#1f7a4d}.li-bad{background:#fbe1e1;color:#a12c2c}.li-mid{background:#fdf0d5;color:#8a5a00}.li-no{background:var(--accent-soft);color:var(--muted)}
+ @media (prefers-color-scheme: dark){.li-ok{background:#173b2a;color:#7fd6a6}.li-bad{background:#401c1c;color:#f19a9a}.li-mid{background:#3d2f12;color:#f0c46a}}
+ .li-score{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+ .li-score div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+ .li-score b{display:block;font-size:20px}
+ details.li-p{font-size:13px;color:var(--muted)}
+</style>
+<div class="li-req"><b>Sample job:</b> Backend Engineer, Payments. <b>Must have:</b> Python · PostgreSQL · payments or billing systems. <b>Nice to have:</b> Kafka.</div>
+<p style="margin:0 0 6px">A sourcing agent read 6 sample profiles and proposed a shortlist, quoting the profile line behind every requirement it claims. The validator checks each quote against the profile before anything reaches the recruiter, then the shortlist is scored against a recruiter's labels.</p>
+<div class="li-row"><button id="li-off">Agent only</button><button id="li-on" class="on">Agent + validator</button></div>
+<div class="li-score" id="li-score"></div>
+<div id="li-list"></div>
+<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">The validator (runs in this page)</summary><pre id="li-code"></pre></details>
+<script>
+(function(){
+const C=[
+ {n:"Candidate A",label:true,p:"Backend engineer, 3 years. Built a billing service in Python and Django on PostgreSQL. Moved invoice events onto Kafka.",
+  claims:[["Python","Built a billing service in Python"],["PostgreSQL","on PostgreSQL"],["Payments/billing","Built a billing service"],["Kafka","Moved invoice events onto Kafka"]]},
+ {n:"Candidate B",label:true,p:"Software engineer at a fintech. Python microservices for card payments; PostgreSQL and Redis. On-call for the payments API.",
+  claims:[["Python","Python microservices for card payments"],["PostgreSQL","PostgreSQL and Redis"],["Payments/billing","on-call for the payments API"]]},
+ {n:"Candidate C",label:false,p:"Data analyst. SQL dashboards in MySQL, some Python scripts for reporting. Worked with the finance team on revenue reports.",
+  claims:[["Python","some Python scripts for reporting"],["PostgreSQL","5 years of PostgreSQL administration"],["Payments/billing","built payment reconciliation services"]]},
+ {n:"Candidate D",label:false,p:"Frontend engineer. React and TypeScript for a checkout page. Some Node.js.",
+  claims:[["Payments/billing","React and TypeScript for a checkout page"]]},
+ {n:"Candidate E",label:true,p:"Platform engineer. Kafka and PostgreSQL operations for a subscription billing team. Writes Python tooling daily.",
+  claims:[["Python","Writes Python tooling daily"],["PostgreSQL","Kafka and PostgreSQL operations"],["Payments/billing","subscription billing team"],["Kafka","Kafka and PostgreSQL operations"]]},
+ {n:"Candidate F",label:false,p:"Mobile developer. Kotlin and Swift apps. Integrated an in-app purchase SDK.",
+  claims:[["Python","led a Python payments backend"],["PostgreSQL","designed the PostgreSQL schema"],["Payments/billing","Integrated an in-app purchase SDK"]]}
+];
+const MUST=["Python","PostgreSQL","Payments/billing"];
+function norm(s){return s.toLowerCase().replace(/\s+/g," ").trim();}
+function validate(profile,claims){
+  // a claim counts only if its quote appears in the profile text
+  return claims.map(([req,quote])=>({req,quote,ok:norm(profile).includes(norm(quote))}));
+}
+function decide(c,useValidator){
+  const v=validate(c.p,c.claims);
+  const counted=useValidator?v.filter(x=>x.ok):v;
+  const met=MUST.every(r=>counted.some(x=>x.req===r));
+  const bad=v.filter(x=>!x.ok).length;
+  return {v,met,bad};
+}
+let on=true;
+function render(){
+  document.getElementById("li-on").classList.toggle("on",on);
+  document.getElementById("li-off").classList.toggle("on",!on);
+  let tp=0,fp=0,fn=0,flagged=0;
+  const html=C.map(c=>{
+    const d=decide(c,on);
+    if(d.met&&c.label)tp++; if(d.met&&!c.label)fp++; if(!d.met&&c.label)fn++;
+    if(on&&d.bad)flagged++;
+    const pill=d.met?"<span class='li-pill li-ok'>shortlisted</span>":"<span class='li-pill li-no'>not shortlisted</span>";
+    const warn=on&&d.bad?" <span class='li-pill li-bad'>"+d.bad+" unsupported claim"+(d.bad>1?"s":"")+" removed</span>":"";
+    const lab=" <span class='li-pill "+(c.label?"li-ok":"li-mid")+"'>recruiter label: "+(c.label?"good fit":"not a fit")+"</span>";
+    const ev=d.v.map(x=>"<li>"+x.req+": “"+x.quote+"”"+(on?(x.ok?" ✓":" <b style='color:#a12c2c'>✗ not in profile</b>"):"")+"</li>").join("");
+    return "<div class='li-c'><h3>"+c.n+" "+pill+warn+lab+"</h3><details class='li-p'><summary>profile text</summary>"+c.p+"</details><ul class='li-ev'>"+ev+"</ul></div>";
+  }).join("");
+  const prec=tp+fp?tp/(tp+fp):0, rec=tp+fn?tp/(tp+fn):0;
+  document.getElementById("li-score").innerHTML=
+    "<div>Shortlist precision<b>"+(100*prec).toFixed(0)+"%</b>"+tp+" of "+(tp+fp)+" shortlisted are good fits</div>"+
+    "<div>Recall<b>"+(100*rec).toFixed(0)+"%</b>"+tp+" of "+(tp+fn)+" good fits found</div>"+
+    "<div>Unsupported claims caught<b>"+(on?flagged:"–")+"</b>"+(on?"candidates corrected before review":"validator is off")+"</div>";
+  document.getElementById("li-list").innerHTML=html;
+}
+document.getElementById("li-on").onclick=()=>{on=true;render();};
+document.getElementById("li-off").onclick=()=>{on=false;render();};
+document.getElementById("li-code").textContent=validate.toString()+"\n\n"+decide.toString();
+render();
+})();
+</script>
+
+    </div>
+    <p class="note">The job, the 6 profiles, the agent's claims and the recruiter labels are invented sample data, written ahead of time so the page loads instantly. The validator and the scoring run live in your browser.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>A quote-grounding validator: the agent must cite the profile line behind each requirement, and any quote not found in the profile is removed before the shortlist is decided.</li><li>An offline score against recruiter labels (precision and recall), so the effect of the validator is a measured number, not an impression.</li><li>The same design as my Fraud-Ring Investigator agent, whose validator rejects evidence outside the ring and returns the error so the agent corrects itself.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to LinkedIn</h2>
+    <div class="panel"><p style="margin:0">LinkedIn's Hiring Assistant puts an AI agent between recruiters and candidates. An agent that invents a qualification wastes a recruiter's time and is unfair to the candidates it pushes down. Grounding every claim in the profile, and measuring shortlist quality offline before a change ships, is how I would want that kind of agent built and evaluated.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to build this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>50 of 50</b>case reports from my Claude investigator agent cite only real transfers, because a validator rejects any evidence outside the ring</div>
+      <div class="card"><b>94%</b>of 52 held-out failures diagnosed correctly by my LangGraph multi-agent debugging assistant (Claude), measured by offline replay</div>
+      <div class="card"><b>1,050+</b>LLM experiments run through the evaluation pipelines I built at the USC-CeNEC Lab, with data validation made 50% faster</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: learn the team's agent stack, evaluation sets and on-call; trace one recruiter request end to end.</li><li>Weeks 2–3: add one offline evaluation that the team does not have yet, for example unsupported-claim rate per shortlist, and run it on the current agent.</li><li>Week 4: ship a scoped fix that moves that number, with tests and a written before/after.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (Dec 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from LinkedIn's public information; not affiliated with or endorsed by LinkedIn.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=linkedin&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>
