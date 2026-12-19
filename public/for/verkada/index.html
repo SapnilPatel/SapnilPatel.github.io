@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>A config change that reaches every device — built by Sapnil for Verkada</title>
+<meta name="description" content="A live simulation of pushing one settings change to a fleet of devices when a site drops offline, messages get lost and a duplicate arrives.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Verkada · December 2026</p>
+  <h1>A config change that reaches every device</h1>
+  <p class="lede">A live simulation of pushing one settings change to a fleet of devices when a site drops offline, messages get lost and a duplicate arrives.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+
+<style>
+ .vk-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px}
+ .vk-row button{font:inherit;font-size:14px;font-weight:600;padding:8px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);cursor:pointer}
+ .vk-row button.main{background:var(--accent);color:#fff}
+ .vk-stat{font-size:14px;background:var(--accent-soft);border-radius:8px;padding:8px 10px;margin-bottom:10px}
+ .vk-sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+ .vk-site{border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+ .vk-site h3{font-size:14px;margin:0 0 6px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+ .vk-dev{display:flex;justify-content:space-between;gap:6px;font-size:13px;padding:3px 6px;border-radius:6px;margin:3px 0}
+ .vk-cur{background:#dff3e8;color:#1f7a4d}.vk-pend{background:#fdf0d5;color:#8a5a00}.vk-off{background:var(--accent-soft);color:var(--muted)}
+ @media (prefers-color-scheme: dark){.vk-cur{background:#173b2a;color:#7fd6a6}.vk-pend{background:#3d2f12;color:#f0c46a}}
+ .vk-log{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:10px;word-break:break-word}
+ .vk-log div{margin:2px 0}
+</style>
+<div class="vk-stat" id="vk-stat"></div>
+<div class="vk-row">
+ <button class="main" id="vk-push">1. Push change</button>
+ <button id="vk-net">2. Take Site B offline</button>
+ <button id="vk-step">Next second</button>
+ <button id="vk-run">Run 10 seconds</button>
+ <button id="vk-dup">Deliver a duplicate</button>
+ <button id="vk-reset">Reset</button>
+</div>
+<div class="vk-sites" id="vk-sites"></div>
+<div class="vk-log" id="vk-log"></div>
+<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">The reconcile loop (runs in this page)</summary><pre id="vk-code"></pre></details>
+<script>
+(function(){
+const SITES={A:"Site A · school",B:"Site B · warehouse",C:"Site C · clinic"};
+const SETTINGS=[null,{retention_days:30},{retention_days:60},{retention_days:90}];
+let devs,desired,t,log,siteOnline,lastMsg;
+function reset(){
+  devs=[];["A","B","C"].forEach(s=>{for(let i=1;i<=4;i++)devs.push({id:s+"-cam-"+i,site:s,reported:1,tries:0,next:0,lossy:(s==="C"&&i===2)});});
+  desired=1;t=0;log=[];siteOnline={A:true,B:true,C:true};lastMsg=null;
+  say("fleet at v1 ("+JSON.stringify(SETTINGS[1])+")");render();
+}
+function say(m){log.unshift("t="+t+"s  "+m);log=log.slice(0,40);}
+// Server side: desired state per device, retried with backoff until the device reports it.
+function reconcile(d){
+  if(d.reported>=desired||t<d.next)return;
+  const msg={device:d.id,version:desired,key:d.id+":v"+desired};
+  d.tries++;
+  const delivered=siteOnline[d.site]&&!(d.lossy&&d.tries===1);
+  if(delivered){deviceApply(d,msg);lastMsg=msg;d.tries=0;}
+  else{const wait=Math.min(2**d.tries,8);d.next=t+wait;
+    say(d.id+": no ack for "+msg.key+", retry in "+wait+"s");}
+}
+// Device side: apply only versions newer than what it has, so repeats are harmless.
+function deviceApply(d,msg){
+  if(msg.version<=d.reported){say(d.id+": "+msg.key+" already applied, ignored");return;}
+  d.reported=msg.version;say(d.id+": applied "+msg.key+", reports v"+d.reported);
+}
+function tick(){t++;devs.forEach(reconcile);render();}
+function render(){
+  const done=devs.filter(d=>d.reported>=desired).length;
+  document.getElementById("vk-stat").innerHTML="<b>Desired:</b> v"+desired+" "+JSON.stringify(SETTINGS[desired])+" · <b>"+done+" of "+devs.length+"</b> devices report it · t="+t+"s";
+  document.getElementById("vk-sites").innerHTML=Object.keys(SITES).map(s=>
+    "<div class='vk-site'><h3><span>"+SITES[s]+"</span><span>"+(siteOnline[s]?"online":"offline")+"</span></h3>"+
+    devs.filter(d=>d.site===s).map(d=>{const c=!siteOnline[s]&&d.reported<desired?"vk-off":(d.reported>=desired?"vk-cur":"vk-pend");
+      return "<div class='vk-dev "+c+"'><span>"+d.id+"</span><span>v"+d.reported+"</span></div>";}).join("")+"</div>").join("");
+  document.getElementById("vk-log").innerHTML=log.map(l=>"<div>"+l+"</div>").join("");
+  document.getElementById("vk-net").textContent=siteOnline.B?"2. Take Site B offline":"Bring Site B back";
+  document.getElementById("vk-push").textContent=desired<3?(desired===1?"1. Push change":"Push another change"):"Latest pushed";
+}
+document.getElementById("vk-push").onclick=()=>{if(desired>=3)return;desired++;devs.forEach(d=>{d.next=t;d.tries=0;});
+  say("PUSH desired v"+desired+" "+JSON.stringify(SETTINGS[desired]));render();};
+document.getElementById("vk-net").onclick=()=>{siteOnline.B=!siteOnline.B;
+  if(siteOnline.B){say("Site B reconnected; its devices report state, reconcile now");devs.filter(d=>d.site==="B").forEach(d=>{d.next=t;d.tries=0;});}
+  else say("Site B lost its network");render();};
+document.getElementById("vk-step").onclick=tick;
+document.getElementById("vk-run").onclick=()=>{for(let i=0;i<10;i++)tick();};
+document.getElementById("vk-dup").onclick=()=>{
+  if(!lastMsg){say("nothing delivered yet: push a change and step first");render();return;}
+  const d=devs.find(x=>x.id===lastMsg.device);say("network redelivers "+lastMsg.key+" to "+d.id);deviceApply(d,lastMsg);render();};
+document.getElementById("vk-reset").onclick=reset;
+document.getElementById("vk-code").textContent=reconcile.toString()+"\n\n"+deviceApply.toString();
+reset();
+})();
+</script>
+
+    </div>
+    <p class="note">The sites, devices and settings are invented sample data; there is no AI in this demo. Every step runs live in your browser. Try: push, take Site B offline, run 10 seconds, push another change, bring Site B back, run again. Site B skips straight to the newest version.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>Desired-state reconciliation: the server keeps one target version per device and retries with backoff (2, 4, then 8 s) until the device reports it.</li><li>Idempotent devices: a message carries a version key, and a device ignores any version it already has, so duplicates and retries are safe.</li><li>Reconnect handling: a site that comes back reports its state and catches up to the newest settings, skipping versions it missed.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Verkada</h2>
+    <div class="panel"><p style="margin:0">Verkada reports about 2.5 million devices across 33,000 customers, all managed from the cloud. The posting describes large-scale systems that configure products remotely and serve high traffic from deployed devices. At that size some site is always offline, so every settings change has to be safe to retry and still land everywhere.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to build this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>150,000</b>requests a second served on 1 KB files by the C++ HTTP server I built on edge-triggered epoll, 1.58x nginx throughput</div>
+      <div class="card"><b>26</b>API routes in my e-signature app made safe under retries and abuse with idempotency keys, rate limits and signed webhooks, verified by 800+ tests</div>
+      <div class="card"><b>48 hours</b>to ship RescueNet, an offline SOS network that lets phones with no signal reach responders, using store-and-forward sync over SQLite</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: learn the services behind remote configuration and trace one settings change from the API to a device and back.</li><li>Weeks 2–3: take a scoped ticket on that path, in Python or Go, with tests for retries and offline devices.</li><li>Week 4: ship it, add a metric for time-to-converge per change, and write up what I learned.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (Dec 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Verkada's public information; not affiliated with or endorsed by Verkada.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=verkada&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>A sheet sync that never duplicates a row — built by Sapnil for Smartsheet</title>
+<meta name="description" content="A working simulation of syncing records from a booking system into a sheet: changed rows update, unchanged rows are skipped, bad records are held, and a rerun does nothing.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Smartsheet · December 2026</p>
+  <h1>A sheet sync that never duplicates a row</h1>
+  <p class="lede">A working simulation of syncing records from a booking system into a sheet: changed rows update, unchanged rows are skipped, bad records are held, and a rerun does nothing.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+
+<style>
+ .ss-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px}
+ .ss-row button{font:inherit;font-size:14px;font-weight:600;padding:8px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);cursor:pointer}
+ .ss-row button.main{background:var(--accent);color:#fff}
+ .ss-h{font-size:15px;margin:14px 0 6px}
+ .ss-tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+ .ss-t{border-collapse:collapse;width:100%;font-size:13px;min-width:520px}
+ .ss-t th,.ss-t td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;white-space:nowrap}
+ .ss-t th{background:var(--accent-soft);font-weight:600}
+ .ss-t tr:last-child td{border-bottom:0}
+ .ss-new{background:#dff3e8}.ss-upd{background:#fdf0d5}
+ @media (prefers-color-scheme: dark){.ss-new{background:#173b2a}.ss-upd{background:#3d2f12}}
+ .ss-res{font-size:14px;background:var(--accent-soft);border-radius:8px;padding:8px 10px;margin-top:10px}
+ .ss-flag{font-size:13px;margin:4px 0}
+ .ss-hi{color:#a12c2c;font-weight:600}.ss-md{color:#8a5a00;font-weight:600}
+ @media (prefers-color-scheme: dark){.ss-hi{color:#f19a9a}.ss-md{color:#f0c46a}}
+ .ss-map{font-size:13px;color:var(--muted);margin:6px 0 0}
+</style>
+<div class="ss-row">
+ <button class="main" id="ss-sync">Run sync</button>
+ <button id="ss-edit">Edit a booking in the source</button>
+ <button id="ss-add">Add a booking</button>
+ <button id="ss-reset">Reset</button>
+</div>
+<h3 class="ss-h">Source: booking system (sample)</h3>
+<div class="ss-tw"><table class="ss-t" id="ss-src"></table></div>
+<p class="ss-map"><b>Mapping:</b> id → Booking ID (key) · item → Item · client → Client · start/end → Start/End · status → Status · owner → Owner · content hash → Sync hash (hidden column)</p>
+<h3 class="ss-h">Target: project sheet</h3>
+<div class="ss-tw"><table class="ss-t" id="ss-dst"></table></div>
+<div class="ss-res" id="ss-res">Press <b>Run sync</b>.</div>
+<div id="ss-flags"></div>
+<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">The same sync against the Smartsheet REST API (sketch)</summary><pre>// TypeScript sketch based on Smartsheet's public API 2.0 docs.
+// Column IDs are placeholders; not run against a live account.
+const API = "https://api.smartsheet.com/2.0";
+const H = { Authorization: `Bearer ${process.env.SMARTSHEET_TOKEN}`, "Content-Type": "application/json" };
+const COL = { key: 111, item: 222, client: 333, start: 444, end: 555, status: 666, owner: 777, hash: 888 };
+
+export async function syncBookings(sheetId: number, bookings: Booking[]) {
+  const sheet = await (await fetch(`${API}/sheets/${sheetId}`, { headers: H })).json();
+  const byKey = new Map&lt;string, { id: number; hash: string }&gt;();
+  for (const r of sheet.rows) {
+    const cell = (c: number) =&gt; r.cells.find((x: any) =&gt; x.columnId === c)?.value;
+    byKey.set(String(cell(COL.key)), { id: r.id, hash: String(cell(COL.hash) ?? "") });
+  }
+  const toAdd = [], toUpdate = [];
+  for (const b of bookings) {
+    if (qualityIssues(b).some(i =&gt; i.severity === "high")) continue;   // held for review
+    const hash = contentHash(b);
+    const cells = toCells(b, hash);
+    const row = byKey.get(b.id);
+    if (!row) toAdd.push({ toBottom: true, cells });
+    else if (row.hash !== hash) toUpdate.push({ id: row.id, cells });  // unchanged rows are skipped
+  }
+  if (toAdd.length) await fetch(`${API}/sheets/${sheetId}/rows`, { method: "POST", headers: H, body: JSON.stringify(toAdd) });
+  if (toUpdate.length) await fetch(`${API}/sheets/${sheetId}/rows`, { method: "PUT", headers: H, body: JSON.stringify(toUpdate) });
+  return { added: toAdd.length, updated: toUpdate.length };
+}</pre></details>
+<script>
+(function(){
+const FIELDS=["id","item","client","start","end","status","owner"];
+const HEAD=["Booking ID","Item","Client","Start","End","Status","Owner"];
+const BASE=[
+ {id:"B-1001",item:"Lift, 40 ft",client:"Harbor Events",start:"2027-01-11",end:"2027-01-13",status:"Confirmed",owner:"Ana"},
+ {id:"B-1002",item:"Generator, 20 kW",client:"Northside Fair",start:"2027-01-12",end:"2027-01-12",status:"Confirmed",owner:"Raj"},
+ {id:"B-1003",item:"LED wall, 3 x 2 m",client:"Harbor Events",start:"2027-01-14",end:"2027-01-15",status:"Tentative",owner:"Ana"},
+ {id:"B-1004",item:"Stage deck, 8 units",client:"Lakeview School",start:"2027-01-18",end:"2027-01-19",status:"Confirmed",owner:""},
+ {id:"B-1005",item:"Tent, 20 x 40 ft",client:"Northside Fair",start:"2027-01-20",end:"2027-01-17",status:"Confirmed",owner:"Lee"}
+];
+let src,sheet,marks,runs,edited,added;
+function reset(){src=BASE.map(r=>({...r}));sheet=[];marks={};runs=0;edited=false;added=false;
+  document.getElementById("ss-res").innerHTML="Press <b>Run sync</b>.";document.getElementById("ss-flags").innerHTML="";
+  document.getElementById("ss-edit").disabled=false;document.getElementById("ss-add").disabled=false;render();}
+// FNV-1a over the mapped fields: same content gives the same hash, so a rerun changes nothing.
+function contentHash(r){let h=0x811c9dc5;const s=FIELDS.map(f=>r[f]).join("|");
+  for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return h.toString(16).padStart(8,"0");}
+function qualityIssues(r){const out=[];
+  if(r.end<r.start)out.push({severity:"high",msg:"ends before it starts"});
+  if(!r.owner)out.push({severity:"medium",msg:"no owner"});return out;}
+function sync(){
+  let addedN=0,updated=0,same=0,held=0;marks={};const flags=[];
+  src.forEach(r=>{
+    const issues=qualityIssues(r);issues.forEach(i=>flags.push([r.id,i]));
+    if(issues.some(i=>i.severity==="high")){held++;return;}
+    const hash=contentHash(r),row=sheet.find(x=>x.id===r.id);
+    if(!row){sheet.push({...r,hash});marks[r.id]="ss-new";addedN++;}
+    else if(row.hash!==hash){Object.assign(row,r,{hash});marks[r.id]="ss-upd";updated++;}
+    else same++;
+  });
+  return {addedN,updated,same,held,flags};
+}
+function cells(r){return FIELDS.map(f=>"<td>"+(r[f]||"<i>(blank)</i>")+"</td>").join("");}
+function render(){
+  document.getElementById("ss-src").innerHTML="<tr>"+HEAD.map(h=>"<th>"+h+"</th>").join("")+"</tr>"+src.map(r=>"<tr>"+cells(r)+"</tr>").join("");
+  document.getElementById("ss-dst").innerHTML=sheet.length?"<tr>"+HEAD.map(h=>"<th>"+h+"</th>").join("")+"<th>Sync hash</th></tr>"+
+    sheet.map(r=>"<tr class='"+(marks[r.id]||"")+"'>"+cells(r)+"<td><code>"+r.hash+"</code></td></tr>").join(""):"<tr><td>(empty sheet)</td></tr>";
+}
+document.getElementById("ss-sync").onclick=()=>{const s=sync();runs++;render();
+  document.getElementById("ss-res").innerHTML="<b>Sync run "+runs+":</b> "+s.addedN+" added (green) · "+s.updated+" updated (amber) · "+s.same+" unchanged, skipped · "+s.held+" held"+
+    (s.addedN+s.updated===0?" · <b>nothing to write: the rerun is a no-op</b>":"");
+  document.getElementById("ss-flags").innerHTML=s.flags.map(([id,i])=>"<div class='ss-flag'><span class='"+(i.severity==="high"?"ss-hi":"ss-md")+"'>"+i.severity+"</span> "+id+": "+i.msg+(i.severity==="high"?" (held, not written)":" (written, flagged for the owner)")+"</div>").join("");};
+document.getElementById("ss-edit").onclick=function(){const r=src.find(x=>x.id==="B-1003");r.status="Confirmed";r.end="2027-01-16";
+  this.disabled=true;render();document.getElementById("ss-res").innerHTML="B-1003 changed in the source (status and end date). Run sync again.";};
+document.getElementById("ss-add").onclick=function(){src.push({id:"B-1006",item:"Barricades, 50 units",client:"Lakeview School",start:"2027-01-22",end:"2027-01-23",status:"Tentative",owner:"Raj"});
+  this.disabled=true;render();document.getElementById("ss-res").innerHTML="B-1006 added in the source. Run sync again.";};
+document.getElementById("ss-reset").onclick=reset;
+reset();
+})();
+</script>
+
+    </div>
+    <p class="note">The bookings, clients and owners are invented sample data, and the sheet here is a plain table, not the real product. The sync, hashing and quality checks run live in your browser. The API code is a sketch I have not run against a live account.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>A keyed, hash-based sync: each row stores a content hash, so only new or changed records are written and a rerun writes nothing.</li><li>Quality checks before writing: a record that ends before it starts is held; a record with no owner is written but flagged.</li><li>The same logic against Smartsheet's public REST API, batching row adds (POST) and updates (PUT).</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Smartsheet</h2>
+    <div class="panel"><p style="margin:0">At ENGAGE 2026 Smartsheet added native integrations with ServiceNow, Workday and others, and a Data Quality Agent that flags sheet issues by severity. Integrations that run on a schedule must never duplicate rows or overwrite rows that didn't change. The posting asks for REST APIs and scalable services, and it is the pattern I used in production at my last internship.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to build this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>4 hours/day</b>of manual work removed (and $22,000 a year) by my Python pipeline that generates 100% of a production company's rental agreements from live scheduling data, with content-hash change detection</div>
+      <div class="card"><b>26</b>API routes in my e-signature app made safe under retries and abuse with idempotency keys, rate limits and signed webhooks, verified by 800+ tests</div>
+      <div class="card"><b>1,050+</b>LLM experiments run through the evaluation pipelines I built at the USC-CeNEC Lab, with data validation made 50% faster</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: set up the Kotlin and TypeScript services locally and trace one row write from the API to storage.</li><li>Weeks 2–3: take a scoped ticket on that path, with tests for retries and repeated syncs.</li><li>Week 4: ship it behind a flag, watch the metrics, and write a short before/after.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (Dec 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Smartsheet's public information; not affiliated with or endorsed by Smartsheet.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=smartsheet&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>
