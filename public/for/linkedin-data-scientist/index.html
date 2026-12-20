@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>Finding fake-account rings at a fixed review budget — built by Sapnil for LinkedIn</title>
+<meta name="description" content="A working comparison of two ways to spend a trust team's limited review time: ranking accounts one by one, or scoring the groups they belong to.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for LinkedIn · December 2026</p>
+  <h1>Finding fake-account rings at a fixed review budget</h1>
+  <p class="lede">A working comparison of two ways to spend a trust team's limited review time: ranking accounts one by one, or scoring the groups they belong to.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      <style>
+ .lr-ctl{margin:8px 0 12px;font-size:14px}
+ .lr-ctl input{width:100%;max-width:360px;vertical-align:middle}
+ .lr-score{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+ .lr-score div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+ .lr-score b{display:block;font-size:20px}
+ .lr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+ .lr-ring{border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px;min-width:0}
+ .lr-ring h3{font-size:13px;margin:0 0 6px}
+ .lr-dots{display:flex;flex-wrap:wrap;gap:4px}
+ .lr-dot{width:22px;height:22px;border-radius:50%;border:2px solid transparent;display:inline-block;font-size:10px;line-height:18px;text-align:center}
+ .lr-f{background:#f3c7c7}.lr-r{background:#cfe6d8}
+ @media (prefers-color-scheme: dark){.lr-f{background:#5a2a2a}.lr-r{background:#1f4632}}
+ .lr-a{border-color:#d4882b}.lr-b{border-color:var(--accent)}.lr-ab{border-color:var(--ink)}
+</style>
+<p style="margin:0 0 6px"><b>Sample data:</b> 36 member accounts in 6 groups of connected accounts, each labeled fake or real by a reviewer. A trust team can review only a fixed number of accounts. Compare two ways to pick them: <b>A</b> ranks accounts by their own invite volume; <b>B</b> scores each group by how tightly it connects inside itself and how close together its accounts were created, then ranks by the group score.</p>
+<div class="lr-ctl"><label for="lr-k">Review budget: <b id="lr-kv"></b> accounts</label><br><input type="range" id="lr-k" min="4" max="20" value="10"></div>
+<div class="lr-score" id="lr-score"></div>
+<div class="lr-grid" id="lr-grid"></div>
+<p style="font-size:12px;color:var(--muted);margin:8px 0 0">Red = labeled fake, green = real. Orange ring = picked by A, blue = picked by B, dark = both.</p>
+<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">The scoring (runs in this page)</summary><pre id="lr-code"></pre></details>
+<script>
+(function(){
+// group: inside-group connection density, spread of account creation dates (days), fake label, invites/day per account
+const G=[
+ {g:"Group 1",dens:.92,spread:2,fake:true,inv:[14,9,22,11,8,17]},
+ {g:"Group 2",dens:.88,spread:3,fake:true,inv:[6,12,7,9,15,5]},
+ {g:"Group 3",dens:.60,spread:20,fake:true,inv:[10,4,13,8,6,9]},
+ {g:"Group 4 (recruiters)",dens:.35,spread:900,fake:false,inv:[40,35,28,31,26,38]},
+ {g:"Group 5 (new class cohort)",dens:.85,spread:10,fake:false,inv:[5,7,3,9,4,6]},
+ {g:"Group 6 (sales team)",dens:.42,spread:600,fake:false,inv:[24,19,21,27,18,16]}
+];
+function scoreA(acc){return acc.inv;}
+function scoreB(acc){
+  // dense groups created within days of each other look coordinated
+  return acc.dens*(1/(1+acc.spread/30));
+}
+const A=[];G.forEach((g,gi)=>g.inv.forEach((v,i)=>A.push({id:gi*6+i,gi,inv:v,dens:g.dens,spread:g.spread,fake:g.fake})));
+function pick(score,k){return new Set([...A].sort((x,y)=>score(y)-score(x)||y.inv-x.inv).slice(0,k).map(a=>a.id));}
+const totalFake=A.filter(a=>a.fake).length;
+function render(){
+  const k=+document.getElementById("lr-k").value;document.getElementById("lr-kv").textContent=k;
+  const pa=pick(scoreA,k),pb=pick(scoreB,k);
+  const tp=s=>A.filter(a=>s.has(a.id)&&a.fake).length;
+  const ta=tp(pa),tb=tp(pb);
+  document.getElementById("lr-score").innerHTML=
+   "<div>A: precision<b>"+Math.round(100*ta/k)+"%</b>"+ta+" of "+k+" reviewed are fake</div>"+
+   "<div>B: precision<b>"+Math.round(100*tb/k)+"%</b>"+tb+" of "+k+" reviewed are fake</div>"+
+   "<div>Recall A / B<b>"+Math.round(100*ta/totalFake)+"% / "+Math.round(100*tb/totalFake)+"%</b>of "+totalFake+" fake accounts</div>";
+  document.getElementById("lr-grid").innerHTML=G.map((g,gi)=>"<div class='lr-ring'><h3>"+g.g+"</h3><div class='lr-dots'>"+
+    A.filter(a=>a.gi===gi).map(a=>{const inA=pa.has(a.id),inB=pb.has(a.id);return "<span class='lr-dot "+(a.fake?"lr-f":"lr-r")+" "+(inA&&inB?"lr-ab":inA?"lr-a":inB?"lr-b":"")+"' title='"+a.inv+" invites/day'>"+a.inv+"</span>";}).join("")+
+    "</div><div style='margin-top:4px;color:var(--muted)'>density "+g.dens+" · created within "+g.spread+" days</div></div>").join("");
+}
+document.getElementById("lr-k").oninput=render;
+document.getElementById("lr-code").textContent=scoreA.toString()+"\n\n"+scoreB.toString()+"\n\n"+pick.toString();
+render();
+})();
+</script>
+
+    </div>
+    <p class="note">The 36 accounts, their groups, invite counts and fake/real labels are invented sample data, written ahead of time so the page loads instantly. The scoring, precision and recall are computed live in your browser as you move the slider.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>Two rankers over the same sample accounts: per-account invite volume versus a group score from connection density and creation-date spread.</li><li>Precision and recall recomputed at every review budget, so the trade-off is a measured number.</li><li>The same idea as my Fraud-Ring Investigator: ring-level structure beats per-account signals when reviewers can only check a fixed number of cases.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to LinkedIn</h2>
+    <div class="panel"><p style="margin:0">Coordinated fake accounts cost members trust and cost LinkedIn reviewer time. Heavy but legitimate users, such as recruiters and sales teams, look suspicious one account at a time; the signal is in how a group of accounts connects and when it was created. Choosing the metric and the review budget up front is how I would want a detection change evaluated before it ships.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to build this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>82.2%</b>precision flagging laundering accounts with no labels in my Fraud-Ring Investigator, versus 55.0% for XGBoost at the same review budget</div>
+      <div class="card"><b>5,078,345</b>synthetic transfers scored with PySpark, 23 features for 515,080 accounts in 139 s</div>
+      <div class="card"><b>95%</b>of the top 100 rings my detector flagged were real laundering rings</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: learn the team's core metrics, data sources and experiment platform; reproduce one recent analysis end to end.</li><li>Weeks 2–3: take one open question, define the metric with the team, and run the analysis in SQL and Python with a clear readout.</li><li>Week 4: present the result with its limits and a recommendation, and turn the query into a reusable dashboard or job.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (Dec 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from LinkedIn's public information; not affiliated with or endorsed by LinkedIn.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=linkedin-data-scientist&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>

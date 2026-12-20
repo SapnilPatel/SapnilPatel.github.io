@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>Retry-safe launches for a cloud control plane — built by Sapnil for Oracle</title>
+<meta name="description" content="A working simulation of the problem every cloud API has: clients retry over flaky networks, and without idempotency keys and rate limits those retries create duplicate, billable resources.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Oracle · December 2026</p>
+  <h1>Retry-safe launches for a cloud control plane</h1>
+  <p class="lede">A working simulation of the problem every cloud API has: clients retry over flaky networks, and without idempotency keys and rate limits those retries create duplicate, billable resources.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      <style>
+ .oc-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px}
+ .oc-row button{font:inherit;font-size:14px;font-weight:600;padding:8px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);cursor:pointer}
+ .oc-row button.on,.oc-row button.go{background:var(--accent);color:#fff}
+ .oc-score{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0}
+ .oc-score div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+ .oc-score b{display:block;font-size:20px}
+ .oc-log{max-height:220px;overflow:auto;font-family:ui-monospace,Menlo,monospace;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:8px;word-break:break-word}
+ .oc-log div{margin:2px 0}
+ .oc-bad{color:#a12c2c}.oc-ok{color:#1f7a4d}
+ @media (prefers-color-scheme: dark){.oc-bad{color:#f19a9a}.oc-ok{color:#7fd6a6}}
+</style>
+<p style="margin:0 0 6px"><b>Sample scenario:</b> a client script asks a cloud control plane to launch 12 compute instances over a flaky network. Some responses are lost, so the client retries, sometimes in a burst. Run it with and without idempotency keys and a per-tenant rate limit.</p>
+<div class="oc-row"><button id="oc-off">No idempotency keys</button><button id="oc-on" class="on">Idempotency keys + rate limit</button><button id="oc-run" class="go">Run 12 launches</button></div>
+<div class="oc-score" id="oc-score"></div>
+<div class="oc-log" id="oc-log">Press "Run 12 launches".</div>
+<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">The request handler (runs in this page)</summary><pre id="oc-code"></pre></details>
+<script>
+(function(){
+let safe=true,seed=7;
+function rng(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;}
+function makeServer(){return {instances:[],seen:new Map(),tokens:5,lastRefill:0};}
+function handle(srv,req,now,safe){
+  // per-tenant token bucket: 5 requests, refills 1 per tick
+  if(safe){srv.tokens=Math.min(5,srv.tokens+(now-srv.lastRefill));srv.lastRefill=now;
+    if(srv.tokens<1)return {status:429,body:"rate limited, retry later"};srv.tokens-=1;
+    if(srv.seen.has(req.key))return {status:200,body:srv.seen.get(req.key),replayed:true};}
+  const id="ocid-"+(srv.instances.length+1);srv.instances.push({id,for:req.n});
+  if(safe)srv.seen.set(req.key,id);
+  return {status:200,body:id};
+}
+function run(){
+  seed=7;const srv=makeServer();const log=[];let now=0,lost=0,limited=0,replays=0;
+  for(let n=1;n<=12;n++){
+    const key="launch-"+n;let done=false,tries=0;
+    while(!done&&tries<5){
+      tries++;now+= rng()<0.35?0:1;               // bursts: some retries arrive in the same tick
+      const r=handle(srv,{key,n},now,safe);
+      if(r.status===429){limited++;log.push("<div>launch "+n+" try "+tries+": 429 "+r.body+"</div>");now+=1;continue;}
+      if(r.replayed){replays++;log.push("<div class='oc-ok'>launch "+n+" try "+tries+": replayed "+r.body+" (no new instance)</div>");done=true;continue;}
+      if(rng()<0.3){lost++;log.push("<div class='oc-bad'>launch "+n+" try "+tries+": created "+r.body+", response lost, client retries</div>");continue;}
+      log.push("<div>launch "+n+" try "+tries+": created "+r.body+"</div>");done=true;
+    }
+  }
+  const dup=srv.instances.length-12;
+  document.getElementById("oc-score").innerHTML=
+    "<div>Instances created<b>"+srv.instances.length+"</b>12 requested</div>"+
+    "<div>Duplicate instances<b class='"+(dup>0?"oc-bad":"oc-ok")+"'>"+dup+"</b>billed but unwanted</div>"+
+    "<div>Lost responses<b>"+lost+"</b>retried by the client</div>"+
+    "<div>Rate-limited / replayed<b>"+limited+" / "+replays+"</b>"+(safe?"safe retries":"protection off")+"</div>";
+  document.getElementById("oc-log").innerHTML=log.join("");
+}
+function mode(v){safe=v;document.getElementById("oc-on").classList.toggle("on",v);document.getElementById("oc-off").classList.toggle("on",!v);run();}
+document.getElementById("oc-on").onclick=()=>mode(true);
+document.getElementById("oc-off").onclick=()=>mode(false);
+document.getElementById("oc-run").onclick=run;
+document.getElementById("oc-code").textContent=handle.toString();
+})();
+</script>
+
+    </div>
+    <p class="note">The client, the network losses and the instance IDs are sample data from a fixed-seed simulation, so every run is reproducible. The request handler, idempotency store and token-bucket rate limiter run live in your browser.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>A control-plane request handler with idempotency keys: a retried launch replays the first result instead of creating a second instance.</li><li>A per-tenant token-bucket rate limiter that turns retry bursts into clean 429 responses.</li><li>A side-by-side run with protection off, so the duplicate instances are counted, not described.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Oracle</h2>
+    <div class="panel"><p style="margin:0">Oracle Cloud Infrastructure is growing its engineering teams in Nashville, and new engineers there build cloud services that customers drive through APIs and scripts. Correct behavior under retries, timeouts and bursts is the difference between a reliable service and a support ticket, and it is the part of backend work I have spent the most time on.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to build this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>1.58×</b>nginx throughput from my C++ web server on edge-triggered epoll, with p99 1.56 ms</div>
+      <div class="card"><b>1.45 million</b>log events parsed and redacted in 23 s by my log-analysis agent</div>
+      <div class="card"><b>4 hours a day</b>of manual work removed by the rental-agreement pipeline I shipped as an intern</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: set up the team's build, tests and on-call tooling; read the service's API contracts and recent incident reviews.</li><li>Weeks 2–3: take a scoped bug or feature end to end, with tests that cover retries and failure paths.</li><li>Week 4: ship it, measure it, and write up one reliability improvement the team could adopt next.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (Dec 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Oracle's public information; not affiliated with or endorsed by Oracle.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=oracle&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>

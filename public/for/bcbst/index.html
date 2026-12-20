@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>Catching model drift before it reaches a claims queue — built by Sapnil for BlueCross BlueShield of Tennessee</title>
+<meta name="description" content="A working drift monitor and promotion gate for a deployed model: each week the live feature mix is compared to the training baseline, and a new model version ships only if every check passes.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for BlueCross BlueShield of Tennessee · December 2026</p>
+  <h1>Catching model drift before it reaches a claims queue</h1>
+  <p class="lede">A working drift monitor and promotion gate for a deployed model: each week the live feature mix is compared to the training baseline, and a new model version ships only if every check passes.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      <style>
+ .dm-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+ .dm-row button{font:inherit;font-size:14px;font-weight:600;padding:7px 11px;border-radius:8px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);cursor:pointer}
+ .dm-row button.on{background:var(--accent);color:#fff}
+ .dm-t{width:100%;border-collapse:collapse;font-size:14px}
+ .dm-t th,.dm-t td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+ .dm-pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+ .ok{background:#dff3e8;color:#1f7a4d}.warn{background:#fdf0d5;color:#8a5a00}.bad{background:#fbe1e1;color:#a12c2c}
+ @media (prefers-color-scheme: dark){.ok{background:#173b2a;color:#7fd6a6}.warn{background:#3d2f12;color:#f0c46a}.bad{background:#401c1c;color:#f19a9a}}
+ .dm-bars{display:flex;gap:3px;align-items:flex-end;height:34px}
+ .dm-bars span{display:block;width:9px;border-radius:2px 2px 0 0}
+ .dm-gate{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+ .dm-gate li{margin:3px 0}
+</style>
+<p style="margin:0 0 6px"><b>Sample model:</b> a claim-review priority model in production. Each week the monitor compares the live feature mix to the training baseline (Population Stability Index, PSI), then decides whether candidate model v2 may be promoted.</p>
+<div class="dm-row" id="dm-weeks"></div>
+<table class="dm-t"><thead><tr><th>Feature</th><th>Baseline vs this week</th><th>PSI</th><th>Status</th></tr></thead><tbody id="dm-body"></tbody></table>
+<div class="dm-gate"><b>Promotion gate for model v2</b><ul id="dm-gate" style="margin-top:4px"></ul><div id="dm-verdict" style="margin-top:6px;font-weight:600"></div></div>
+<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">The drift check and gate (run in this page)</summary><pre id="dm-code"></pre></details>
+<script>
+(function(){
+const F=[
+ {n:"Claim amount band",base:[.30,.28,.22,.13,.07],
+  w:[[.30,.28,.22,.13,.07],[.29,.29,.22,.13,.07],[.28,.28,.23,.14,.07],[.18,.22,.25,.21,.14],[.15,.2,.26,.23,.16],[.14,.19,.26,.24,.17]]},
+ {n:"Provider type",base:[.40,.25,.20,.10,.05],
+  w:[[.40,.25,.20,.10,.05],[.41,.24,.20,.10,.05],[.39,.25,.21,.10,.05],[.38,.26,.20,.11,.05],[.30,.24,.20,.11,.15],[.27,.23,.20,.11,.19]]},
+ {n:"Member age band",base:[.15,.25,.30,.20,.10],
+  w:[[.15,.25,.30,.20,.10],[.15,.25,.29,.21,.10],[.16,.24,.30,.20,.10],[.15,.25,.30,.20,.10],[.14,.25,.30,.21,.10],[.15,.24,.30,.21,.10]]}
+];
+const NOTE=["Steady state","Steady state","Steady state","New fee schedule shifts claim amounts","A telehealth provider group joins the network","Both shifts persist"];
+const V2={auc_v1:0.81,auc_v2:0.84,tests_passed:true,p95_ms:42,budget_ms:100};
+function psi(base,cur){
+  // Population Stability Index over matching bins; 0.1 = watch, 0.25 = act
+  let s=0;for(let i=0;i<base.length;i++){const b=Math.max(base[i],1e-4),c=Math.max(cur[i],1e-4);s+=(c-b)*Math.log(c/b);}return s;
+}
+function gate(psis,m){
+  return [
+    ["No feature drifted past 0.25 PSI",psis.every(p=>p<0.25)],
+    ["v2 beats v1 on the holdout set (AUC "+m.auc_v2+" vs "+m.auc_v1+")",m.auc_v2>=m.auc_v1],
+    ["Unit and pipeline tests pass in CI",m.tests_passed],
+    ["p95 scoring latency "+m.p95_ms+" ms within the "+m.budget_ms+" ms budget",m.p95_ms<=m.budget_ms]
+  ];
+}
+function bars(a,col){return a.map(v=>"<span style='height:"+Math.round(v*100)+"px;max-height:34px;background:"+col+"'></span>").join("");}
+let wk=0;
+function render(){
+  document.getElementById("dm-weeks").innerHTML=NOTE.map((_,i)=>"<button data-w='"+i+"' class='"+(i===wk?"on":"")+"'>Week "+(i+1)+"</button>").join("");
+  document.querySelectorAll("#dm-weeks button").forEach(b=>b.onclick=()=>{wk=+b.dataset.w;render();});
+  const ps=F.map(f=>psi(f.base,f.w[wk]));
+  document.getElementById("dm-body").innerHTML=F.map((f,i)=>{const p=ps[i];const st=p>=0.25?"<span class='dm-pill bad'>alert</span>":p>=0.1?"<span class='dm-pill warn'>watch</span>":"<span class='dm-pill ok'>stable</span>";
+    return "<tr><td>"+f.n+"</td><td><div class='dm-bars'>"+bars(f.base,"var(--line)")+"&nbsp;"+bars(f.w[wk],"var(--accent)")+"</div></td><td>"+p.toFixed(3)+"</td><td>"+st+"</td></tr>";}).join("")+
+    "<tr><td colspan='4' style='color:var(--muted)'>Week "+(wk+1)+": "+NOTE[wk]+"</td></tr>";
+  const g=gate(ps,V2);
+  document.getElementById("dm-gate").innerHTML=g.map(([t,ok])=>"<li>"+(ok?"✓ ":"✗ ")+t+"</li>").join("");
+  const pass=g.every(x=>x[1]);
+  document.getElementById("dm-verdict").innerHTML=pass?"<span class='dm-pill ok'>Promote v2</span> every check passed":"<span class='dm-pill bad'>Hold v2</span> keep v1 serving, open a retraining ticket with the drifted features";
+}
+document.getElementById("dm-code").textContent=psi.toString()+"\n\n"+gate.toString();
+render();
+})();
+</script>
+
+    </div>
+    <p class="note">The model, the weekly feature distributions, the holdout scores and the test results are invented sample data (no member or claims data), written ahead of time so the page loads instantly. The drift math and the gate run live in your browser.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>A Population Stability Index check per feature, with watch and alert thresholds, over six sample weeks that include two realistic shifts.</li><li>A promotion gate that holds a better-scoring model when its inputs have drifted, and states why.</li><li>The same habit as my own projects: every change has to pass measured checks and CI before it ships.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to BlueCross BlueShield of Tennessee</h2>
+    <div class="panel"><p style="margin:0">The posting asks an Associate MLOps Engineer to deploy models into production, monitor them for drift, automate the training and evaluation pipeline, and keep versioning and governance in order. For a health insurer, a model that quietly drifts after a fee-schedule change or a new provider group can mis-prioritize real claims; a drift check tied to a release gate turns that risk into a visible, reviewable decision.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to build this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>61 tests</b>gate every change to my multi-agent debugging assistant, with CI on 3 Python versions</div>
+      <div class="card"><b>1,050+</b>LLM experiments run through the evaluation pipelines I built at the USC-CeNEC Lab, with data validation made 50% faster</div>
+      <div class="card"><b>139 s</b>for my PySpark pipeline to turn 5,078,345 transfers into 23 features for 515,080 accounts</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: learn the team's model inventory, pipelines and release process; trace one model from training data to production scoring.</li><li>Weeks 2–3: add one missing automated check, for example per-feature drift with alert thresholds, to a model that does not have it yet.</li><li>Week 4: wire that check into the CI/CD release path with tests and a short written runbook for the data science team.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (Dec 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from BlueCross BlueShield of Tennessee's public information; not affiliated with or endorsed by BlueCross BlueShield of Tennessee.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=bcbst&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>
