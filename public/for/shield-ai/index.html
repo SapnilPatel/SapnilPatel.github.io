@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>Sharing a GPU cluster between training and inference — built by Sapnil for Shield AI</title>
+<meta name="description" content="A scheduler simulation for a shared GPU cluster: gang-scheduled multi-node training, best-fit placement, backfill and preemption, compared with first-in-first-out on the same jobs.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Shield AI · December 2026</p>
+  <h1>Sharing a GPU cluster between training and inference</h1>
+  <p class="lede">A scheduler simulation for a shared GPU cluster: gang-scheduled multi-node training, best-fit placement, backfill and preemption, compared with first-in-first-out on the same jobs.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      <style>
+  .sh-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+  button.b{font:inherit;font-size:14px;font-weight:600;padding:8px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);cursor:pointer}
+  button.b.on{background:var(--accent);color:#fff}
+  .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .sh-nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0}
+  .sh-node{border:1px solid var(--line);border-radius:10px;padding:8px}
+  .sh-gpus{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin-top:4px}
+  .sh-g{height:22px;border-radius:4px;background:var(--line);font-size:9px;line-height:22px;text-align:center;color:#fff;overflow:hidden}
+  .k-train{background:#2f5bd3}.k-eval{background:#8a5a00}.k-infer{background:#1f7a4d}.k-sim{background:#7a3fa0}
+  .sh-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted)}
+  .sh-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+  .sh-table{width:100%;border-collapse:collapse;font-size:13px}
+  .sh-table td,.sh-table th{border-top:1px solid var(--line);padding:6px 4px;text-align:left}
+  .sh-table th{font-size:12px;color:var(--muted);font-weight:600}
+  .sh-log{max-height:180px;overflow:auto;background:var(--accent-soft);border-radius:8px;padding:8px 10px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word}
+</style>
+<p style="margin-top:0"><b>Scenario (sample):</b> a shared cluster of 4 nodes with 8 GPUs each serves 4 kinds of work: multi-node training runs (16 GPUs, gang-scheduled across 2 whole nodes), model evaluations (8 GPUs), simulation batches (4 GPUs) and latency-critical inference deployments (2 GPUs). The same 17 jobs arrive under two scheduling policies. Step through either one, or compare the totals.</p>
+<div class="sh-row">
+  <span class="lbl">Policy:</span>
+  <button class="b on" id="sh-fifo">FIFO, first fit</button>
+  <button class="b" id="sh-smart">Priority + gang + backfill + preemption</button>
+</div>
+<div class="sh-row">
+  <button class="b" id="sh-step">Next tick</button>
+  <button class="b" id="sh-auto">Auto-run</button>
+  <button class="b" id="sh-reset">Reset</button>
+  <span id="sh-t" style="font-size:14px"></span>
+</div>
+<div class="sh-legend"><span><i class="k-train"></i>training</span><span><i class="k-eval"></i>eval</span><span><i class="k-sim"></i>simulation</span><span><i class="k-infer"></i>inference</span></div>
+<div class="sh-nodes" id="sh-nodes"></div>
+<div class="lbl">Queue</div><div id="sh-queue" style="font-size:13px;margin:4px 0 10px;overflow-wrap:anywhere"></div>
+<div class="sh-log" id="sh-log"></div>
+<div class="lbl" style="margin-top:12px">Both policies, full run (same jobs)</div>
+<table class="sh-table"><thead><tr><th>Metric</th><th>FIFO</th><th>Priority + gang + backfill</th></tr></thead><tbody id="sh-cmp"></tbody></table>
+<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">The placement logic (runs in this page)</summary><pre id="sh-code"></pre></details>
+<script>
+(function(){
+const NODES=4, PER=8;
+const PRIO={infer:3,eval:2,sim:1,train:1};
+const JOBS=[ // id, kind, gpus, duration (ticks), arrival tick (sample)
+ ["T1","train",16,8,0],["E1","eval",8,3,0],["S1","sim",4,2,1],["T2","train",16,6,1],["I1","infer",2,6,2],
+ ["S2","sim",4,2,2],["E2","eval",8,3,3],["I2","infer",2,5,4],["S3","sim",4,3,4],["T3","train",16,5,5],
+ ["I3","infer",2,4,6],["E3","eval",8,2,7],["S4","sim",4,2,8],["I4","infer",2,4,9],["S5","sim",4,4,2],["S6","sim",4,4,2],["I5","infer",2,3,3]]
+ .map(([id,kind,gpus,dur,arr])=>({id,kind,gpus,dur,arr}));
+function fresh(policy){return {policy,t:0,free:Array(NODES).fill(PER),run:[],queue:[],pending:JOBS.map(j=>({...j,left:j.dur,wait:0,start:null,end:null})),done:[],busy:0,log:[],preempt:0};}
+// --- placement: returns [{node,gpus}] or null. Gang rule: >8 GPUs needs whole free nodes; <=8 must fit on one node ---
+function place(S,j){
+  if(j.gpus>PER){const need=j.gpus/PER, nodes=[];
+    for(let n=0;n<NODES&&nodes.length<need;n++) if(S.free[n]===PER) nodes.push(n);
+    return nodes.length===need?nodes.map(n=>({node:n,gpus:PER})):null;}
+  let best=-1;
+  for(let n=0;n<NODES;n++){ if(S.free[n]<j.gpus) continue;
+    if(S.policy==="fifo"){best=n;break;}                       // first fit
+    if(best<0||S.free[n]<S.free[best]) best=n; }              // best fit keeps whole nodes free for gangs
+  return best<0?null:[{node:best,gpus:j.gpus}];}
+function start(S,j,slots){slots.forEach(s=>S.free[s.node]-=s.gpus);j.slots=slots;if(j.start===null)j.start=S.t;S.run.push(j);S.queue=S.queue.filter(x=>x!==j);
+  S.log.push("t="+S.t+"  start "+j.id+" ("+j.kind+", "+j.gpus+" GPU) on node "+[...new Set(slots.map(s=>s.node+1))].join("+"));}
+function stop(S,j){j.slots.forEach(s=>S.free[s.node]+=s.gpus);S.run=S.run.filter(x=>x!==j);}
+function schedule(S){
+  if(S.policy==="fifo"){ while(S.queue.length){const j=S.queue[0],sl=place(S,j); if(!sl)break; start(S,j,sl);} return; }  // head-of-line blocking
+  const q=[...S.queue].sort((a,b)=>PRIO[b.kind]-PRIO[a.kind]||a.arr-b.arr);
+  for(const j of q){ let sl=place(S,j);
+    if(!sl&&j.kind==="infer"){ // preempt the lowest-priority single-node job that frees room (it resumes from checkpoint)
+      const v=S.run.filter(r=>PRIO[r.kind]<PRIO.infer&&r.gpus<=PER).sort((a,b)=>PRIO[a.kind]-PRIO[b.kind]||b.arr-a.arr)[0];
+      if(v){stop(S,v);S.queue.push(v);S.preempt++;S.log.push("t="+S.t+"  preempt "+v.id+" (checkpointed, "+v.left+" ticks left) for "+j.id);sl=place(S,j);} }
+    if(sl) start(S,j,sl); }}   // backfill: a job that doesn't fit doesn't block the ones behind it
+function tick(S){
+  S.pending.filter(j=>j.arr===S.t).forEach(j=>{S.queue.push(j);});
+  S.pending=S.pending.filter(j=>j.arr!==S.t);
+  schedule(S);
+  S.busy+=S.run.reduce((a,j)=>a+j.gpus,0);
+  S.queue.forEach(j=>j.wait++);
+  S.t++;
+  S.run.slice().forEach(j=>{j.left--; if(j.left<=0){stop(S,j);j.end=S.t;S.done.push(j);S.log.push("t="+S.t+"  done  "+j.id);}});
+  return S.done.length===JOBS.length;}
+function full(policy){const S=fresh(policy);let g=0;while(!tick(S)&&g++<200);return S;}
+function stats(S){const w=k=>{const js=S.done.filter(j=>j.kind===k);return js.length?Math.max(...js.map(j=>j.wait)):0;};
+  return {make:S.t,util:Math.round(100*S.busy/(NODES*PER*S.t)),infer:w("infer"),train:w("train"),eval:w("eval"),pre:S.preempt};}
+let pol="fifo",S=fresh(pol),timer=null;
+function render(){
+  document.getElementById("sh-t").textContent="tick "+S.t+" · "+S.done.length+" of "+JOBS.length+" jobs done";
+  let html="";
+  for(let n=0;n<NODES;n++){let cells=[];S.run.forEach(j=>j.slots.forEach(s=>{if(s.node===n)for(let i=0;i<s.gpus;i++)cells.push("<div class='sh-g k-"+j.kind+"'>"+j.id+"</div>");}));
+    while(cells.length<PER)cells.push("<div class='sh-g'></div>");
+    html+="<div class='sh-node'><span class='lbl'>Node "+(n+1)+" · "+S.free[n]+" free</span><div class='sh-gpus'>"+cells.join("")+"</div></div>";}
+  document.getElementById("sh-nodes").innerHTML=html;
+  document.getElementById("sh-queue").textContent=S.queue.length?S.queue.map(j=>j.id+" ("+j.gpus+" GPU, waited "+j.wait+")").join(" · "):"empty";
+  const lg=document.getElementById("sh-log");lg.textContent=S.log.join("\n");lg.scrollTop=lg.scrollHeight;}
+function halt(){if(timer){clearInterval(timer);timer=null;}document.getElementById("sh-auto").textContent="Auto-run";}
+function setPol(p){pol=p;halt();S=fresh(p);document.getElementById("sh-fifo").classList.toggle("on",p==="fifo");document.getElementById("sh-smart").classList.toggle("on",p==="smart");render();}
+document.getElementById("sh-fifo").onclick=()=>setPol("fifo");
+document.getElementById("sh-smart").onclick=()=>setPol("smart");
+document.getElementById("sh-reset").onclick=()=>setPol(pol);
+document.getElementById("sh-step").onclick=()=>{if(S.done.length<JOBS.length)tick(S);render();};
+document.getElementById("sh-auto").onclick=function(){if(timer){halt();return;}this.textContent="Pause";timer=setInterval(()=>{if(tick(S)){halt();}render();},600);};
+const a=stats(full("fifo")),b=stats(full("smart"));
+document.getElementById("sh-cmp").innerHTML=[["Ticks to finish all "+JOBS.length+" jobs","make"],["GPU utilization","util","%"],["Longest inference wait (ticks)","infer"],["Longest eval wait (ticks)","eval"],["Longest training wait (ticks)","train"],["Preemptions","pre"]]
+  .map(([l,k,u])=>"<tr><td>"+l+"</td><td>"+a[k]+(u||"")+"</td><td>"+b[k]+(u||"")+"</td></tr>").join("");
+document.getElementById("sh-code").textContent=place.toString()+"\n\n"+schedule.toString();
+render();
+})();
+</script>
+
+    </div>
+    <p class="note">The scheduler runs live in your browser on 17 invented sample jobs; ticks are abstract time steps, not measured hours. In production this policy would live in the cluster scheduler (for example a Kubernetes gang-scheduling plugin), not in a web page.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>A 4-node, 32-GPU cluster model with gang scheduling: a 16-GPU training run starts only when 2 whole nodes are free, and smaller jobs stay on one node.</li><li>Two policies on the same jobs: FIFO with first-fit placement, and priority ordering with best-fit placement (keeps whole nodes free for gangs), backfill and checkpoint-based preemption for inference.</li><li>A side-by-side table: inference waits drop to 0 ticks under the priority policy, while training waits longer. The cost of the trade-off is shown, not hidden.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Shield AI</h2>
+    <div class="panel"><p style="margin:0">The AI Compute platform serves teams that train, evaluate and deploy models on shared GPUs, and the posting asks for production Kubernetes platforms and GPU workloads. On a shared cluster the hard questions are policy questions: who waits, who gets preempted, and how much capacity is lost to fragmentation. A simulation like this one lets a team agree on the policy before it is encoded in the scheduler.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to build this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>2.3x</b>LLM serving throughput and 38% less GPU memory than a naive FP32 baseline in my LLM Inference Optimizer, via dynamic batching, an explicit KV-cache decode loop and FP16/BF16</div>
+      <div class="card"><b>10 replicas</b>of autoscaling on Kubernetes for the same serving stack, with LLaMA-3 8B tensor-parallel across 2 GPUs (DeepSpeed) and Prometheus/Grafana observability</div>
+      <div class="card"><b>150,000 requests/s</b>from my C++ epoll web server, 1.58x nginx throughput at half its memory, with no locks on the request path</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: learn the cluster setup, how GPU jobs are submitted and scheduled today, and where teams wait the longest.</li><li>Weeks 2-3: add queue-wait and GPU-utilization metrics per job type to the existing dashboards, with tests, so policy changes can be measured.</li><li>Week 4: replay a week of real job submissions through a scheduler simulation and propose one policy change backed by its numbers.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (Dec 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Shield AI's public information; not affiliated with or endorsed by Shield AI.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=shield-ai&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>

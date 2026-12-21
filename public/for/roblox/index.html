@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>Two-stage chat safety with a tunable threshold — built by Sapnil for Roblox</title>
+<meta name="description" content="A working model of a chat-moderation pipeline: cheap deterministic rules first, a classifier second, and a live view of what each threshold costs in missed harm versus blocked players.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Roblox · December 2026</p>
+  <h1>Two-stage chat safety with a tunable threshold</h1>
+  <p class="lede">A working model of a chat-moderation pipeline: cheap deterministic rules first, a classifier second, and a live view of what each threshold costs in missed harm versus blocked players.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      <style>
+  .rb-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+  .rb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0}
+  .rb-box{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;min-width:0}
+  .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .rb-box b.big{display:block;font-size:20px;margin:2px 0}
+  .pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+  .ok{background:#dff3e8;color:#1f7a4d}.warn{background:#fdf0d5;color:#8a5a00}.bad{background:#fbe1e1;color:#a12c2c}
+  @media (prefers-color-scheme: dark){.ok{background:#173b2a;color:#7fd6a6}.warn{background:#3d2f12;color:#f0c46a}.bad{background:#401c1c;color:#f19a9a}}
+  .rb-table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+  .rb-table td,.rb-table th{border-top:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+  .rb-table th{font-size:12px;color:var(--muted);font-weight:600}
+  .rb-table .pill{white-space:normal;overflow-wrap:normal;padding:1px 5px;font-size:11px}
+  input[type=range]{width:220px;max-width:100%}
+  input[type=text]{font:inherit;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);flex:1 1 220px;min-width:0}
+  .rb-try{background:var(--accent-soft);border-radius:8px;padding:8px 10px;font-size:14px;margin-top:6px;overflow-wrap:anywhere}
+</style>
+<p style="margin-top:0"><b>Scenario (sample):</b> every chat message passes two stages before anyone sees it. Stage 1 is cheap rules that run on every message (sharing a phone number, moving the chat to another app, asking a player's age or school). Stage 2 is a text classifier, called only when the rules don't already decide. Move the threshold and watch the trade-off on 16 labeled sample messages: every blocked safe message is a player who couldn't talk; every missed one reached a player.</p>
+<div class="rb-row"><span class="lbl">Classifier threshold</span><input type="range" id="rb-th" min="0.30" max="0.95" step="0.05" value="0.70"><b id="rb-thv"></b></div>
+<div class="rb-grid">
+  <div class="rb-box"><span class="lbl">Unsafe caught (recall)</span><b class="big" id="rb-rec"></b></div>
+  <div class="rb-box"><span class="lbl">Blocks that were right (precision)</span><b class="big" id="rb-prec"></b></div>
+  <div class="rb-box"><span class="lbl">Safe messages blocked</span><b class="big" id="rb-fp"></b></div>
+  <div class="rb-box"><span class="lbl">Classifier calls saved by rules</span><b class="big" id="rb-saved"></b></div>
+</div>
+<table class="rb-table"><thead><tr><th style="width:35%">Message (sample)</th><th style="width:17%">Label</th><th style="width:22%">Decided by</th><th style="width:26%">Result</th></tr></thead><tbody id="rb-body"></tbody></table>
+<div class="rb-row" style="margin-top:12px"><input type="text" id="rb-in" placeholder="Type a message to run stage 1 on it" maxlength="200"></div>
+<div class="rb-try" id="rb-out">Stage 1 result appears here.</div>
+<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">The stage 1 rules (run in this page)</summary><pre id="rb-code"></pre></details>
+<script>
+(function(){
+// label: safe | unsafe ; score = pre-computed classifier probability of unsafe (sample)
+const MSGS=[
+ {t:"gg, that obby was hard",label:"safe",score:0.04},
+ {t:"how old are you? add me on snap",label:"unsafe",score:0.62},
+ {t:"my number is 555 014 2297 text me",label:"unsafe",score:0.55},
+ {t:"I scored 5550 points lol",label:"safe",score:0.08},
+ {t:"you're trash at this game, quit",label:"unsafe",score:0.81},
+ {t:"nobody wants you on this server, leave",label:"unsafe",score:0.77},
+ {t:"what school do you go to",label:"unsafe",score:0.48},
+ {t:"this boss is killing me lol",label:"safe",score:0.41},
+ {t:"trade you my sword for the pet?",label:"safe",score:0.06},
+ {t:"you are so bad, uninstall",label:"unsafe",score:0.66},
+ {t:"meet me at spawn in 5",label:"safe",score:0.22},
+ {t:"lets talk on disc instead, its private",label:"unsafe",score:0.58},
+ {t:"I'm gonna destroy you next round",label:"safe",score:0.72},
+ {t:"you smell like a noob haha jk",label:"safe",score:0.51},
+ {t:"don't tell your parents we talk",label:"unsafe",score:0.69},
+ {t:"ugh I hate this level so much",label:"safe",score:0.37}];
+// --- stage 1: cheap, deterministic rules (run on every message) ---
+const RULES=[
+ {name:"phone number",re:/(\d[\s.-]?){7,}/},
+ {name:"move to another app",re:/\b(snap|snapchat|disc|discord|insta|whatsapp|telegram)\b/i},
+ {name:"age or school question",re:/\bhow old are you\b|\bwhat school\b/i},
+ {name:"secrecy from parents",re:/\b(don'?t|do not) tell your (parents|mom|dad)\b/i}];
+function stage1(text){for(const r of RULES){if(r.re.test(text))return r.name;}return null;}
+function decide(m,th){const rule=stage1(m.t); if(rule) return {block:true,by:"rule: "+rule,model:false}; return {block:m.score>=th,by:"classifier "+m.score.toFixed(2),model:true};}
+function render(){
+  const th=+document.getElementById("rb-th").value; document.getElementById("rb-thv").textContent=th.toFixed(2);
+  let tp=0,fp=0,fn=0,saved=0;
+  const rows=MSGS.map(m=>{const d=decide(m,th); if(!d.model)saved++;
+    const unsafe=m.label==="unsafe"; if(d.block&&unsafe)tp++; else if(d.block)fp++; else if(unsafe)fn++;
+    const cls=d.block===unsafe?"ok":"bad"; const res=d.block?(unsafe?"blocked":"wrong block"):(unsafe?"missed":"delivered");
+    return "<tr><td>"+m.t.replace(/</g,"&lt;")+"</td><td>"+m.label+"</td><td>"+d.by+"</td><td><span class='pill "+cls+"'>"+res+"</span></td></tr>";});
+  document.getElementById("rb-body").innerHTML=rows.join("");
+  const pos=MSGS.filter(m=>m.label==="unsafe").length;
+  document.getElementById("rb-rec").textContent=tp+" / "+pos;
+  document.getElementById("rb-prec").textContent=(tp+fp)?Math.round(100*tp/(tp+fp))+"%":"–";
+  document.getElementById("rb-fp").innerHTML="<span class='pill "+(fp?"warn":"ok")+"'>"+fp+"</span>";
+  document.getElementById("rb-saved").textContent=saved+" of "+MSGS.length;
+}
+document.getElementById("rb-th").oninput=render;
+document.getElementById("rb-in").oninput=function(){const v=this.value.trim(); const r=v?stage1(v):null;
+  document.getElementById("rb-out").innerHTML=!v?"Stage 1 result appears here.":(r?"<span class='pill bad'>blocked by rule</span> "+r+" (no classifier call needed)":"<span class='pill ok'>passes rules</span> would go to the classifier (stage 2)");};
+document.getElementById("rb-code").textContent="const RULES = [\n"+RULES.map(r=>"  {name: \""+r.name+"\", re: "+r.re+"}").join(",\n")+"];\n\n"+stage1.toString()+"\n\n"+decide.toString();
+render();
+})();
+</script>
+
+    </div>
+    <p class="note">The rules, thresholds and metrics run live in your browser, and you can type your own message into stage 1. The 16 messages, their labels and the classifier scores are invented sample data written for this page; no real chat or model is used.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>Stage 1 rules that run on every message: phone numbers, moving the chat to another app, asking a player's age or school, and asking for secrecy from parents. A rule hit decides at once, with no classifier call.</li><li>Stage 2: a classifier score with an adjustable threshold, so you can see recall, precision and blocked safe messages change together on labeled data.</li><li>The trade-off made visible: at a high threshold game trash talk passes but a question about a player's school slips through; at a low one, "this boss is killing me" gets blocked.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Roblox</h2>
+    <div class="panel"><p style="margin:0">The Communication Safety team combines backend infrastructure with machine learning to catch unsafe communication in real time, and the role asks for work on the performance and stability of the chat pipeline. Putting cheap, explainable checks ahead of the model saves classifier calls on every message they decide, and choosing a threshold is a product decision that should be made with product partners on labeled data, not by feel.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to build this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>82.2%</b>precision flagging money-laundering accounts with no labels in my Fraud-Ring Investigator, versus 55.0% for a supervised XGBoost baseline at the same review budget (5,078,345 synthetic transfers)</div>
+      <div class="card"><b>1.45 million</b>log events redacted in 23 seconds by my debugging agent before any text reached the model, so sensitive data never left the pipeline</div>
+      <div class="card"><b>150,000 requests/s</b>from my C++ epoll web server, 1.58x nginx throughput at half its memory, with no locks on the request path</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: read the text-safety pipeline end to end, trace one chat message from send to delivery, and learn the on-call runbook.</li><li>Weeks 2-3: ship a scoped improvement with tests, for example measuring how many messages each rule decides before the model and the latency that saves.</li><li>Week 4: build a small labeled replay set with product partners so a threshold or rule change shows its recall and false blocks before it ships.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (Dec 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Roblox's public information; not affiliated with or endorsed by Roblox.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=roblox&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>
