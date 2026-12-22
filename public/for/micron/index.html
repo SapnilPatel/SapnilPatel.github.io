@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>Redact chip-test logs before any model sees them — built by Sapnil for Micron</title>
+<meta name="description" content="A working slice of my Silicon Validation Log Analysis Agent: validation logs are stripped of bench, lot, operator and network identifiers, grouped into failure templates, and only then given a root-cause suggestion that a confidence gate routes to auto-filing or to an engineer.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Micron · December 2026</p>
+  <h1>Redact chip-test logs before any model sees them</h1>
+  <p class="lede">A working slice of my Silicon Validation Log Analysis Agent: validation logs are stripped of bench, lot, operator and network identifiers, grouped into failure templates, and only then given a root-cause suggestion that a confidence gate routes to auto-filing or to an engineer.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      <style>
+  .mc-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+  button.b{font:inherit;font-size:14px;font-weight:600;padding:8px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);cursor:pointer}
+  button.b.on,button.b.primary{background:var(--accent);color:#fff}
+  .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .mc-log{max-height:220px;overflow:auto;background:var(--accent-soft);border-radius:8px;padding:8px 10px;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word}
+  .mc-log mark{background:#f6d58a;color:#1c1c1a;border-radius:3px;padding:0 2px}
+  .mc-steps{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .mc-step{font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .mc-step.done{border-color:var(--good);color:var(--good);font-weight:600}
+  .mc-table{width:100%;border-collapse:collapse;font-size:13px}
+  .mc-table td,.mc-table th{border-top:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+  .mc-table th{font-size:12px;color:var(--muted);font-weight:600}
+  .mc-table code{overflow-wrap:anywhere}
+  .tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px}
+  .tag.auto{background:#dff3e8;color:#1f6b43}.tag.human{background:#fdebd3;color:#8a4b00}
+  .mc-in{width:100%;font:13px ui-monospace,SFMono-Regular,Menlo,monospace;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+  .mc-scroll{overflow-x:auto}
+  @media (max-width:600px){.mc-table thead{display:none}.mc-table tr{display:block;border-top:1px solid var(--line);padding:8px 0}.mc-table td{display:block;border:0;padding:2px 0}}
+</style>
+<p style="margin-top:0"><b>Scenario (sample):</b> overnight validation runs on a memory test bench produced the 18 invented log lines below. Before any of it goes to a language model, the page removes bench, lot, operator and network identifiers, groups the failures into templates, and only then attaches a root-cause suggestion. Low-confidence suggestions go to an engineer instead of being auto-filed.</p>
+<div class="mc-steps" id="mc-steps"><span class="mc-step" data-s="1">1 · Redact</span><span class="mc-step" data-s="2">2 · Template + group</span><span class="mc-step" data-s="3">3 · Root cause + confidence gate</span></div>
+<div class="mc-row">
+  <button class="b primary" id="mc-next">Run step 1: redact</button>
+  <button class="b" id="mc-reset">Reset</button>
+  <span class="lbl" id="mc-count"></span>
+</div>
+<div class="lbl">Log as the model would see it</div>
+<div class="mc-log" id="mc-log"></div>
+<div id="mc-out" style="margin-top:12px"></div>
+<div style="margin-top:14px">
+  <div class="lbl">Try the redactor on your own line (runs in this page; nothing is sent anywhere)</div>
+  <input class="mc-in" id="mc-try" value="2026-12-04T02:11:09Z host=val-bench-12 ip=10.4.18.77 user=akumar lot=LOT-9X4410 SN=MT8812044 ERROR test=DDR5_WRLVL ch=2 timeout">
+  <div class="mc-log" id="mc-tryout" style="margin-top:6px"></div>
+</div>
+<script>
+(function(){
+const RAW=[
+"2026-12-03T01:02:11Z host=val-bench-07 ip=10.4.18.21 user=jdoe lot=LOT-7Q2291 SN=MT8810021 INFO test=HBM_LINK_TRAIN ch=0 PASS",
+"2026-12-03T01:04:37Z host=val-bench-07 ip=10.4.18.21 user=jdoe lot=LOT-7Q2291 SN=MT8810021 ERROR test=DDR5_WRLVL ch=3 rank=1 write-leveling timeout after 512 cycles",
+"2026-12-03T01:05:02Z host=val-bench-07 ip=10.4.18.21 user=jdoe lot=LOT-7Q2291 SN=MT8810021 ERROR test=DDR5_WRLVL ch=1 rank=0 write-leveling timeout after 512 cycles",
+"2026-12-03T01:09:45Z host=val-bench-09 ip=10.4.18.23 user=mlee lot=LOT-7Q2294 SN=MT8810187 ERROR test=MEM_ECC_SCRUB ch=1 correctable ECC count 4096 exceeds limit 1024 addr=0x7ffd1a20",
+"2026-12-03T01:10:13Z host=val-bench-09 ip=10.4.18.23 user=mlee lot=LOT-7Q2294 SN=MT8810187 ERROR test=MEM_ECC_SCRUB ch=1 correctable ECC count 3872 exceeds limit 1024 addr=0x7ffd1b40",
+"2026-12-03T01:12:30Z host=val-bench-09 ip=10.4.18.23 user=mlee lot=LOT-7Q2294 SN=MT8810187 WARN tj=104C thermal throttle asserted on stack 2",
+"2026-12-03T01:13:02Z host=val-bench-09 ip=10.4.18.23 user=mlee lot=LOT-7Q2294 SN=MT8810187 ERROR test=MEM_ECC_SCRUB ch=1 correctable ECC count 4410 exceeds limit 1024 addr=0x7ffd1c08",
+"2026-12-03T01:20:55Z host=val-bench-11 ip=10.4.18.30 user=rpatel lot=LOT-7Q2301 SN=MT8810342 ERROR test=PCIE_LTSSM link trained to Gen3 x8 expected Gen5 x16",
+"2026-12-03T01:21:40Z host=val-bench-11 ip=10.4.18.30 user=rpatel lot=LOT-7Q2301 SN=MT8810342 ERROR test=PCIE_LTSSM link trained to Gen4 x8 expected Gen5 x16",
+"2026-12-03T01:22:16Z host=val-bench-11 ip=10.4.18.30 user=rpatel lot=LOT-7Q2301 SN=MT8810342 INFO test=HBM_LINK_TRAIN ch=2 PASS",
+"2026-12-03T01:30:04Z host=val-bench-07 ip=10.4.18.21 user=jdoe lot=LOT-7Q2291 SN=MT8810021 ERROR test=DDR5_WRLVL ch=3 rank=1 write-leveling timeout after 512 cycles",
+"2026-12-03T01:33:48Z host=val-bench-12 ip=10.4.18.31 user=akumar lot=LOT-7Q2305 SN=MT8810410 ERROR test=FW_BOOT watchdog reset during mode-register init step 7",
+"2026-12-03T01:35:19Z host=val-bench-12 ip=10.4.18.31 user=akumar lot=LOT-7Q2305 SN=MT8810410 ERROR test=FW_BOOT watchdog reset during mode-register init step 7",
+"2026-12-03T01:41:27Z host=val-bench-09 ip=10.4.18.23 user=mlee lot=LOT-7Q2294 SN=MT8810187 WARN tj=101C thermal throttle asserted on stack 2",
+"2026-12-03T01:44:51Z host=val-bench-11 ip=10.4.18.30 user=rpatel lot=LOT-7Q2301 SN=MT8810342 ERROR test=PCIE_LTSSM link trained to Gen3 x8 expected Gen5 x16",
+"2026-12-03T01:50:06Z host=val-bench-12 ip=10.4.18.31 user=akumar lot=LOT-7Q2305 SN=MT8810410 ERROR test=SIGINT_EYE eye height 38 mV below spec 55 mV on DQ5",
+"2026-12-03T01:52:33Z host=val-bench-07 ip=10.4.18.21 user=jdoe lot=LOT-7Q2291 SN=MT8810021 INFO test=MEM_ECC_SCRUB ch=0 PASS",
+"2026-12-03T01:58:12Z host=val-bench-12 ip=10.4.18.31 user=akumar lot=LOT-7Q2305 SN=MT8810410 ERROR test=FW_BOOT watchdog reset during mode-register init step 7"];
+// Step 1 — redaction rules (live). Each identifier becomes a stable placeholder so lines still group.
+const RULES=[[/host=[\w.-]+/g,"host"],[/ip=\S+|\b\d{1,3}(?:\.\d{1,3}){3}\b/g,"ip"],[/user=\w+/g,"user"],[/lot=[\w-]+/g,"lot"],[/SN=\w+/g,"sn"],[/[\w.+-]+@[\w-]+\.[\w.]+/g,"email"]];
+function redact(line,maps){let hits=0;let out=line;
+  for(const [re,kind] of RULES){out=out.replace(re,m=>{hits++;const key=kind+":"+m;maps[kind]=maps[kind]||{};
+    if(!(key in maps[kind]))maps[kind][key]=Object.keys(maps[kind]).length+1;
+    const pre=m.includes("=")?m.split("=")[0]+"=":"";return "\u27e6"+pre+"<"+kind.toUpperCase()+"_"+maps[kind][key]+">\u27e7";});}
+  return {out,hits};}
+// Step 2 — template mining (live, a small Drain-style pass): mask variable tokens, group by the masked line.
+function template(line){return line.replace(/^\S+Z\s+/,"").replace(/\u27e6[^\u27e7]*\u27e7\s*/g,"")
+  .replace(/0x[0-9a-f]+/gi,"<HEX>").replace(/\b(ch|rank|step|stack)( |=)\d+/g,"$1$2<N>").replace(/\b\d+(C|mV)?\b/g,"<N>").replace(/\bGen\d+/g,"Gen<N>").replace(/\bx\d+\b/g,"x<N>").trim();}
+// Step 3 — root-cause suggestions were produced ahead of time by an LLM on these redacted templates (see note below).
+const RC={
+ "DDR5_WRLVL":{cause:"Write-leveling cannot align DQS to CK on specific channel/rank pairs: suspect a board-level timing skew or a training-sequence setting on this bench, not the device.",conf:0.82,next:"Re-run on a second bench with the same lot; if it passes, open a bench ticket."},
+ "MEM_ECC_SCRUB":{cause:"Correctable ECC errors exceed limit on one channel, at the same time as thermal throttling on stack 2: likely temperature-driven retention errors.",conf:0.74,next:"Correlate error counts with junction temperature; repeat with throttle limit lowered."},
+ "PCIE_LTSSM":{cause:"Link trains to a lower speed and width than expected: possible signal-integrity or lane-mapping issue on this fixture.",conf:0.66,next:"Check the fixture's lane map and re-seat; compare eye scans across lanes."},
+ "FW_BOOT":{cause:"Watchdog reset at the same init step every time: deterministic failure, possibly a firmware timeout too short for this part's mode-register sequence.",conf:0.48,next:"Engineer review: compare against the last passing firmware build."},
+ "SIGINT_EYE":{cause:"Single-lane eye height below spec on DQ5 only: one occurrence, not enough evidence to separate a device issue from probing.",conf:0.31,next:"Engineer review: repeat measurement before filing."},
+ "THERMAL":{cause:"Thermal throttle asserted on one stack: environmental condition linked to the ECC cluster above.",conf:0.71,next:"Attach to the ECC investigation; no separate ticket."}};
+let step=0,maps={},red=[];
+const $=id=>document.getElementById(id);
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function show(lines,hl){$("mc-log").innerHTML=lines.map(l=>{let e=esc(l);if(hl)e=e.replace(/\u27e6([^\u27e7]*)\u27e7/g,"<mark>$1</mark>");return e;}).join("\n");}
+function groups(){const g={};red.forEach((r,i)=>{const t=template(r.out);if(!/ERROR|WARN/.test(t))return;(g[t]=g[t]||[]).push(i);});return g;}
+function key(t){const m=t.match(/test=(\w+)/);return m?m[1]:(/thermal/.test(t)?"THERMAL":"?");}
+function render(){
+  document.querySelectorAll(".mc-step").forEach(e=>e.classList.toggle("done",+e.dataset.s<=step));
+  const btn=$("mc-next");
+  if(step===0){show(RAW,false);$("mc-out").innerHTML="";btn.textContent="Run step 1: redact";btn.disabled=false;$("mc-count").textContent=RAW.length+" raw lines";}
+  if(step>=1){show(red.map(r=>r.out),true);const hits=red.reduce((a,r)=>a+r.hits,0);
+    $("mc-count").textContent=hits+" identifiers replaced in "+RAW.length+" lines";btn.textContent="Run step 2: template + group";}
+  if(step>=2){const g=groups();const rows=Object.entries(g).sort((a,b)=>b[1].length-a[1].length);
+    let h="<div class='lbl'>"+rows.length+" failure templates from "+rows.reduce((a,r)=>a+r[1].length,0)+" error and warning lines</div><div class='mc-scroll'><table class='mc-table'><thead><tr><th>Lines</th><th>Template (identifiers already removed)</th>"+(step>=3?"<th>Suggested root cause</th><th>Confidence</th><th>Route</th>":"")+"</tr></thead><tbody>";
+    const th=+$("mc-th")?.value||0.6;
+    rows.forEach(([t,ix])=>{h+="<tr><td>"+ix.length+"</td><td><code>"+esc(t)+"</code></td>";
+      if(step>=3){const r=RC[key(t)];const auto=r.conf>=th;
+        h+="<td>"+esc(r.cause)+"<br><span style='color:var(--muted)'>Next: "+esc(r.next)+"</span></td><td>"+r.conf.toFixed(2)+"</td><td><span class='tag "+(auto?"auto'>auto-file":"human'>engineer review")+"</span></td>";}
+      h+="</tr>";});
+    h+="</tbody></table></div>";
+    if(step>=3)h+="<div class='mc-row'><span class='lbl'>Confidence gate</span><input type='range' id='mc-th' min='0.2' max='0.9' step='0.05' value='"+th+"'><b id='mc-thv'>"+th.toFixed(2)+"</b><span style='font-size:13px;color:var(--muted)'>suggestions below the gate go to an engineer</span></div>";
+    $("mc-out").innerHTML=h;btn.textContent="Run step 3: root cause";
+    if(step>=3){btn.textContent="Done";btn.disabled=true;$("mc-th").onchange=render;$("mc-th").oninput=e=>{$("mc-thv").textContent=(+e.target.value).toFixed(2);};}}
+}
+$("mc-next").onclick=()=>{if(step===0){maps={};red=RAW.map(l=>redact(l,maps));}step=Math.min(3,step+1);render();};
+$("mc-reset").onclick=()=>{step=0;render();};
+const tryIt=()=>{const r=redact($("mc-try").value,{});$("mc-tryout").innerHTML=esc(r.out).replace(/\u27e6([^\u27e7]*)\u27e7/g,"<mark>$1</mark>")+"\n\n"+r.hits+" identifier(s) replaced";};
+$("mc-try").oninput=tryIt;tryIt();render();
+})();
+</script>
+
+    </div>
+    <p class="note">All 18 log lines are invented sample data; no Micron data is used. Redaction and template grouping run live in your browser (try your own line). The root-cause suggestions and confidence scores in step 3 were generated ahead of time by an LLM on the redacted templates so this page loads instantly; on a call I can run the full agent live.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li><b>Redaction first:</b> rule-based redaction replaces host names, IP addresses, operator IDs, lot and serial numbers with stable placeholders, so the same bench still groups together but no identifier reaches a model.</li><li><b>Template grouping:</b> a small Drain-style pass masks numbers, addresses and channel IDs and collapses 15 error and warning lines into 6 failure templates, so the model reasons about patterns, not noise.</li><li><b>Confidence gate:</b> each template gets a root-cause suggestion with a confidence score; move the gate and watch which ones are auto-filed and which go to an engineer. In my full project the same idea routes uncertain diagnoses to human review.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Micron</h2>
+    <div class="panel"><p style="margin:0">The AI Security and Engineering org has to let engineers use AI on sensitive engineering data without that data leaving the boundary it belongs in. Validation and test logs are full of identifiers, and an AI tool that is useful but leaks them is not deployable. This page shows the order I build in: protect the data, reduce it to patterns, then let the model help, and keep a person in the loop when it is unsure.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to build this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>1.45 million</b>log events parsed and redacted in 23 seconds in my Silicon Validation Log Analysis Agent, before any reached the model</div><div class="card"><b>94%</b>of 52 held-out failures given the right root cause by its LangGraph multi-agent system (Claude)</div><div class="card"><b>1.00 recall@5</b>when matching each failure to similar past incidents with retrieval (RAG), with 61 tests in CI</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: learn which engineering data the org protects, which AI tools engineers already use on it, and where the approval and review steps sit today.</li><li>Weeks 2-3: pick one internal AI use case and add a measured guardrail to it (redaction, an evidence check or a confidence gate), with tests and a held-out evaluation set.</li><li>Week 4: report the before-and-after numbers to the team and propose the next workflow to secure the same way.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (Dec 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Micron's public information; not affiliated with or endorsed by Micron.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=micron&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>

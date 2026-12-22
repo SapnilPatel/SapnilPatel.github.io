@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>Keeping p99 flat when one server goes slow — built by Sapnil for LinkedIn</title>
+<meta name="description" content="A live load-balancing simulation: 8 servers, one of them degraded, and four routing policies compared on the same 20,000 requests by p50, p99 and p99.9 latency.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for LinkedIn · December 2026</p>
+  <h1>Keeping p99 flat when one server goes slow</h1>
+  <p class="lede">A live load-balancing simulation: 8 servers, one of them degraded, and four routing policies compared on the same 20,000 requests by p50, p99 and p99.9 latency.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      <style>
+  .lb-row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:10px 0}
+  button.b{font:inherit;font-size:14px;font-weight:600;padding:8px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);cursor:pointer}
+  button.b.on{background:var(--accent);color:#fff}
+  .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .lb-bars{margin:10px 0}
+  .lb-bar{display:grid;grid-template-columns:150px 1fr 92px;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+  .lb-track{background:var(--line);border-radius:6px;height:18px;overflow:hidden}
+  .lb-fill{height:100%;background:var(--accent);border-radius:6px;transition:width .3s}
+  .lb-fill.best{background:var(--good)}
+  .lb-table{width:100%;border-collapse:collapse;font-size:13px}
+  .lb-table td,.lb-table th{border-top:1px solid var(--line);padding:6px 4px;text-align:right}
+  .lb-table td:first-child,.lb-table th:first-child{text-align:left}
+  .lb-table th{font-size:12px;color:var(--muted);font-weight:600}
+  .lb-scroll{overflow-x:auto}
+  .lb-servers{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:6px}
+  .lb-s{border:1px solid var(--line);border-radius:6px;text-align:center;font-size:11px;padding:4px 0}
+  .lb-s.slow{border-color:#c2410c;color:#c2410c;font-weight:700}
+  @media (max-width:520px){.lb-bar{grid-template-columns:110px 1fr 74px}}
+</style>
+<p style="margin-top:0"><b>Scenario (sample):</b> 8 identical servers behind one load balancer, 20,000 requests with an average service time of 10 ms. One server turns slow (a noisy neighbour, a bad disk, a long GC pause). Which routing policy keeps p99 latency flat? Every number below is computed live in your browser by a small discrete-event simulation.</p>
+<div class="lb-row">
+  <label class="lbl" for="lb-load">Load</label><input type="range" id="lb-load" min="40" max="90" step="5" value="70"><b id="lb-loadv"></b>
+  <span class="lbl">Slow server</span>
+  <button class="b" data-slow="1">healthy</button><button class="b on" data-slow="4">4x slower</button><button class="b" data-slow="10">10x slower</button>
+</div>
+<div class="lbl">p99 latency by routing policy (lower is better)</div>
+<div class="lb-bars" id="lb-bars"></div>
+<div class="lb-scroll"><table class="lb-table"><thead><tr><th>Policy</th><th>p50</th><th>p99</th><th>p99.9</th><th>Share sent to slow server</th></tr></thead><tbody id="lb-tab"></tbody></table></div>
+<div class="lbl" style="margin-top:12px">Where power-of-two-choices sent the traffic</div>
+<div class="lb-servers" id="lb-servers"></div>
+<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">The routing logic (runs in this page)</summary><pre id="lb-code"></pre></details>
+<script>
+(function(){
+const N=8, REQ=20000, MEAN=10; // ms
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const exp=(r,m)=>-Math.log(1-r())*m;
+// Each server is FIFO: a request finishes at max(arrival, server free) + service time.
+// outstanding(s, now) = requests routed to s that have not finished yet.
+const POLICIES={
+  "Round robin":(S,now,r,i)=>i%N,
+  "Random":(S,now,r)=>Math.floor(r()*N),
+  "Power of two choices":(S,now,r)=>{const a=Math.floor(r()*N);let b=Math.floor(r()*(N-1));if(b>=a)b++;return out(S[a],now)<=out(S[b],now)?a:b;},
+  "Least outstanding (all 8)":(S,now)=>{let best=0;for(let s=1;s<N;s++)if(out(S[s],now)<out(S[best],now))best=s;return best;}
+};
+function out(sv,now){while(sv.head<sv.fin.length&&sv.fin[sv.head]<=now)sv.head++;return sv.fin.length-sv.head;}
+function run(name,load,slow){
+  const r=rng(42), ra=rng(7);   // same arrivals and service draws for every policy
+  const speed=Array(N).fill(1);speed[N-1]=1/slow;
+  const cap=speed.reduce((a,b)=>a+b,0)/MEAN;      // requests per ms the fleet can serve
+  const S=Array.from({length:N},()=>({free:0,fin:[],head:0,count:0}));
+  const lat=[];let now=0;
+  for(let i=0;i<REQ;i++){
+    now+=exp(ra,1/(cap*load));
+    const svc=exp(ra,MEAN);
+    const s=POLICIES[name](S,now,r,i), sv=S[s];
+    const done=Math.max(now,sv.free)+svc/speed[s];
+    sv.free=done;sv.fin.push(done);sv.count++;lat.push(done-now);}
+  lat.sort((a,b)=>a-b);const q=p=>lat[Math.min(lat.length-1,Math.floor(p*lat.length))];
+  return {p50:q(.5),p99:q(.99),p999:q(.999),slowShare:S[N-1].count/REQ,counts:S.map(x=>x.count)};}
+let slow=4;
+const fmt=ms=>ms>=1000?(ms/1000).toFixed(1)+" s":ms.toFixed(ms<100?1:0)+" ms";
+function draw(){
+  const load=+document.getElementById("lb-load").value/100;
+  document.getElementById("lb-loadv").textContent=Math.round(load*100)+"%";
+  const res=Object.keys(POLICIES).map(n=>[n,run(n,load,slow)]);
+  const max=Math.max(...res.map(x=>Math.log10(1+x[1].p99)));
+  const best=Math.min(...res.map(x=>x[1].p99));
+  document.getElementById("lb-bars").innerHTML=res.map(([n,x])=>"<div class='lb-bar'><span>"+n+"</span><div class='lb-track'><div class='lb-fill"+(x.p99===best?" best":"")+"' style='width:"+(100*Math.log10(1+x.p99)/max).toFixed(1)+"%'></div></div><b style='text-align:right'>"+fmt(x.p99)+"</b></div>").join("")+"<div style='font-size:12px;color:var(--muted)'>Bars use a log scale so the slow cases fit.</div>";
+  document.getElementById("lb-tab").innerHTML=res.map(([n,x])=>"<tr><td>"+n+"</td><td>"+fmt(x.p50)+"</td><td>"+fmt(x.p99)+"</td><td>"+fmt(x.p999)+"</td><td>"+(100*x.slowShare).toFixed(1)+"%</td></tr>").join("");
+  const p2=res[2][1].counts;
+  document.getElementById("lb-servers").innerHTML=p2.map((c,i)=>"<div class='lb-s"+(i===N-1&&slow>1?" slow":"")+"'>S"+(i+1)+"<br>"+(100*c/REQ).toFixed(1)+"%</div>").join("");}
+document.getElementById("lb-load").oninput=draw;
+document.querySelectorAll("[data-slow]").forEach(b=>b.onclick=()=>{slow=+b.dataset.slow;document.querySelectorAll("[data-slow]").forEach(x=>x.classList.toggle("on",x===b));draw();});
+document.getElementById("lb-code").textContent="const POLICIES = {\n"+Object.entries(POLICIES).map(([k,f])=>"  \""+k+"\": "+f.toString()).join(",\n")+"\n};\n\n"+out.toString()+"\n\n"+run.toString();
+draw();
+})();
+</script>
+
+    </div>
+    <p class="note">Everything on this page is a simulation on invented sample traffic: exponential arrivals and 10 ms average service times, computed in your browser with a fixed random seed. No AI output is involved and no LinkedIn system or data is modeled; it shows how I reason about tail latency, not a measurement of any real fleet.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>A discrete-event model of a fleet behind one load balancer: each server is first-in, first-out, and one can be made 4x or 10x slower while the others stay healthy.</li><li>Four routing policies on identical arrivals and service draws: round robin, random, power of two choices (sample 2 servers, pick the one with fewer requests in flight) and least outstanding across all servers.</li><li>Live p50 / p99 / p99.9 and the share of traffic each policy keeps sending to the slow server. Round robin keeps feeding it; power of two choices routes around it with only 2 lookups per request.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to LinkedIn</h2>
+    <div class="panel"><p style="margin:0">Systems and infrastructure work at LinkedIn's scale is judged by tail latency: one slow host behind a balancer can set the p99 for every member request that touches it. The fix is often a small, well-measured policy change rather than more hardware. I like this kind of problem because the trade-offs can be shown in numbers before anything changes in production.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to build this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>150,000 requests/s</b>on 1 KB files from my C++ epoll web server, 1.58x nginx throughput at half its memory (4.1 MB vs 10.4 MB RSS)</div><div class="card"><b>1.56 ms p99</b>latency on the same server, built with shared-nothing worker processes and no locks on the request path</div><div class="card"><b>7,400 pages/s</b>crawl throughput at 40 MB peak memory in my Minisearch engine, using bounded worker pools and backpressure</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: learn the team's services, their dashboards and on-call runbooks, and which latency and capacity numbers the team is measured on.</li><li>Weeks 2-3: take one open reliability or performance ticket end to end, with a benchmark before and after the change and tests that guard it.</li><li>Week 4: write up what I measured and propose one follow-up, for example a routing, batching or backpressure change, backed by its numbers.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (Dec 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from LinkedIn's public information; not affiliated with or endorsed by LinkedIn.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=linkedin-systems-infra&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>

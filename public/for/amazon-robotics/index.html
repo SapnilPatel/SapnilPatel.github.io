@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>Three robots, one floor: routes with zero collisions — built by Sapnil for Amazon</title>
+<meta name="description" content="A live multi-robot routing demo in the browser: space-time A* planning with cell and swap reservations, wait-or-replan when blocked, and a floor you can change while the robots are moving.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Amazon · December 2026</p>
+  <h1>Three robots, one floor: routes with zero collisions</h1>
+  <p class="lede">A live multi-robot routing demo in the browser: space-time A* planning with cell and swap reservations, wait-or-replan when blocked, and a floor you can change while the robots are moving.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      <style>
+  .wh-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+  button.b{font:inherit;font-size:14px;font-weight:600;padding:8px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);cursor:pointer}
+  button.b.on{background:var(--accent);color:#fff}
+  .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  #wh-cv{width:100%;max-width:640px;display:block;border:1px solid var(--line);border-radius:8px;touch-action:manipulation;cursor:crosshair;background:var(--panel)}
+  .wh-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+  .wh-stat{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--muted)}
+  .wh-stat b{display:block;font-size:18px;color:var(--ink)}
+  .wh-log{max-height:150px;overflow:auto;background:var(--accent-soft);border-radius:8px;padding:8px 10px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word}
+</style>
+<p style="margin-top:0"><b>Scenario (sample):</b> 3 robots share a 20 x 14 fulfillment-floor grid with shelf rows. Each robot picks up at a shelf face (square) and drops off at a station on the left edge (triangle), then takes the next task. Routes are planned with A* in space and time: a robot may not enter a cell another robot will occupy at that moment, and two robots may never swap cells. <b>Tap any empty cell to add or remove a shelf</b>; every robot replans around it.</p>
+<div class="wh-row">
+  <button class="b on" id="wh-play">Pause</button>
+  <button class="b" id="wh-step">Step</button>
+  <button class="b" id="wh-reset">Reset</button>
+  <span class="lbl">Speed</span><button class="b" data-sp="400">1x</button><button class="b on" data-sp="150">3x</button><button class="b" data-sp="40">10x</button>
+</div>
+<canvas id="wh-cv" width="640" height="448" aria-label="Warehouse grid simulation"></canvas>
+<div class="wh-stats">
+  <div class="wh-stat"><b id="wh-t">0</b>time steps</div>
+  <div class="wh-stat"><b id="wh-done">0</b>tasks completed</div>
+  <div class="wh-stat"><b id="wh-wait">0</b>planned waits</div>
+  <div class="wh-stat"><b id="wh-replan">0</b>replans</div>
+  <div class="wh-stat"><b id="wh-coll">0</b>collisions or swaps</div>
+  <div class="wh-stat"><b id="wh-ms">0</b>ms per route (this device)</div>
+</div>
+<div class="wh-log" id="wh-log"></div>
+<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">The space-time A* planner (runs in this page)</summary><pre id="wh-code"></pre></details>
+<script>
+(function(){
+const W=20,H=14,CELL=32,HORIZON=120,COLORS=["#2f5bd3","#1f7a4d","#b45309"];
+const cv=document.getElementById("wh-cv"),cx=cv.getContext("2d");
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+let wall,picks,drops,robots,T,stats,res,log,r,timer=null,speed=150;
+function init(){
+  r=rng(11);wall=Array.from({length:H},()=>Array(W).fill(false));
+  for(const y of [2,3,6,7,10,11])for(let x=5;x<=17;x++)if(x!==11)wall[y][x]=true;   // shelf rows with a cross aisle
+  picks=[];for(const y of [1,4,5,8,9,12])for(let x=5;x<=17;x+=3)if(x!==11)picks.push([x,y]);
+  drops=[[0,2],[0,6],[0,10]];
+  robots=[[1,1],[1,7],[1,12]].map((p,i)=>({id:i,pos:p,path:[],t0:0,task:null,leg:0,color:COLORS[i]}));
+  T=0;stats={done:0,wait:0,replan:0,coll:0,ms:0,plans:0};res=new Map();log=[];
+  robots.forEach(rb=>assign(rb));draw();}
+const key=(x,y,t)=>x+","+y+","+t;
+// reservations: cell at time t -> robot id; edge a->b at t -> robot id (blocks swaps); parked goal cells -> robot id from time t
+function clear(rb){for(const[k,v]of res)if(v===rb.id||(v&&v.id===rb.id))res.delete(k);}
+function reserve(rb,waiting){rb.path.forEach((p,i)=>{const t=rb.t0+i;res.set("v"+key(p[0],p[1],t),rb.id);
+  if(i>0){const q=rb.path[i-1];res.set("e"+q[0]+","+q[1]+">"+p[0]+","+p[1]+"@"+(t-1),rb.id);}});
+  const g=rb.path[rb.path.length-1];const from=rb.t0+rb.path.length-1;res.set("park"+g[0]+","+g[1],{id:rb.id,from,until:waiting?Infinity:from+2});}   // a robot that reached its goal leaves within 2 steps; a waiting robot holds its cell
+function free(id,x,y,t,px,py){
+  const v=res.get("v"+key(x,y,t));if(v!==undefined&&v!==id)return false;
+  const e=res.get("e"+x+","+y+">"+px+","+py+"@"+(t-1));if(e!==undefined&&e!==id)return false;   // no swaps
+  const pk=res.get("park"+x+","+y);if(pk&&pk.id!==id&&t>=pk.from&&t<=pk.until)return false;                 // parked robot
+  return true;}
+// latest time any other robot is reserved on the goal cell: we may only park there after it
+function goalFreeFrom(id,g){const pk=res.get("park"+g[0]+","+g[1]);let last=pk&&pk.id!==id?pk.until:-1;for(const[k,v]of res){if(v===id||k[0]!=="v")continue;const[a,b,tt]=k.slice(1).split(",").map(Number);if(a===g[0]&&b===g[1]&&tt>last)last=tt;}return last;}
+function astar(id,start,goal,t0){
+  const h=(x,y)=>Math.abs(x-goal[0])+Math.abs(y-goal[1]), after=goalFreeFrom(id,goal);
+  const heap=[],push=n=>{heap.push(n);let i=heap.length-1;while(i){const q=(i-1)>>1;if(less(heap[q],heap[i]))break;[heap[q],heap[i]]=[heap[i],heap[q]];i=q;}},
+    less=(a,b)=>a[0]<b[0]||(a[0]===b[0]&&a[1]>=b[1]),
+    pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;
+      if(l<heap.length&&!less(heap[m],heap[l]))m=l;if(r<heap.length&&!less(heap[m],heap[r]))m=r;if(m===i)break;[heap[m],heap[i]]=[heap[i],heap[m]];i=m;}}return top;};
+  push([h(start[0],start[1]),0,start[0],start[1],t0,null]);const seen=new Set();
+  while(heap.length){
+    const n=pop(),[,g,x,y,t]=n;
+    if(x===goal[0]&&y===goal[1]&&t>after){const p=[];for(let m=n;m;m=m[5])p.unshift([m[2],m[3]]);return p;}
+    if(t-t0>HORIZON)continue;
+    for(const[dx,dy]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;
+      if(nx<0||ny<0||nx>=W||ny>=H||wall[ny][nx])continue;
+      const k=key(nx,ny,t+1);if(seen.has(k)||!free(id,nx,ny,t+1,x,y))continue;seen.add(k);
+      push([g+1+h(nx,ny),g+1,nx,ny,t+1,n]);}}
+  return null;}
+function plan(rb,why,depth){depth=depth||0;
+  clear(rb);const goal=rb.leg===0?rb.task.pick:rb.task.drop;const s=performance.now();
+  const p=astar(rb.id,rb.pos,goal,T);stats.ms=(stats.ms*stats.plans+(performance.now()-s))/(++stats.plans);
+  if(p){rb.path=p;rb.t0=T;stats.wait+=p.filter((c,i)=>i>0&&c[0]===p[i-1][0]&&c[1]===p[i-1][1]).length;}
+  else{rb.path=[rb.pos];rb.t0=T;log.push("t="+T+"  R"+(rb.id+1)+" no route yet, waits and replans ("+why+")");}
+  reserve(rb,!p);
+  if(!p&&depth<2)robots.forEach(o=>{if(o===rb)return;const s=Math.max(0,T-o.t0);   // a waiting robot is an obstacle: reroute anyone headed through it
+    if(o.path.slice(s+1).some(c=>c[0]===rb.pos[0]&&c[1]===rb.pos[1])){stats.replan++;plan(o,"R"+(rb.id+1)+" waiting",depth+1);}});}
+function assign(rb){const pk=picks[Math.floor(r()*picks.length)],dr=drops[Math.floor(r()*drops.length)];rb.task={pick:pk,drop:dr};rb.leg=0;
+  log.push("t="+T+"  R"+(rb.id+1)+" task: pick at ("+pk+") -> drop at ("+dr+")");plan(rb,"new task");}
+function step(){
+  T++;const prev=robots.map(rb=>rb.pos);
+  robots.forEach(rb=>{const i=T-rb.t0;if(i<rb.path.length)rb.pos=rb.path[i];});
+  // safety check, independent of the planner
+  for(let a=0;a<3;a++)for(let b=a+1;b<3;b++){const A=robots[a],B=robots[b];if((A.pos[0]===B.pos[0]&&A.pos[1]===B.pos[1])||(A.pos+""===prev[b]+""&&B.pos+""===prev[a]+""&&A.pos+""!==prev[a]+""))stats.coll++;}
+  robots.forEach(rb=>{const end=rb.t0+rb.path.length-1;
+    if(T>=end){const g=rb.leg===0?rb.task.pick:rb.task.drop;
+      if(rb.pos[0]===g[0]&&rb.pos[1]===g[1]){if(rb.leg===0){rb.leg=1;plan(rb,"picked");}else{stats.done++;assign(rb);}}
+      else{stats.replan++;plan(rb,"blocked");}}});
+  for(const[k,v]of res)if(k[0]==="v"&&+k.split(",")[2]<T-1)res.delete(k);
+  if(log.length>200)log=log.slice(-200);draw();}
+function draw(){
+  cx.clearRect(0,0,cv.width,cv.height);const dark=matchMedia("(prefers-color-scheme: dark)").matches;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){cx.fillStyle=wall[y][x]?(dark?"#55544e":"#9a988f"):(dark?"#1d1d1b":"#fff");cx.fillRect(x*CELL,y*CELL,CELL,CELL);
+    cx.strokeStyle=dark?"#33332f":"#e4e3de";cx.strokeRect(x*CELL+.5,y*CELL+.5,CELL-1,CELL-1);}
+  robots.forEach(rb=>{const s=Math.max(0,T-rb.t0);cx.strokeStyle=rb.color;cx.globalAlpha=.45;cx.lineWidth=3;cx.beginPath();
+    rb.path.slice(s).forEach((p,i)=>{const X=p[0]*CELL+CELL/2,Y=p[1]*CELL+CELL/2;i?cx.lineTo(X,Y):cx.moveTo(X,Y);});cx.stroke();cx.globalAlpha=1;
+    const g=rb.leg===0?rb.task.pick:rb.task.drop;cx.fillStyle=rb.color;
+    if(rb.leg===0)cx.fillRect(g[0]*CELL+9,g[1]*CELL+9,CELL-18,CELL-18);
+    else{cx.beginPath();cx.moveTo(g[0]*CELL+8,g[1]*CELL+CELL-8);cx.lineTo(g[0]*CELL+CELL/2,g[1]*CELL+8);cx.lineTo(g[0]*CELL+CELL-8,g[1]*CELL+CELL-8);cx.fill();}});
+  robots.forEach(rb=>{cx.fillStyle=rb.color;cx.beginPath();cx.arc(rb.pos[0]*CELL+CELL/2,rb.pos[1]*CELL+CELL/2,CELL/2-4,0,7);cx.fill();
+    cx.fillStyle="#fff";cx.font="bold 13px sans-serif";cx.textAlign="center";cx.textBaseline="middle";cx.fillText("R"+(rb.id+1),rb.pos[0]*CELL+CELL/2,rb.pos[1]*CELL+CELL/2+1);});
+  const set=(id,v)=>document.getElementById(id).textContent=v;
+  set("wh-t",T);set("wh-done",stats.done);set("wh-wait",stats.wait);set("wh-replan",stats.replan);set("wh-coll",stats.coll);set("wh-ms",stats.ms.toFixed(2));
+  const lg=document.getElementById("wh-log");lg.textContent=log.join("\n");lg.scrollTop=lg.scrollHeight;}
+function play(){if(timer)clearInterval(timer);timer=setInterval(step,speed);document.getElementById("wh-play").textContent="Pause";document.getElementById("wh-play").classList.add("on");}
+function pause(){clearInterval(timer);timer=null;document.getElementById("wh-play").textContent="Play";document.getElementById("wh-play").classList.remove("on");}
+document.getElementById("wh-play").onclick=()=>timer?pause():play();
+document.getElementById("wh-step").onclick=()=>{pause();step();};
+document.getElementById("wh-reset").onclick=()=>{init();};
+document.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;document.querySelectorAll("[data-sp]").forEach(x=>x.classList.toggle("on",x===b));if(timer)play();});
+cv.addEventListener("click",e=>{const b=cv.getBoundingClientRect(),x=Math.floor((e.clientX-b.left)/b.width*W),y=Math.floor((e.clientY-b.top)/b.height*H);
+  if(x<0||y<0||x>=W||y>=H)return;
+  if(robots.some(rb=>rb.pos[0]===x&&rb.pos[1]===y)||drops.some(d=>d[0]===x&&d[1]===y)||robots.some(rb=>{const g=rb.leg===0?rb.task.pick:rb.task.drop;return g[0]===x&&g[1]===y;}))return;
+  wall[y][x]=!wall[y][x];log.push("t="+T+"  "+(wall[y][x]?"shelf added":"shelf removed")+" at ("+x+","+y+"); all robots replan");
+  robots.forEach(rb=>{rb.path=[rb.pos];rb.t0=T;clear(rb);reserve(rb,true);});
+  robots.forEach(rb=>{stats.replan++;plan(rb,"map changed");});draw();});
+document.getElementById("wh-code").textContent=free.toString()+"\n\n"+astar.toString();
+init();play();
+})();
+</script>
+
+    </div>
+    <p class="note">The floor, shelves and tasks are invented sample data, and every route is planned live in your browser with a fixed random seed; there is no AI output on this page. The collision counter is an independent check that runs after every step. It is a teaching-size version of my Multi-Robot Warehouse Navigation Simulator, not a model of any Amazon facility.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>Space-time A*: each robot searches over (cell, time) with a wait move, so it can choose to pause instead of taking a long detour.</li><li>A reservation table shared by all robots: a cell at a time step, the edge between two cells (no swaps), and the cell where a robot will park. Later planners route around earlier ones.</li><li>Wait-or-replan: if no route exists yet, the robot waits in place, anyone headed through it is rerouted, and it tries again next step. Tap the grid to add a shelf and watch all 3 robots replan.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Amazon</h2>
+    <div class="panel"><p style="margin:0">Robotics manipulation and automation at Amazon means many machines sharing space with each other and with people, where a route that is short but unsafe is worthless. The software questions are the ones this page makes visible: how robots claim space, what happens when the floor changes, and how you prove the result with a check that does not trust the planner.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to build this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>97.45%</b>of tasks completed across 196 runs in my Multi-Robot Warehouse Navigation Simulator (3 robots, 30 x 30 grid, 110 obstacles)</div><div class="card"><b>0.30 ms</b>per A* route in the same simulator, with priority-based collision rules: no shared cells, no swaps</div><div class="card"><b>150,000 requests/s</b>from my C++ epoll web server, 1.58x nginx throughput at half its memory, with no locks on the request path</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: learn the team's robot software stack, its simulation and test setup, and how a change goes from a pull request to a running work cell.</li><li>Weeks 2-3: take one scoped task end to end, for example a planner or scheduling improvement, tested first in simulation with a measurable before and after.</li><li>Week 4: add a regression test or an independent safety check for the area I worked on, so the next change is easier to trust.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (Dec 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Amazon's public information; not affiliated with or endorsed by Amazon.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=amazon-robotics&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>
