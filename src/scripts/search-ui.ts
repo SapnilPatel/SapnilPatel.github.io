@@ -48,7 +48,9 @@ function go(href: string) {
   if (!target) return;
   history.replaceState(null, '', href);
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  target.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
+  // tall cards would hide their title under the header if centered
+  const block = target.offsetHeight > innerHeight * 0.7 ? 'start' : 'center';
+  target.scrollIntoView({ block, behavior: still ? 'auto' : 'smooth' });
   target.classList.remove('found');
   void target.offsetWidth;
   target.classList.add('found');
@@ -141,3 +143,25 @@ addEventListener('keydown', (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); dlg.open ? dlg.close() : open(); }
 });
 if (!/Mac|iPhone|iPad/.test(navigator.platform)) document.querySelectorAll('[data-key]').forEach((k) => (k.textContent = 'Ctrl K'));
+
+// ── showcase panel: links jump to the project, and the small box runs real searches ──
+document.querySelectorAll<HTMLAnchorElement>('[data-jump]').forEach((a) =>
+  a.addEventListener('click', (e) => { e.preventDefault(); go(a.getAttribute('href')!); }));
+
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const q = $('demo-q'), hit = $('demo-hit');
+  const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  let seen = true;
+  new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(q);
+  (async () => {
+    for (let i = 0; ; i++) {
+      await pause(2800);
+      while (!seen || document.hidden || document.documentElement.hasAttribute('data-paused')) await pause(500);
+      const word = ['C++', 'BM25', 'fraud'][i % 3];
+      hit.style.visibility = 'hidden';
+      for (let n = 1; n <= word.length; n++) { q.textContent = word.slice(0, n); await pause(110); }
+      hit.textContent = index.search(word).find((h) => /Project|Deep dive/.test(h.doc.kind))?.doc.title ?? '';
+      hit.style.visibility = '';
+    }
+  })();
+}

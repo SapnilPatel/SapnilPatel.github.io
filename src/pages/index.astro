@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Featured from '../components/Featured.astro';
+import Showcase from '../components/Showcase.astro';
 import Match from '../components/Match.astro';
 import { slug } from '../data/searchable';
 import Flagship from '../components/Flagship.astro';
@@ -74,9 +75,7 @@ const nav = [
             Let's talk
           </a>
         </div>
-        <p data-solid class="mt-7 rounded bg-mark px-3 py-2 text-sm font-medium text-ink2 lg:mt-24">
-          These robots are live. Click or tap the grid to drop a shelf in their way.
-        </p>
+        <Showcase />
         <div class="h-60 lg:hidden"></div>
       </div>
 

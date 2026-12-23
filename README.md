@@ -25,6 +25,7 @@ src/
   components/
     Featured.astro         ← featured project card (screenshots in public/work/)
     Flagship.astro         ← flagship case-study card
+    Showcase.astro         ← orange panel: "two of my real projects"
     Match.astro            ← job-posting matcher + ⌘K search dialog
   lib/warehouse.ts         ← robots: A*, collision rules (port of the Python simulator)
   lib/minisearch.ts        ← BM25 search engine (port of minisearch)

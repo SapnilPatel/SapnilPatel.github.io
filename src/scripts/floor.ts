@@ -230,7 +230,10 @@ $('b-add').addEventListener('click', () => {
   wanted = w.robots.length; note = ''; changed();
 });
 const play = $('b-play');
-function label() { play.textContent = playing ? 'Pause' : 'Play'; }
+function label() {
+  play.textContent = playing ? 'Pause' : 'Play';
+  document.documentElement.toggleAttribute('data-paused', !playing); // also stops the showcase panel
+}
 play.addEventListener('click', () => { playing = !playing; label(); wake(); });
 $('b-reset').addEventListener('click', () => { wanted = 0; note = ''; build(); wake(); });
 

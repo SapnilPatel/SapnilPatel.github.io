@@ -121,3 +121,6 @@ mark { background: var(--color-mark); color: var(--color-ink2); border-radius: 2
 #palette input:focus-visible { outline: none; }
 .hit { border-radius: 0.5rem; padding: 0.625rem 0.75rem; cursor: pointer; }
 .hit[aria-selected='true'] { background: var(--color-accent-soft); }
+
+/* jump targets clear the sticky header */
+article[id], a[id], div[id] { scroll-margin-top: 5.5rem; }
