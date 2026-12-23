@@ -1,0 +1,73 @@
+---
+// Featured project card — real screenshot on top, plain-words summary, three
+// measured numbers, then links. `lead` renders the wide first card, with an
+// optional phone screenshot overlapping the desktop one.
+interface Props {
+  p: {
+    tag: string;
+    name: string;
+    summary: string;
+    metrics: { value: string; label: string }[];
+    stack: string[];
+    repo: string;
+    demo?: { label: string; url: string };
+    image: { src: string; alt: string; width: number; height: number };
+    phone?: { src: string; alt: string; width: number; height: number };
+    footnote?: string;
+  };
+  lead?: boolean;
+}
+const { p, lead = false } = Astro.props;
+---
+
+<article class:list={['card flex flex-col overflow-hidden', lead && 'md:col-span-2 lg:grid lg:grid-cols-[1.2fr_1fr]']}>
+  <div class:list={['relative border-line bg-accent-soft/50', lead ? 'border-b p-5 sm:p-8 lg:flex lg:items-center lg:border-r lg:border-b-0' : 'border-b p-4 pb-0']}>
+    <img
+      src={p.image.src}
+      alt={p.image.alt}
+      width={p.image.width}
+      height={p.image.height}
+      loading="lazy"
+      decoding="async"
+      class:list={['h-auto w-full border border-line-2 shadow-sm', lead ? 'rounded-md' : 'rounded-t-md border-b-0']}
+    />
+    {p.phone && (
+      <img
+        src={p.phone.src}
+        alt={p.phone.alt}
+        width={p.phone.width}
+        height={p.phone.height}
+        loading="lazy"
+        decoding="async"
+        class="absolute right-3 bottom-3 h-auto w-[21%] rounded-lg border-2 border-ink2 shadow-lg sm:right-5 sm:bottom-5"
+      />
+    )}
+  </div>
+
+  <div class="flex grow flex-col p-6">
+    <p class="font-mono text-[11px] font-medium text-accent-deep">{p.tag}</p>
+    <h3 class:list={['mt-1.5 font-serif font-semibold text-ink2', lead ? 'text-2xl' : 'text-xl']}>{p.name}</h3>
+    <p class="mt-2 text-[15px] leading-relaxed text-mute">{p.summary}</p>
+
+    <dl class="mt-5 grid grid-cols-3 gap-4 border-y border-line py-4">
+      {p.metrics.map((m) => (
+        <div class="flex flex-col-reverse justify-end">
+          <dt class="mt-0.5 text-xs leading-snug text-mute">{m.label}</dt>
+          <dd class="font-serif text-lg font-bold whitespace-nowrap text-accent sm:text-xl">{m.value}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <p class="mt-4 font-mono text-[11px] leading-relaxed text-mute">{p.stack.join(' · ')}</p>
+    {p.footnote && <p class="mt-2 text-xs leading-relaxed text-mute">{p.footnote}</p>}
+
+    <div class="mt-auto flex flex-wrap gap-3 pt-5 text-sm font-medium">
+      {p.demo && (
+        <a href={p.demo.url} target="_blank" rel="noreferrer" aria-label={`${p.demo.label}: ${p.name}`}
+          class="rounded-md bg-accent px-4 py-2 text-card transition hover:bg-accent-deep">{p.demo.label} ↗</a>
+      )}
+      <a href={p.repo} target="_blank" rel="noreferrer" aria-label={`View code: ${p.name}`}
+        class="rounded-md border border-line-2 px-4 py-2 text-ink2 transition hover:border-accent hover:text-accent">View code ↗</a>
+    </div>
+  </div>
+</article>

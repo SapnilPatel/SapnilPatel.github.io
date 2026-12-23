@@ -16,6 +16,91 @@ export const profile = {
   status: 'Open to full-time AI / SDE roles · graduating Dec 2026',
 };
 
+// ── featured projects — screenshot cards, shown first under Work ─────────
+// The first entry renders as the wide lead card. Every number comes from the
+// project's own repo (README / results files); keep it that way.
+export const featured = [
+  {
+    tag: 'Full-stack · SaaS product',
+    name: 'SignGate',
+    summary:
+      'A live e-signature web app. A company uploads its client agreement once, SignGate finds where to sign, and each client signs on a phone with no account. Everyone gets a sealed PDF with an audit certificate.',
+    metrics: [
+      { value: '800+', label: 'automated tests' },
+      { value: '4', label: 'agreement formats: PDF, Word, image, text' },
+      { value: 'SHA-256', label: 'sealed, publicly verifiable PDFs' },
+    ],
+    stack: ['TypeScript', 'Next.js', 'PostgreSQL', 'REST API', 'Signed webhooks', 'Playwright'],
+    repo: 'https://github.com/SapnilPatel/signgate',
+    demo: { label: 'Try it live', url: 'https://signgate-theta.vercel.app' },
+    image: { src: '/work/signgate.webp', alt: 'SignGate files list showing which client agreements are waiting, signed or need attention', width: 1280, height: 800 },
+    phone: { src: '/work/signgate-phone.webp', alt: 'SignGate signing page on a phone', width: 480, height: 1039 },
+    footnote: 'Screens show a fictional demo company.',
+  },
+  {
+    tag: 'AI agents · RAG',
+    name: 'Silicon Validation Log-Analysis Agent',
+    summary:
+      'Reads chip-test logs and tells engineers why a test failed. A LangGraph team of agents triages each failure, retrieves similar past incidents, and names a root cause with the log lines that prove it.',
+    metrics: [
+      { value: '94%', label: 'root causes named correctly on 52 held-out failures' },
+      { value: '1.45M', label: 'log events parsed in 23 seconds' },
+      { value: '61', label: 'tests, run on 3 Python versions in CI' },
+    ],
+    stack: ['LangGraph', 'Claude', 'Chroma', 'HDBSCAN', 'FastAPI', 'Docker'],
+    repo: 'https://github.com/SapnilPatel/Silicon-Validation-Log-Analysis-Agent',
+    demo: { label: 'Explore the project', url: 'https://sapnilpatel.github.io/Silicon-Validation-Log-Analysis-Agent/' },
+    image: { src: '/work/svla.webp', alt: 'Project page for the log-analysis agent with its measured accuracy and speed', width: 1120, height: 700 },
+    footnote: 'Synthetic logs. A rule-based version scores 96%; Claude is better calibrated when it is wrong.',
+  },
+  {
+    tag: 'Data science · Fraud detection',
+    name: 'Fraud-Ring Investigator',
+    summary:
+      'Finds money-laundering rings in bank transfers without any labeled data, then has an AI agent write the case report. Any report citing a transfer outside the ring is rejected and sent back.',
+    metrics: [
+      { value: '82.2%', label: 'precision, vs 55.0% for supervised XGBoost' },
+      { value: '5.08M', label: 'transfers processed with PySpark' },
+      { value: '50/50', label: 'reports citing only real transfers' },
+    ],
+    stack: ['PySpark', 'HDBSCAN', 'XGBoost', 'Claude', 'Streamlit'],
+    repo: 'https://github.com/SapnilPatel/fraud-ring-investigator',
+    image: { src: '/work/fraud-ring.webp', alt: 'Fraud-Ring Investigator showing a graph of transfers between accounts next to the agent-written case report', width: 1120, height: 700 },
+    footnote: 'IBM synthetic data. Precision compared at the same number of flagged accounts; recall is 38.0%.',
+  },
+  {
+    tag: 'Computer vision · Robotics',
+    name: 'Walkdown Insights',
+    summary:
+      'Turns a robot\'s inspection round into a to-do list for the plant team. It reads each gauge from the camera, flags alarms and slow drift, and hands any reading it does not trust to a person.',
+    metrics: [
+      { value: '50 ms', label: 'to read one gauge' },
+      { value: '12', label: 'stops inspected in the demo round' },
+      { value: '0', label: 'training images needed' },
+    ],
+    stack: ['Python', 'OpenCV', 'FastAPI'],
+    repo: 'https://github.com/SapnilPatel/roger-walkdown-insights',
+    demo: { label: 'Open the dashboard', url: 'https://sapnilpatel.github.io/roger-walkdown-insights/' },
+    image: { src: '/work/walkdown.webp', alt: 'Walkdown Insights dashboard listing three gauges that need attention, each with its camera frame', width: 1120, height: 700 },
+    footnote: 'Independent concept demo on simulated data.',
+  },
+  {
+    tag: 'Offline systems · Hackathon',
+    name: 'RescueNet',
+    summary:
+      'An SOS that works when cell towers are down. Any phone joins a nearby beacon over Wi-Fi and sends for help from its browser; the beacon stores the message and delivers it once it reaches the internet.',
+    metrics: [
+      { value: '48 hrs', label: 'to build, at USC Viterbi' },
+      { value: '9', label: 'end-to-end tests' },
+      { value: '2', label: 'languages: English and Spanish' },
+    ],
+    stack: ['Python', 'Flask', 'FastAPI', 'SQLite', 'Android'],
+    repo: 'https://github.com/SapnilPatel/RescueNet',
+    image: { src: '/work/rescuenet.webp', alt: 'RescueNet headquarters dashboard with a live map and SOS messages ranked by urgency', width: 1120, height: 700 },
+    footnote: 'Hackathon project, LA Tech Week 2026.',
+  },
+];
+
 // ── flagship case studies — one AI, one SDE, shown before everything else ──
 export const flagships = [
   {
@@ -168,11 +253,11 @@ export const education = [
 // Ordered as shown on the site — one flat list, ChatDB (oldest) last.
 export const projects = [
   {
-    name: 'Silicon Validation Log-Analysis Agent',
-    repo: 'https://github.com/SapnilPatel/Silicon-Validation-Log-Analysis-Agent',
+    name: 'CiteAudit',
+    repo: 'https://github.com/SapnilPatel/CiteAudit',
     blurb:
-      'Multi-agent AI debug assistant (LangGraph + Pinecone RAG) automating post-silicon failure triage across 10M+ validation logs — cutting engineering debugging time 40% and surfacing 85%+ of recurring failure patterns.',
-    stack: ['LangGraph', 'Pinecone', 'RAG', 'Anomaly Detection'],
+      'Checks whether a medical paper really says what another paper cites it for, and shows the sentences behind the answer. Co-developed at USC: 68.0% accuracy on 606 held-out citations, versus 58.4% for the published system.',
+    stack: ['PyTorch', 'PubMedBERT', 'DeBERTa', 'Hugging Face'],
   },
   {
     name: 'epoll-httpd',
@@ -199,8 +284,8 @@ export const projects = [
     name: 'Multi-Robot Warehouse Navigation Simulator',
     repo: 'https://github.com/SapnilPatel/Multi-Robot-Warehouse-Navigation-Simulator',
     blurb:
-      'Simulating coordinated multi-robot path planning and conflict resolution in warehouse environments.',
-    stack: ['Path Planning', 'Simulation', 'Python'],
+      'Warehouse robots plan routes around shelves and avoid each other. Completed 97.45% of tasks across 196 runs, planning each route in 0.30 ms with A*.',
+    stack: ['A*', 'Simulation', 'Python'],
   },
   {
     name: 'ChatDB',
