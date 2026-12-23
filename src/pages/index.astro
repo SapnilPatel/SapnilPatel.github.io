@@ -44,7 +44,7 @@ const nav = [
     <section aria-label="Introduction">
     <div id="floor" class="relative overflow-hidden border-b border-line">
       <canvas class="absolute inset-0 size-full" aria-hidden="true"></canvas>
-      <div class="pointer-events-none relative mx-auto grid max-w-5xl items-start gap-12 px-5 pt-14 pb-56 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.7fr)] lg:gap-20 lg:pb-32">
+      <div class="pointer-events-none relative mx-auto grid max-w-5xl items-start gap-6 px-5 pt-10 pb-10 lg:pt-14 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.7fr)] lg:gap-20 lg:pb-32">
       <div class="flex flex-col items-start">
         <p data-solid class="mb-5 inline-flex max-w-full items-center gap-2 rounded-full border border-moss/30 bg-moss/10 px-3.5 py-1.5 text-xs font-medium text-moss">
           <span class="relative flex size-2 shrink-0">
@@ -74,9 +74,10 @@ const nav = [
             Let's talk
           </a>
         </div>
-        <p data-solid class="mt-10 rounded bg-mark px-3 py-2 text-sm font-medium text-ink2 lg:mt-24">
-          These robots are live. Click the grid to drop a shelf in their way.
+        <p data-solid class="mt-7 rounded bg-mark px-3 py-2 text-sm font-medium text-ink2 lg:mt-24">
+          These robots are live. Click or tap the grid to drop a shelf in their way.
         </p>
+        <div class="h-60 lg:hidden"></div>
       </div>
 
       <!-- at-a-glance index card -->

@@ -49,9 +49,20 @@ function build() {
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (wall[(y + dy) * cols + x + dx]) clear = false;
     if (clear) w.shelf[y * cols + x] = 1;
   }
-  const bottom = rows - 1;
+  // docks go along the bottom of the largest open area (on phones that is above the photo)
+  const seen = new Set<number>();
+  let area: number[] = [];
+  for (let c = 0; c < cols * rows; c++) {
+    if (seen.has(c) || w.blocked(c)) continue;
+    const region = w.reachable(c);
+    region.forEach((n) => seen.add(n));
+    if (region.length > area.length) area = region;
+  }
+  const bottom = Math.max(...area.map((c) => w.xy(c)[1]));
+  const row = new Set(area.filter((c) => w.xy(c)[1] === bottom));
   const mid = Math.floor(cols / 2);
-  w.setDocks([mid - 4, mid, mid + 4].map((x) => w.at(x, bottom)).filter((c) => !w.blocked(c)));
+  const docks = [mid - 4, mid, mid + 4].map((x) => w.at(x, bottom)).filter((c) => row.has(c));
+  w.setDocks(docks.length ? docks : [...row].slice(0, 1));
   dropped.clear();
   const crew = wanted || (W < 700 ? 3 : 6);
   for (let i = 0; i < crew; i++) w.addRobot();
