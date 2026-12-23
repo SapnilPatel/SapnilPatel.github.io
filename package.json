@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "test": "node --experimental-transform-types --no-warnings tests/live.test.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",

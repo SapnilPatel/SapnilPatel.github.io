@@ -1,0 +1,51 @@
+---
+// "Paste your job posting": ranks this site's content against it, in the browser.
+import { searchable } from '../data/searchable';
+const samples = {
+  'Backend engineer': 'Backend Software Engineer. You will build REST APIs and high-throughput HTTP services in Python or C++ on Linux, own PostgreSQL schemas, handle concurrency and backpressure, and monitor latency with Prometheus.',
+  'AI engineer': 'AI Engineer. You will build multi-agent LLM workflows with LangGraph, retrieval (RAG) over vector databases, tool calling through MCP, and rigorous evaluation. FastAPI and PyTorch are a plus.',
+  'Data scientist': 'Data Scientist, Fraud and Risk. You will work with large transaction data in Spark, train XGBoost models, explore unsupervised clustering and anomaly detection, and measure precision and recall.',
+  'Full-stack engineer': 'Full-Stack Engineer. You will ship product features in TypeScript, React and Next.js on PostgreSQL, design REST APIs and webhooks, and test them end to end with Playwright.',
+};
+---
+
+<section id="match" class="scroll-mt-20 py-14">
+  <h2 class="font-serif text-3xl font-bold text-ink2">Paste your job posting. See what I've built for it.</h2>
+  <p class="mt-3 mb-8 max-w-2xl leading-relaxed text-mute">
+    My search engine is running in this page. It ranks my work against your posting,
+    and nothing you paste leaves your browser.
+  </p>
+
+  <div class="grid gap-6 lg:grid-cols-[1fr_1.25fr] lg:gap-10">
+    <div>
+      <div class="mb-3 flex flex-wrap gap-2" role="group" aria-label="Try a sample posting">
+        {Object.entries(samples).map(([name, text], i) => (
+          <button type="button" data-sample={text} aria-pressed={i === 0 ? 'true' : 'false'} class="chip">{name}</button>
+        ))}
+      </div>
+      <label for="posting" class="sr-only">Job posting</label>
+      <textarea id="posting" rows="11" spellcheck="false" maxlength="20000"
+        class="w-full resize-y rounded-md border border-line-2 bg-card p-4 text-[15px] leading-relaxed text-ink2 focus:border-accent focus:outline-2 focus:outline-offset-2 focus:outline-accent"
+        placeholder="Paste a job posting here">{Object.values(samples)[0]}</textarea>
+      <p id="match-stats" class="mt-2 min-h-10 text-sm text-mute"></p>
+    </div>
+    <ol id="matches" class="flex flex-col divide-y divide-line border-y border-line" aria-live="polite"></ol>
+  </div>
+  <noscript><p class="text-mute">Turn on JavaScript to use the matcher. Everything it searches is on this page.</p></noscript>
+</section>
+
+<dialog id="palette" aria-label="Search this site">
+  <div class="flex items-center gap-3 border-b border-line px-5">
+    <input id="palette-q" type="search" autocomplete="off" spellcheck="false" placeholder="Search my work: fraud, C++, PostgreSQL"
+      role="combobox" aria-expanded="true" aria-controls="palette-list" aria-label="Search my work"
+      class="w-full bg-transparent py-4 text-lg text-ink2 outline-none placeholder:text-mute" />
+    <button type="button" id="palette-close" class="shrink-0 rounded border border-line-2 px-2 py-0.5 text-xs text-mute hover:text-ink2">Esc</button>
+  </div>
+  <ul id="palette-list" role="listbox" aria-label="Results" class="max-h-[55vh] overflow-y-auto p-2"></ul>
+  <p id="palette-stats" class="border-t border-line px-5 py-3 text-xs text-mute" aria-live="polite"></p>
+</dialog>
+
+<script type="application/json" id="searchable" set:html={JSON.stringify(searchable).replaceAll('<', '\\u003c')} />
+<script>
+  import '../scripts/search-ui.ts';
+</script>

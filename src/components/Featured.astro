@@ -2,6 +2,7 @@
 // Featured project card — real screenshot on top, plain-words summary, three
 // measured numbers, then links. `lead` renders the wide first card, with an
 // optional phone screenshot overlapping the desktop one.
+import { slug } from '../data/searchable';
 interface Props {
   p: {
     tag: string;
@@ -20,7 +21,7 @@ interface Props {
 const { p, lead = false } = Astro.props;
 ---
 
-<article class:list={['card flex flex-col overflow-hidden', lead && 'md:col-span-2 lg:grid lg:grid-cols-[1.2fr_1fr]']}>
+<article id={slug(p.name)} class:list={['card flex flex-col overflow-hidden', lead && 'md:col-span-2 lg:grid lg:grid-cols-[1.2fr_1fr]']}>
   <div class:list={['relative border-line bg-accent-soft/50', lead ? 'border-b p-5 sm:p-8 lg:flex lg:items-center lg:border-r lg:border-b-0' : 'border-b p-4 pb-0']}>
     <img
       src={p.image.src}

@@ -3,6 +3,7 @@
 // (one-liner + metric tiles), depth below (approach, architecture sketch).
 // On xl screens the card is a subgrid item spanning 8 rows, so paired cards
 // align section-by-section regardless of content length.
+import { slug } from '../data/searchable';
 interface Props {
   f: {
     tag: string;
@@ -21,7 +22,7 @@ interface Props {
 const { f } = Astro.props;
 ---
 
-<article class="card overflow-hidden transition hover:-translate-y-0.5 hover:shadow-[0_2px_4px_rgb(46_40_32/0.05),0_16px_36px_-20px_rgb(46_40_32/0.28)] xl:row-span-8 xl:grid xl:grid-rows-subgrid">
+<article id={slug(f.name)} class="card overflow-hidden transition hover:-translate-y-0.5 hover:shadow-[0_2px_4px_rgb(46_40_32/0.05),0_16px_36px_-20px_rgb(46_40_32/0.28)] xl:row-span-8 xl:grid xl:grid-rows-subgrid">
   <div class="flex items-start justify-between gap-3 border-b border-line px-6 py-4">
     <div class="min-w-0">
       <span class="inline-block rounded-full bg-accent-soft px-2.5 py-0.5 font-mono text-[11px] font-medium text-accent-deep">{f.tag}</span>

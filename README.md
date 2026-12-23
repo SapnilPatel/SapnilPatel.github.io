@@ -23,10 +23,21 @@ src/
   data/site.ts             ← all content
   layouts/Base.astro       ← head, SEO, JSON-LD
   components/
+    Featured.astro         ← featured project card (screenshots in public/work/)
     Flagship.astro         ← flagship case-study card
+    Match.astro            ← job-posting matcher + ⌘K search dialog
+  lib/warehouse.ts         ← robots: A*, collision rules (port of the Python simulator)
+  lib/minisearch.ts        ← BM25 search engine (port of minisearch)
+  scripts/                 ← canvas drawing and search UI
   pages/index.astro        ← the page
   styles/global.css        ← design tokens ("engineer's notebook" theme)
 ```
+
+## Live parts
+
+The hero is a running warehouse simulation; elements marked `data-solid` are measured and routed around.
+The matcher and ⌘K search index `site.ts` content in the visitor's browser. `npm test` checks both
+(no collisions over 225,000 steps, A* against breadth-first search, search behavior) and runs before every deploy.
 
 ## Analytics
 
