@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>A UART ring buffer that never loses a byte silently — built by Sapnil for Amazon</title>
+<meta name="description" content="An interrupt-driven UART receive path in your browser: an ISR fills a lock-free ring buffer, the main loop drains it, a watchdog catches hangs, and a checker accounts for every byte.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Amazon · December 2026</p>
+  <h1>A UART ring buffer that never loses a byte silently</h1>
+  <p class="lede">An interrupt-driven UART receive path in your browser: an ISR fills a lock-free ring buffer, the main loop drains it, a watchdog catches hangs, and a checker accounts for every byte.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      <style>
+  .rb-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+  button.b{font:inherit;font-size:14px;font-weight:600;padding:8px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);cursor:pointer}
+  button.b.on{background:var(--accent);color:#fff}
+  button.b.warn{border-color:#b45309;color:#b45309}
+  .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;min-width:78px}
+  .rb-grid{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;max-width:640px;margin:10px 0;padding:6px;border:2px solid var(--line);border-radius:8px;transition:border-color .15s}
+  .rb-grid.over{border-color:#c0392b}
+  .rb-s{aspect-ratio:1;border-radius:3px;background:var(--line);position:relative}
+  .rb-s.f{background:var(--accent)}
+  .rb-s.h{box-shadow:0 0 0 2px var(--good)}
+  .rb-s.t{box-shadow:0 0 0 2px #b45309}
+  .rb-s.h.t{box-shadow:0 0 0 2px var(--good),0 0 0 4px #b45309}
+  .rb-key{font-size:12px;color:var(--muted)}
+  .rb-key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}
+  #rb-cv{width:100%;max-width:640px;height:auto;display:block;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+  .rb-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:10px 0}
+  .rb-stat{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--muted)}
+  .rb-stat b{display:block;font-size:18px;color:var(--ink)}
+  .rb-stat.ok b{color:var(--good)} .rb-stat.bad b{color:#c0392b}
+  .rb-hint{font-size:14px;background:var(--accent-soft);border-radius:8px;padding:8px 10px;margin:10px 0}
+  .rb-log{max-height:150px;overflow:auto;background:var(--accent-soft);border-radius:8px;padding:8px 10px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word}
+</style>
+<p style="margin-top:0"><b>Scenario (sample):</b> a microcontroller receives bytes over a UART. The ISR copies each byte into a ring buffer; the main loop drains 64 bytes per millisecond and kicks a 20 ms watchdog. <b>Change the line rate or buffer size, then inject a fault.</b></p>
+<div class="rb-row">
+  <button class="b on" id="rb-play">Pause</button>
+  <button class="b" id="rb-step">Step 1 ms</button>
+  <button class="b" id="rb-restart">Restart</button>
+  <span class="lbl">Speed</span><button class="b" data-sp="2">Slow</button><button class="b on" data-sp="6">Normal</button><button class="b" data-sp="24">Fast</button>
+</div>
+<div class="rb-row"><span class="lbl">Line rate</span>
+  <button class="b" data-rate="115200">115,200 baud</button><button class="b on" data-rate="460800">460,800 baud</button><button class="b" data-rate="burst">921,600 bursts</button><button class="b" data-rate="921600">921,600 baud</button></div>
+<div class="rb-row"><span class="lbl">Buffer</span>
+  <button class="b" data-size="16">16 bytes</button><button class="b on" data-size="64">64 bytes</button><button class="b" data-size="256">256 bytes</button>
+  <span class="lbl" style="margin-left:6px">Watchdog</span><button class="b on" id="rb-wd">On (20 ms)</button></div>
+<div class="rb-row"><span class="lbl">Inject</span>
+  <button class="b warn" id="rb-flash">Flash write (4 ms)</button><button class="b warn" id="rb-hang">Hang the main loop</button></div>
+<div class="rb-hint" id="rb-hint"></div>
+<div class="rb-grid" id="rb-grid" aria-label="Ring buffer slots"></div>
+<div class="rb-key"><i style="background:var(--accent)"></i>byte waiting <i style="background:var(--line)"></i>free slot <i style="box-shadow:0 0 0 2px var(--good)"></i>head (ISR writes) <i style="box-shadow:0 0 0 2px #b45309"></i>tail (main loop reads)</div>
+<canvas id="rb-cv" width="640" height="120" aria-label="Buffer occupancy over the last 60 ms"></canvas>
+<div class="rb-key">Buffer occupancy, last 60 ms. Red ticks: bytes dropped on overrun. Purple line: watchdog reset.</div>
+<div class="rb-stats">
+  <div class="rb-stat"><b id="rb-t">0.0</b>ms on the chip</div>
+  <div class="rb-stat"><b id="rb-main">running</b>main loop</div>
+  <div class="rb-stat"><b id="rb-rx">0</b>bytes received</div>
+  <div class="rb-stat"><b id="rb-done">0</b>bytes processed</div>
+  <div class="rb-stat"><b id="rb-in">0</b>in buffer (peak <span id="rb-hwm">0</span>)</div>
+  <div class="rb-stat"><b id="rb-drop">0</b>dropped on overrun</div>
+  <div class="rb-stat"><b id="rb-lost">0</b>lost in resets</div>
+  <div class="rb-stat"><b id="rb-rst">0</b>watchdog resets</div>
+  <div class="rb-stat"><b id="rb-lat">0.0</b>max byte latency (ms)</div>
+  <div class="rb-stat ok" id="rb-acc-box"><b id="rb-acc">OK</b>byte accounting check</div>
+</div>
+<div class="rb-log" id="rb-log"></div>
+<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">The C pattern this simulates</summary><pre>#define RX_SIZE 64u                    /* power of two, so a mask replaces modulo */
+static uint8_t           rx_buf[RX_SIZE];
+static volatile uint32_t rx_head;      /* written only by the ISR       */
+static volatile uint32_t rx_tail;      /* written only by the main loop */
+static volatile uint32_t rx_overruns;  /* every dropped byte is counted */
+
+void uart_rx_isr(void) {
+    uint8_t  b = uart_read_data();     /* reading clears the RX flag    */
+    uint32_t h = rx_head;
+    if (h - rx_tail == RX_SIZE) {      /* full: drop newest, count it   */
+        rx_overruns++;
+        return;
+    }
+    rx_buf[h &amp; (RX_SIZE - 1u)] = b;
+    memory_barrier();                  /* publish data before index     */
+    rx_head = h + 1u;                  /* free-running, wraps safely    */
+}
+
+void main_loop(void) {
+    for (;;) {
+        uint32_t t = rx_tail, n = 0;
+        while (t != rx_head &amp;&amp; n &lt; BUDGET_PER_PASS) {
+            parse_byte(rx_buf[t &amp; (RX_SIZE - 1u)]);
+            t++; n++;
+        }
+        memory_barrier();              /* finish reads before freeing   */
+        rx_tail = t;
+        watchdog_kick();               /* only a live loop kicks        */
+        run_other_tasks();             /* e.g. a 4 ms flash write       */
+    }
+}</pre></details>
+<script>
+(function(){
+const TICK_MS=0.1, CONS_PER_TICK=6.4, WD_TICKS=200, FLASH_TICKS=40, HIST=600;
+const $=id=>document.getElementById(id);
+const grid=$("rb-grid"), cv=$("rb-cv"), cx=cv.getContext("2d");
+let rate="460800", size=64, wdOn=true, speed=6, timer=null;
+let T,head,tail,buf,seq,prodAcc,consAcc,main,blockUntil,wdLast,st,hist,log,overrunRun,expect,slots;
+function ratePerTick(t){ // bytes per 100 us tick: baud / 10 bits per byte / 10,000 ticks per second
+  if(rate==="burst") return (t%50)<20 ? 9.216 : 0;   // 2 ms at 921,600 baud, then 3 ms idle
+  return (+rate)/100000; }
+function init(){
+  T=0;head=0;tail=0;buf=new Array(size);seq=0;prodAcc=0;consAcc=0;main="running";blockUntil=0;wdLast=0;
+  st={rx:0,done:0,drop:0,lost:0,rst:0,hwm:0,lat:0,seenMissing:0,orderErr:0,lastSeq:-1};
+  hist=[];log=["t=0.0 ms  board started: "+size+"-byte buffer, "+label()+", watchdog "+(wdOn?"on":"off")];overrunRun=0;
+  grid.innerHTML="";slots=[];
+  for(let i=0;i<size;i++){const d=document.createElement("div");d.className="rb-s";grid.appendChild(d);slots.push(d);}
+  hint();draw();}
+function label(){return rate==="burst"?"921,600-baud bursts, 2 ms on and 3 ms off":(+rate).toLocaleString("en-US")+" baud";}
+const ms=t=>(t*TICK_MS).toFixed(1);
+function say(s){log.push("t="+ms(T)+" ms  "+s);if(log.length>200)log.shift();}
+// ---- the interrupt: one call per received byte ----
+function isr(){
+  st.rx++;const s=seq++;
+  if(head-tail===size){st.drop++;overrunRun++;if(overrunRun===1)say("OVERRUN: buffer full, ISR drops new bytes (and counts them)");return;}
+  if(overrunRun){say("overrun ended after "+overrunRun+" dropped bytes");overrunRun=0;}
+  buf[head&(size-1)]={s,t:T};head++;
+  if(head-tail>st.hwm)st.hwm=head-tail;}
+// ---- one pass of the main loop ----
+function mainPass(){
+  if(main==="flash"&&T>=blockUntil){main="running";say("flash write finished; main loop resumes");}
+  if(main!=="running")return;
+  wdLast=T;                                            // watchdog kick
+  consAcc+=CONS_PER_TICK;                              // 6.4 bytes per 100 us = 64 bytes/ms
+  while(consAcc>=1&&tail!==head){
+    const it=buf[tail&(size-1)];tail++;consAcc--;st.done++;
+    if(it.s<=st.lastSeq)st.orderErr++;                 // independent check: strictly in order
+    st.seenMissing+=it.s-st.lastSeq-1;st.lastSeq=it.s;  // gaps the consumer can see
+    const lat=(T-it.t)*TICK_MS;if(lat>st.lat)st.lat=lat;}
+  if(tail===head)consAcc=Math.min(consAcc,1);}        // an idle loop cannot bank work for later
+function watchdog(){
+  if(wdOn&&T-wdLast>WD_TICKS){
+    const n=head-tail;st.lost+=n;tail=head;st.rst++;main="running";wdLast=T;consAcc=0;
+    say("WATCHDOG RESET: no kick for 20 ms; "+n+" buffered bytes lost, firmware restarts");hist.push({reset:true});}}
+function tick(){
+  prodAcc+=ratePerTick(T);let dropped=st.drop;
+  while(prodAcc>=1){prodAcc--;isr();}
+  mainPass();watchdog();
+  hist.push({o:(head-tail)/size,d:st.drop>dropped});if(hist.length>HIST)hist.splice(0,hist.length-HIST);
+  T++;}
+function accountingOK(){
+  // every received byte is processed, waiting in the buffer, dropped on overrun, or lost in a reset
+  const balance=st.rx===st.done+(head-tail)+st.drop+st.lost;
+  // the consumer never sees a gap larger than what the ISR and resets reported, and never out of order
+  return balance&&st.seenMissing<=st.drop+st.lost&&st.orderErr===0;}
+function hint(){
+  const per=rate==="burst"?92.16:(+rate)/10000, avg=rate==="burst"?36.86:per, margin=64-avg;
+  let s="Input ("+label()+"): "+avg.toFixed(1)+" bytes/ms on average"+(rate==="burst"?", "+per.toFixed(1)+" bytes/ms inside a burst":"")+"; the main loop handles 64. ";
+  if(margin<0)s+="Input outruns the main loop by "+(-margin).toFixed(1)+" bytes/ms, so no buffer size can help: it only delays the overrun.";
+  else{let flash=0;for(let o=0;o<50;o++){let x=0;for(let k=0;k<FLASH_TICKS;k++)x+=ratePerTick(o+k);flash=Math.max(flash,x);}flash=Math.ceil(flash);s+="A 4 ms flash write needs at least "+flash+" slots at this rate"+(rate==="burst"?" (worst case, inside a burst)":"")+": the "+size+"-byte buffer "+(flash<=size?"should absorb it.":"will overrun.");
+    if(rate==="burst"){const ex=Math.ceil((per-64)*2);s+=" Each burst alone builds up about "+ex+" bytes"+(ex<=size?".":", more than this buffer holds.");}}
+  $("rb-hint").textContent=s;}
+function draw(){
+  const n=head-tail, tIdx=tail&(size-1), hIdx=head&(size-1);
+  for(let i=0;i<size;i++){const off=(i-tIdx+size)%size;let c="rb-s";if(off<n||n===size)c+=" f";if(i===hIdx)c+=" h";if(i===tIdx)c+=" t";if(slots[i].className!==c)slots[i].className=c;}
+  grid.classList.toggle("over",overrunRun>0);
+  const W=cv.width,H=cv.height;cx.clearRect(0,0,W,H);
+  const css=getComputedStyle(document.documentElement);
+  cx.strokeStyle=css.getPropertyValue("--line");cx.lineWidth=1;cx.beginPath();cx.moveTo(0,H-1);cx.lineTo(W,H-1);cx.moveTo(0,8);cx.lineTo(W,8);cx.stroke();
+  const xs=i=>i*(W/HIST);
+  cx.fillStyle=css.getPropertyValue("--accent");
+  let j=0;
+  for(let i=0;i<hist.length;i++){const p=hist[i];if(p.reset){cx.fillStyle="#7c3aed";cx.fillRect(xs(j),0,2,H);cx.fillStyle=css.getPropertyValue("--accent");continue;}
+    const h=p.o*(H-10);cx.fillRect(xs(j),H-1-h,W/HIST+0.5,h);if(p.d){cx.fillStyle="#c0392b";cx.fillRect(xs(j),0,W/HIST+0.5,6);cx.fillStyle=css.getPropertyValue("--accent");}j++;}
+  cx.fillStyle=css.getPropertyValue("--muted");cx.font="11px sans-serif";cx.fillText("100% full",4,20);
+  const set=(id,v)=>{$(id).textContent=v;};
+  set("rb-t",ms(T));set("rb-main",main==="flash"?"flash write":main);set("rb-rx",st.rx);set("rb-done",st.done);set("rb-in",n);set("rb-hwm",st.hwm);
+  set("rb-drop",st.drop);set("rb-lost",st.lost);set("rb-rst",st.rst);set("rb-lat",st.lat.toFixed(1));
+  const ok=accountingOK();set("rb-acc",ok?"OK":"MISMATCH");$("rb-acc-box").className="rb-stat "+(ok?"ok":"bad");
+  const lg=$("rb-log");lg.textContent=log.join("\n");lg.scrollTop=lg.scrollHeight;}
+function frame(){for(let i=0;i<speed;i++)tick();draw();}
+function play(){if(timer)clearInterval(timer);timer=setInterval(frame,33);$("rb-play").textContent="Pause";$("rb-play").classList.add("on");}
+function pause(){clearInterval(timer);timer=null;$("rb-play").textContent="Play";$("rb-play").classList.remove("on");}
+function pick(attr,btn){document.querySelectorAll("["+attr+"]").forEach(x=>x.classList.toggle("on",x===btn));}
+$("rb-play").onclick=()=>timer?pause():play();
+$("rb-step").onclick=()=>{pause();for(let i=0;i<10;i++)tick();draw();};
+$("rb-restart").onclick=()=>{init();};
+document.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;pick("data-sp",b);if(timer)play();});
+document.querySelectorAll("[data-rate]").forEach(b=>b.onclick=()=>{rate=b.dataset.rate;pick("data-rate",b);prodAcc=0;say("line rate changed to "+label());hint();draw();});
+document.querySelectorAll("[data-size]").forEach(b=>b.onclick=()=>{size=+b.dataset.size;pick("data-size",b);init();});
+$("rb-wd").onclick=()=>{wdOn=!wdOn;$("rb-wd").textContent=wdOn?"On (20 ms)":"Off";$("rb-wd").classList.toggle("on",wdOn);wdLast=T;say("watchdog "+(wdOn?"enabled":"disabled"));draw();};
+$("rb-flash").onclick=()=>{if(main==="hung"){say("main loop is hung; the flash write never starts");draw();return;}main="flash";blockUntil=Math.max(blockUntil,T)+FLASH_TICKS;say("flash write started: main loop blocked for 4 ms");draw();};
+$("rb-hang").onclick=()=>{main="hung";say("BUG: main loop stuck in a busy-wait; it stops draining and stops kicking the watchdog"+(wdOn?"":" (watchdog is off: only Restart recovers)"));draw();};
+init();play();
+})();
+</script>
+    </div>
+    <p class="note">Sample data only: the byte stream is generated in your browser and the timing model is simplified (100 µs per step), not a model of any Amazon device. There is no AI output on this page. I wrote the C sketch for this page; register access is left generic.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>A single-producer, single-consumer ring buffer: the ISR writes only the head index, the main loop only the tail, so neither side takes a lock or masks interrupts.</li><li>Fault injection: a 4 ms flash write blocks the main loop, a busy-wait bug hangs it, and the watchdog resets the board when kicks stop.</li><li>Every byte carries a sequence number. A separate checker confirms received = processed + buffered + dropped + lost in resets, in order, so an overrun is always counted, never silent.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Amazon</h2>
+    <div class="panel"><p style="margin:0">After a device ships, nobody can attach a debugger, so a dropped byte or a hung loop becomes a field failure that is hard to reproduce. This page makes the deciding questions visible: how much buffer a burst needs, what the main loop may block on, and how to prove nothing was lost without trusting the code under test. I worked through the same questions on Linux, where my epoll server keeps locks off the request path.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to build this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>150,000 requests/s</b>from my C++ web server on edge-triggered Linux epoll, 1.58x nginx throughput with no locks on the request path</div><div class="card"><b>4.1 MB</b>resident memory for that server, against 10.4 MB for nginx, with 1.56 ms p99 latency</div><div class="card"><b>7,400 pages/s</b>crawled at 40 MB peak memory in my search engine, kept stable by bounded worker pools and backpressure</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: learn the team's hardware targets, toolchain and test setup, from pull request to running device.</li><li>Weeks 2-3: take one scoped driver or firmware task end to end, with a measurable before and after in latency, memory or lost data.</li><li>Week 4: add a regression test or a fault-injection case for that area, so the next change is easier to trust.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (Dec 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Amazon's public information; not affiliated with or endorsed by Amazon.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=amazon-embedded&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>
