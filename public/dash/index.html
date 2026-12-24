@@ -203,6 +203,10 @@ details.fold li{display:flex;justify-content:space-between;align-items:center;ga
 .p-pass{background:rgba(110,231,168,.13);color:var(--good)}.p-fail{background:var(--bad-wash);color:var(--bad)}
 @media (max-width:980px){.oa-body{grid-template-columns:1fr}.oa-stats{grid-template-rows:none;grid-template-columns:repeat(3,1fr);border-right:0;border-bottom:1px solid var(--line-soft)}.oa-stat{flex-direction:column;gap:0;padding:10px 14px}}
 
+#outStats{grid-template-columns:repeat(5,1fr)}
+.out-list .t2{margin-top:2px}
+@media (max-width:980px){#outStats{grid-template-columns:repeat(2,1fr)}}
+
 /* ---------- week ---------- */
 .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line-soft);border-radius:var(--r-md);overflow:hidden;margin:14px 20px 6px}
 .kpi{background:var(--surface);padding:14px 14px 12px}
@@ -347,6 +351,7 @@ details.fold li{display:flex;justify-content:space-between;align-items:center;ga
       <a href="#today" data-v="today"><svg><use href="#i-today"/></svg><span class="lbl">Today</span><span class="count" id="navTodo"></span></a>
       <a href="#assessments" data-v="assessments"><svg><use href="#i-code"/></svg><span class="lbl">Assessments</span><span class="count" id="navOa"></span></a>
       <a href="#pipeline" data-v="pipeline"><svg><use href="#i-pipe"/></svg><span class="lbl">Pipeline</span></a>
+      <a href="#outreach" data-v="outreach"><svg><use href="#i-send"/></svg><span class="lbl">Outreach</span></a>
       <a href="#companies" data-v="companies"><svg><use href="#i-co"/></svg><span class="lbl">Companies</span></a>
       <a href="#learning" data-v="learning"><svg><use href="#i-learn"/></svg><span class="lbl">Learning</span></a>
       <a href="#system" data-v="system"><svg><use href="#i-sys"/></svg><span class="lbl">System</span></a>
@@ -413,6 +418,14 @@ details.fold li{display:flex;justify-content:space-between;align-items:center;ga
         <div id="tierChips"></div><div id="varChips"></div>
       </div>
       <div class="board" id="board"></div>
+    </section>
+
+    <!-- OUTREACH -->
+    <section class="view" id="v-outreach">
+      <div class="topbar"><div><h1 class="hello">Outreach</h1><p class="sub">Everyone you emailed: how many follow-ups went out, when the next one is due, and who replied. Follow-ups send by themselves on weekdays, 8am to 5pm Pacific, until the person replies.</p></div></div>
+      <div class="kpis" id="outStats" style="margin:0 0 18px"></div>
+      <div class="panel"><div class="panel-h"><h2>People you emailed</h2><span class="hint" id="outHint"></span></div><ul class="oa-list out-list" id="outList"></ul></div>
+      <div class="panel" style="margin-top:18px" id="outWaitPanel"><div class="panel-h"><h2>Not emailed yet</h2></div><ul class="oa-list out-list" id="outWait"></ul></div>
     </section>
 
     <!-- COMPANIES -->
@@ -532,7 +545,7 @@ function view(){   // what the page shows = the data plus the clicks; a removed 
     closed:(RAW.closed||[]).filter(c => (stateOf_('app:' + c.job_id) || {}).state !== 'restored') });
   C = (RAW.contacts||[]).filter(c => !gone.has(c.job_id) && !isHidden(K.contact(c)));
 }
-function renderAll(){ view(); renderToday(); renderPipeline(); renderCompanies(); renderLearning(); renderSystem(); renderSync(); }
+function renderAll(){ view(); renderToday(); renderPipeline(); renderOutreach(); renderCompanies(); renderLearning(); renderSystem(); renderSync(); }
 function renderSync(){
   const n = PEND.length;
   $('#sync').textContent = !n || (flushing && !syncErr) ? '' : `${n} ${n === 1 ? 'change' : 'changes'} on this device only. ${syncErr || 'Saving…'}`;
@@ -608,7 +621,7 @@ function start(data){
 }
 function route(){
   const v = (location.hash || '#today').slice(1);
-  const ok = ['today','assessments','pipeline','companies','learning','system'].includes(v) ? v : 'today';
+  const ok = ['today','assessments','pipeline','outreach','companies','learning','system'].includes(v) ? v : 'today';
   $$('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + ok));
   $$('.nav a').forEach(x => x.classList.toggle('on', x.dataset.v === ok));
   window.scrollTo(0,0);
@@ -766,6 +779,35 @@ function renderWeek(){
   $('#weeksSvg').innerHTML = s;
 }
 
+/* ---------- outreach ---------- */
+/* When the engine sends the next follow-up: 3 business days after the first email, then 5 after follow-up 1
+   (engine defaults followup1_business_days / followup2_business_days; same day count as its bizDays_). */
+const addBiz = (s, n) => { const x = d(s); while (n > 0){ x.setDate(x.getDate() + 1); if (x.getDay() % 6) n--; } return x; };
+function nextFollowUp(c){
+  if (c.status !== 'Emailed' || !c.first_sent_date || c.followup2_date) return null;
+  const x = c.followup1_date ? addBiz(c.followup1_date, 5) : addBiz(c.first_sent_date, 3);
+  return x < today ? new Date(today) : x;
+}
+function renderOutreach(){
+  const all = RAW.contacts || [], sent = all.filter(c => c.first_sent_date).sort((a,b) => String(b.reply_date||b.first_sent_date).localeCompare(String(a.reply_date||a.first_sent_date)));
+  const fu = c => (c.followup1_date ? 1 : 0) + (c.followup2_date ? 1 : 0), replied = sent.filter(c => c.reply_date).length, dfmt = x => x.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  $('#outStats').innerHTML = [['People emailed', sent.length], ['Follow-ups sent', sent.reduce((n,c) => n + fu(c), 0)], ['Replies', replied], ['Waiting for a reply', sent.filter(c => c.status === 'Emailed').length], ['Bounced', sent.filter(c => c.status === 'Bounced').length]]
+    .map(([k,v]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+  $('#outHint').textContent = sent.length ? 'newest first' : '';
+  const pill = c => c.reply_date ? ['p-pass','Replied'] : c.status === 'Bounced' ? ['p-fail','Bounced'] : c.status === 'Emailed' ? ['p-todo','Waiting'] : ['p-done', c.status === 'Finished' ? 'No reply' : c.status];
+  const role = c => { const a = (RAW.applications||[]).find(a => a.job_id === c.job_id); return a && a.title ? ' · ' + a.title : ''; };
+  const row = (c, line, p) => `<li><div><div class="t1">${esc(c.name || 'Contact')}, ${esc(c.company)}</div><div class="t2">${esc((c.title || '') + role(c))}</div><div class="when">${esc(line)}</div></div><span class="pill ${p[0]}">${esc(p[1])}</span></li>`;
+  $('#outList').innerHTML = sent.map(c => { const nx = nextFollowUp(c), parts = ['Emailed ' + fmtDay(c.first_sent_date)];
+    if (c.followup1_date) parts.push('follow-up 1 sent ' + fmtDay(c.followup1_date));
+    if (c.followup2_date) parts.push('follow-up 2 sent ' + fmtDay(c.followup2_date));
+    if (c.reply_date) parts.push('replied ' + fmtDay(c.reply_date));
+    else if (nx) parts.push(`follow-up ${c.followup1_date ? 2 : 1} due ${dfmt(nx)}`);
+    else if (c.status === 'Emailed') parts.push('no more follow-ups');
+    return row(c, parts.join(' · '), pill(c)); }).join('') || '<li style="display:block"><div class="t2">No sent emails recorded yet. After you send a draft, the person shows here within about an hour.</div></li>';
+  const wait = all.filter(c => !c.first_sent_date && ['Draft ready - send','Needs email','Scheduled'].includes(c.status)).sort((a,b) => String(a.status).localeCompare(String(b.status)));
+  $('#outWaitPanel').style.display = wait.length ? '' : 'none';
+  $('#outWait').innerHTML = wait.map(c => row(c, c.status === 'Draft ready - send' ? 'The draft is in Gmail. Send it to start the follow-ups' : c.status === 'Needs email' ? 'No email address found yet' : 'Draft planned for ' + fmtDay(c.send_after), c.status === 'Draft ready - send' ? ['p-todo','Draft ready'] : ['p-done', c.status === 'Needs email' ? 'Needs address' : 'Scheduled'])).join('');
+}
 function renderOA(){
   const as = (D.assessments||[]).slice().sort((a,b) => String(b.invited_on||b.completed_on||'').localeCompare(String(a.invited_on||a.completed_on||'')));
   const todo = as.filter(a => a.status === 'to do'), done = as.filter(a => a.status !== 'to do');
@@ -864,7 +906,7 @@ function openCompany(name){
     if (a.outcome && a.outcome_date) { const days = d(a.applied_date) ? Math.round((d(a.outcome_date) - d(a.applied_date))/DAY) : null;
       ev.push([a.outcome_date, `${a.outcome === 'OA' ? 'Online assessment' : a.outcome}${days != null ? ` ${days} days after applying` : ''}${a.outcome === 'Rejected' && days != null ? (days <= 2 ? ' (automated screen)' : ' (a person reviewed it)') : ''}`, a.outcome === 'Rejected' ? 'bad' : 'good']); }
   });
-  c.contacts.forEach(x => { if (x.first_sent_date) ev.push([x.first_sent_date, `Emailed ${x.name || 'contact'}${x.title ? ', ' + x.title : ''}`, '']); });
+  c.contacts.forEach(x => { if (x.first_sent_date) ev.push([x.first_sent_date, `Emailed ${x.name || 'contact'}${x.title ? ', ' + x.title : ''}`, '']); ['followup1_date','followup2_date'].forEach((k,i) => { if (x[k]) ev.push([x[k], `Follow-up ${i+1} sent to ${x.name || 'contact'}`, '']); }); });
   c.promises.forEach(p => ev.push([p.due, `Promise: ${p.what}`, 'warn']));
   (D.assessments||[]).filter(a => key(a.company) === key(c.name)).forEach(a => { if (a.invited_on) ev.push([a.invited_on, `Online assessment received${a.role && !/to confirm/.test(a.role) ? ': ' + a.role : ''}`, 'warn']); if (a.completed_on) ev.push([a.completed_on, 'Online assessment completed', 'good']); });
   ev.sort((a,b) => String(b[0]).localeCompare(String(a[0])));
