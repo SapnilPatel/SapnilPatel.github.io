@@ -4,7 +4,7 @@ import { Warehouse, type Robot } from '../lib/warehouse';
 
 const CELL = 28;
 const TICK = 300; // ms per step
-const INKS = ['#b4552d', '#4f6335', '#2f5d7c', '#94431f', '#7a4a63', '#8a6a14', '#2e2820', '#3b7a6d'];
+const INKS = ['#b4552d', '#4f6335', '#2f5d7c', '#94431f', '#7a4a63', '#8a6a14', '#c2397a', '#1f8a78', '#6a4fc4', '#d07a12'];
 
 const floor = document.getElementById('floor')!;
 const canvas = floor.querySelector('canvas')!;
@@ -22,6 +22,8 @@ let hover = -1;
 let dropped = new Map<number, number>(); // cell → time, for the drop animation
 let wanted = 0; // 0 = as many as the floor suits
 let note = '';
+const arrivals = new Map<Robot, number>(); // robots added by the visitor → time, for the name tag
+const limit = () => (W < 700 ? 6 : 10);
 
 function build() {
   const box = floor.getBoundingClientRect();
@@ -63,7 +65,7 @@ function build() {
   const mid = Math.floor(cols / 2);
   const docks = [mid - 4, mid, mid + 4].map((x) => w.at(x, bottom)).filter((c) => row.has(c));
   w.setDocks(docks.length ? docks : [...row].slice(0, 1));
-  dropped.clear();
+  dropped.clear(); arrivals.clear();
   const crew = wanted || (W < 700 ? 3 : 6);
   for (let i = 0; i < crew; i++) w.addRobot();
   for (let i = 0; i < 14; i++) w.step(); // start mid-shift, not from a standstill
@@ -171,6 +173,28 @@ function draw(f: number) {
     if (r.carrying) parcel(-3, 0, 10, '#2e2820');
     ctx.restore();
   }
+  drawArrivals(e, now);
+}
+
+/** A name tag and a pulse on a robot the visitor just added. */
+function drawArrivals(e: number, now: number) {
+  for (const [r, t] of arrivals) {
+    const age = now - t;
+    if (age > 4000) { arrivals.delete(r); continue; }
+    const x = cx(r.px + (r.x - r.px) * e), y = cy(r.py + (r.y - r.py) * e), ink = INKS[r.id % INKS.length];
+    if (!still.matches) {
+      const k = (age % 1000) / 1000;
+      ctx.globalAlpha = 1 - k; ctx.strokeStyle = ink; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(x, y, 14 + 22 * k, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.globalAlpha = Math.min(1, (4000 - age) / 500);
+    ctx.font = '600 13px "Inter Variable", sans-serif';
+    const text = 'New robot', w2 = ctx.measureText(text).width + 16;
+    const lx = Math.max(4, Math.min(W - w2 - 4, x - w2 / 2)), ly = y < 50 ? y + 20 : y - 44;
+    ctx.fillStyle = ink; ctx.beginPath(); ctx.roundRect(lx, ly, w2, 24, 5); ctx.fill();
+    ctx.fillStyle = '#fffdf8'; ctx.fillText(text, lx + 8, ly + 16.5);
+    ctx.globalAlpha = 1;
+  }
 }
 
 function stats() {
@@ -191,7 +215,7 @@ function frame(t: number) {
     while (since >= TICK) { since -= TICK; w.step(); stats(); }
   }
   draw(playing ? since / TICK : 1);
-  if (visible && !document.hidden && (playing || dropped.size)) requestAnimationFrame(frame);
+  if (visible && !document.hidden && (playing || dropped.size || arrivals.size)) requestAnimationFrame(frame);
   else running = false;
 }
 let running = false;
@@ -226,8 +250,12 @@ $('b-block').addEventListener('click', () => {
   changed(w.shelf.findIndex((v, i) => v !== before[i]));
 });
 $('b-add').addEventListener('click', () => {
-  if (w.robots.length >= 8 || !w.addRobot()) { note = 'The floor is full at 8 robots.'; stats(); return; }
-  wanted = w.robots.length; note = ''; changed();
+  const r = w.robots.length < limit() ? w.addRobot(true) : null;
+  if (!r) { note = `The floor is full at ${w.robots.length} robots. Reset to start over.`; stats(); return; }
+  arrivals.set(r, performance.now());
+  wanted = w.robots.length;
+  note = `Robot ${wanted} just started from a yellow dock. The small brown box is the parcel it's going to pick up.`;
+  changed();
 });
 const play = $('b-play');
 function label() {

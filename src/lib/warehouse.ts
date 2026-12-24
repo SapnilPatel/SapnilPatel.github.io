@@ -106,10 +106,16 @@ export class Warehouse {
     return new Set(this.robots.filter((o) => o !== r).map((o) => this.at(o.x, o.y)));
   }
 
-  addRobot(): Robot | null {
+  /** `atDock` starts it at a dock (or right beside one), so visitors see it arrive. */
+  addRobot(atDock = false): Robot | null {
     const taken = new Set(this.robots.map((r) => this.at(r.x, r.y)));
-    const free = this.open.filter((c) => !taken.has(c) && !this.blocked(c));
+    let free = this.open.filter((c) => !taken.has(c) && !this.blocked(c));
     if (!free.length) return null;
+    if (atDock) {
+      const near = [this.docks, this.docks.flatMap((d) => this.neighbors(d))]
+        .map((cells) => cells.filter((c) => free.includes(c))).find((cells) => cells.length);
+      if (near) free = near;
+    }
     const [x, y] = this.xy(free[Math.floor(this.rnd() * free.length)]);
     const id = this.robots.length;
     const r: Robot = {

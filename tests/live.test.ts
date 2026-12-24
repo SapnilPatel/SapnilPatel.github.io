@@ -15,6 +15,10 @@ for (let run = 0; run < 150; run++) {
   for (let x = 3; x < cols - 3; x++) if (x % 7 > 1) w.shelf[w.at(x, rows - 3)] = 1;
   w.setDocks([w.at(2, rows - 1), w.at(5, rows - 1), w.at(8, rows - 1)]);
   for (let i = 0; i < 2 + (run % 7); i++) w.addRobot();
+  for (let i = 0; i < 3; i++) { // robots visitors add start at or beside a dock
+    const r = w.addRobot(true)!;
+    assert(w.docks.some((d) => d === w.at(r.x, r.y) || w.neighbors(d).includes(w.at(r.x, r.y))) , 'new robot not at a dock');
+  }
   for (let t = 0; t < 1500; t++) {
     if (t % 25 === 0) { if (rnd() < 0.5) w.blockSomeone(); else w.toggleShelf(Math.floor(rnd() * cols * rows)); }
     w.step(); ticks++;
