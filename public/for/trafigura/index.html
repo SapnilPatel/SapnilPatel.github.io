@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>Rolling out an AI assistant for a vessel operations desk in 4 weeks — built by Sapnil for Trafigura</title>
+<meta name="description" content="A deployment teardown for one sample team, a Houston vessel operations desk: today's workflow, the same day with a checked assistant, a working exception check on sample noon reports, a 4-week rollout and the 3 gaps I would close first.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Trafigura · December 2026</p>
+  <h1>Rolling out an AI assistant for a vessel operations desk in 4 weeks</h1>
+  <p class="lede">A deployment teardown for one sample team, a Houston vessel operations desk: today's workflow, the same day with a checked assistant, a working exception check on sample noon reports, a 4-week rollout and the 3 gaps I would close first.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+<style>
+  .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:16px 0 6px}
+  .lbl:first-of-type{margin-top:4px}
+  .seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  .seg button{font:inherit;font-size:14px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+  .seg button.on{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+  button.b{font:inherit;font-size:15px;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+  button.b.sec{background:var(--panel);color:var(--accent)}
+  ol.flow{padding-left:22px;margin:6px 0}
+  ol.flow li{margin:6px 0;font-size:15px}
+  .who{display:inline-block;font-size:12px;font-weight:600;padding:0 7px;border-radius:99px;margin-right:6px;white-space:nowrap}
+  .h{background:#eef0f3;color:#3f4652}.a{background:var(--accent-soft);color:var(--accent)}.c{background:#dff3e8;color:#1f7a4d}
+  @media (prefers-color-scheme: dark){.h{background:#2a2d33;color:#c4c9d2}.c{background:#173b2a;color:#7fd6a6}}
+  .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:8px;margin:8px 0}
+  table.nr{border-collapse:collapse;font-size:13px;min-width:640px;width:100%}
+  table.nr th,table.nr td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:left;white-space:nowrap}
+  table.nr th{background:var(--accent-soft);color:var(--muted);font-weight:600;font-size:12px}
+  tr.x td{background:#fbe1e1}tr.s td{color:var(--muted)}tr.hit td{box-shadow:inset 0 2px 0 var(--accent),inset 0 -2px 0 var(--accent)}
+  @media (prefers-color-scheme: dark){tr.x td{background:#401c1c}}
+  .pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+  .ok{background:#dff3e8;color:#1f7a4d}.warn{background:#fdf0d5;color:#8a5a00}.bad{background:#fbe1e1;color:#a12c2c}
+  @media (prefers-color-scheme: dark){.ok{background:#173b2a;color:#7fd6a6}.warn{background:#3d2f12;color:#f0c46a}.bad{background:#401c1c;color:#f19a9a}}
+  .ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:14px;margin:8px 0}
+  .ctl input[type=range]{width:140px}
+  .rep{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:8px;font-size:15px}
+  .rep p{margin:6px 0}
+  .cite{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:700;color:var(--accent);cursor:pointer;text-decoration:underline}
+  .why{font-size:13px;color:var(--muted)}
+  .wk{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:6px}
+  .wk h3{font-size:16px;margin:0 0 6px}
+  .gap{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0}
+  .gap summary{cursor:pointer;font-weight:600}
+</style>
+<p style="margin-top:0"><b>Sample team (invented):</b> a Houston desk that runs time-chartered tankers. Every day, each vessel sends a noon report (position, distance sailed, fuel used, weather), and an operator checks it against the charter terms, updates the voyage system and writes a daily note for chartering and the traders. I picked one narrow, daily job to show how I would deploy an assistant safely: rules decide, the model drafts, a person approves.</p>
+
+<div class="lbl">1 · The operator's morning, before and after</div>
+<div class="seg" id="tf-ba"><button data-v="before" class="on">Today</button><button data-v="after">With the assistant</button></div>
+<ol class="flow" id="tf-flow"></ol>
+
+<div class="lbl">2 · Working exception check on sample noon reports</div>
+<div class="ctl">
+  <label>Fuel tolerance over warranted: <b id="tf-tolv">5</b>%<br><input type="range" id="tf-tol" min="0" max="10" step="1" value="5"></label>
+  <label>Count days up to Beaufort: <b id="tf-bfv">4</b><br><input type="range" id="tf-bf" min="3" max="6" step="1" value="4"></label>
+  <button class="b" id="tf-run">Check reports</button>
+</div>
+<div class="tw"><table class="nr" id="tf-tab"></table></div>
+<div id="tf-out"></div>
+
+<div class="lbl">3 · Rollout plan (click a week)</div>
+<div class="seg" id="tf-wk"></div>
+<div id="tf-wkbody"></div>
+
+<div class="lbl">4 · The 3 gaps I would close first</div>
+<div id="tf-gaps"></div>
+
+<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">The check (this code runs in your browser)</summary><pre id="tf-code" style="white-space:pre-wrap"></pre></details>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// ---- 1. Before / after ----
+const FLOW={
+ before:[["h","Open each vessel's noon-report email and copy position, distance, fuel and weather into a spreadsheet."],["h","Work out average speed and compare fuel with the warranted figures in each charter party, by memory or from the contract PDF."],["h","Re-key the same numbers into the voyage management system."],["h","Write the daily note for chartering and the traders, then answer follow-up questions about the same figures."]],
+ after:[["a","Reads the noon reports as they arrive and fills a draft row per vessel (fields from the email, not from memory)."],["c","Fixed rules compute speed and compare fuel with the warranted figures, skipping bad-weather days as the charter party says. No model in this step."],["a","Drafts the daily note: one line per vessel, exceptions first, every number tagged with the report it came from."],["h","Operator reviews the flagged rows and the draft, edits, approves. Only approved rows are written to the voyage system."]]};
+function drawFlow(v){$("tf-flow").innerHTML=FLOW[v].map(([w,t])=>"<li><span class='who "+w+"'>"+({h:"Operator",a:"Assistant",c:"Rules"})[w]+"</span>"+esc(t)+"</li>").join("");
+  $("tf-ba").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));}
+$("tf-ba").querySelectorAll("button").forEach(b=>b.onclick=()=>drawFlow(b.dataset.v));
+// ---- 2. Sample noon reports (invented vessels and numbers) ----
+const CP={"MT Gulf Heron":{speed:12.5,fuel:30.0},"MT Sabine Star":{speed:13.0,fuel:33.0},"MT Bayou Crest":{speed:12.0,fuel:28.0}};
+const NR=[
+ {id:"NR-01",ship:"MT Gulf Heron",date:"Dec 21",hours:24,nm:301,fuel:30.6,bf:3},
+ {id:"NR-02",ship:"MT Gulf Heron",date:"Dec 22",hours:24,nm:298,fuel:33.4,bf:4},
+ {id:"NR-03",ship:"MT Sabine Star",date:"Dec 21",hours:24,nm:315,fuel:33.2,bf:2},
+ {id:"NR-04",ship:"MT Sabine Star",date:"Dec 22",hours:24,nm:262,fuel:34.9,bf:6},
+ {id:"NR-05",ship:"MT Bayou Crest",date:"Dec 21",hours:24,nm:276,fuel:28.9,bf:3},
+ {id:"NR-06",ship:"MT Bayou Crest",date:"Dec 22",hours:25,nm:290,fuel:29.5,bf:5}];
+function check(reports,tolPct,maxBf){
+  return reports.map(r=>{const w=CP[r.ship],spd=r.nm/r.hours,fuel24=r.fuel*24/r.hours;
+    if(r.bf>maxBf)return {...r,spd,fuel24,status:"skip",msg:"Beaufort "+r.bf+" is above the good-weather limit; not counted for performance."};
+    const limit=w.fuel*(1+tolPct/100),slow=spd<w.speed-0.5;
+    const issues=[];if(fuel24>limit)issues.push("fuel "+fuel24.toFixed(1)+" t/day vs "+limit.toFixed(1)+" allowed");if(slow)issues.push("speed "+spd.toFixed(1)+" kn vs "+w.speed+" warranted");
+    return {...r,spd,fuel24,status:issues.length?"flag":"ok",msg:issues.length?issues.join("; "):"Within warranted speed and fuel."};});}
+// AI step, written ahead of time for the default settings (5%, Beaufort 4). Every [NR-xx] is validated live against the reports.
+const NOTE=["MT Gulf Heron: fuel above the warranted allowance on Dec 22 [NR-02] after a normal day on Dec 21 [NR-01]. Suggest asking the master for the engine log before raising it with the owner.",
+ "MT Sabine Star: within terms on Dec 21 [NR-03]; Dec 22 was a bad-weather day and is excluded [NR-04].",
+ "MT Bayou Crest: within terms on Dec 21 [NR-05]; Dec 22 excluded for weather [NR-06]. Note the 25-hour day (clock change) was normalized to 24 hours."];
+let res=null,sel=null;
+function drawTable(){const rows=res||NR.map(r=>({...r,spd:r.nm/r.hours,fuel24:r.fuel*24/r.hours,status:"",msg:""}));
+  $("tf-tab").innerHTML="<tr><th>Report</th><th>Vessel</th><th>Date</th><th>Hours</th><th>Miles</th><th>Speed (kn)</th><th>Fuel (t/day)</th><th>Beaufort</th><th>Result</th></tr>"+
+   rows.map(r=>"<tr id='tf-"+r.id+"' class='"+(r.status==="flag"?"x":r.status==="skip"?"s":"")+(sel===r.id?" hit":"")+"'><td><b>"+r.id+"</b></td><td>"+esc(r.ship)+"</td><td>"+r.date+"</td><td>"+r.hours+"</td><td>"+r.nm+"</td><td>"+r.spd.toFixed(1)+"</td><td>"+r.fuel24.toFixed(1)+"</td><td>"+r.bf+"</td><td>"+(r.status?"<span class='pill "+({ok:"ok",flag:"bad",skip:"warn"})[r.status]+"'>"+({ok:"ok",flag:"exception",skip:"excluded"})[r.status]+"</span> <span class='why'>"+esc(r.msg)+"</span>":"<span class='why'>not checked</span>")+"</td></tr>").join("");}
+function pick(id){sel=id;drawTable();const tr=$("tf-"+id);if(tr)tr.scrollIntoView({block:"nearest",behavior:"smooth"});}
+function run(){const tol=+$("tf-tol").value,bf=+$("tf-bf").value;res=check(NR,tol,bf);sel=null;drawTable();
+  const fl=res.filter(r=>r.status==="flag"),sk=res.filter(r=>r.status==="skip"),ids=new Set(NR.map(r=>r.id));
+  let tot=0,okc=0;NOTE.forEach(p=>(p.match(/\[NR-\d+\]/g)||[]).forEach(c=>{tot++;if(ids.has(c.slice(1,-1)))okc++;}));
+  const deflt=tol===5&&bf===4;
+  $("tf-out").innerHTML="<p style='margin:6px 0'><span class='pill "+(fl.length?"bad":"ok")+"'>"+fl.length+" exception"+(fl.length===1?"":"s")+"</span> <span class='pill warn'>"+sk.length+" excluded for weather</span> "+
+   fl.map(r=>"<span class='cite' data-c='"+r.id+"'>"+r.id+"</span>").join(" ")+"</p>"+
+   "<div class='rep'><b>Draft daily note (for the operator to approve)</b>"+(deflt?NOTE.map(p=>"<p>"+esc(p).replace(/\[(NR-\d+)\]/g,"<span class='cite' data-c='$1'>[$1]</span>")+"</p>").join("")+
+   "<div class='why'>Citation check: "+okc+" of "+tot+" references point to real reports. Status: draft, not sent.</div>":
+   "<p class='why'>The draft note was written ahead of time for the default settings (5%, Beaufort 4). With these settings the rule results above are live; the note would be redrafted from them.</p>")+"</div>";
+  $("tf-out").querySelectorAll(".cite").forEach(c=>c.onclick=()=>pick(c.dataset.c));}
+$("tf-tol").oninput=e=>$("tf-tolv").textContent=e.target.value;
+$("tf-bf").oninput=e=>$("tf-bfv").textContent=e.target.value;
+$("tf-run").onclick=run;
+// ---- 3. Rollout ----
+const WEEKS=[
+ ["Week 1 · Sit with the desk","Shadow two operators for their morning routine; collect a month of past noon reports, the charter-party performance clauses and last month's daily notes.","Agree the one job and the one metric with the desk lead (for example: minutes from last noon report to approved note).","Done when: the rules reproduce last month's exceptions on paper."],
+ ["Week 2 · Build the narrow version","Parse noon reports into rows; encode warranted speed, fuel and the weather exclusion as tested code.","Back-test against the past month and review every disagreement with an operator.","Done when: rules match the operators' past calls, or every miss is explained."],
+ ["Week 3 · Shadow mode","Run the assistant beside the desk on live reports: it drafts, the operator still does the job the old way.","Log every edit the operator makes to the draft; fix the top causes.","Done when: drafts need only light edits for a full week."],
+ ["Week 4 · Go live and hand over","Operators approve drafts instead of writing notes; only approved rows reach the voyage system, through the platform's access controls and monitoring.","Write the run book, show the desk lead the before/after metric, and package the parser and rules as a reusable component for the next desk.","Done when: the desk uses it without me in the room."]];
+function drawWk(i){$("tf-wk").innerHTML=WEEKS.map((w,j)=>"<button data-i='"+j+"' class='"+(j===i?"on":"")+"'>Week "+(j+1)+"</button>").join("");
+  $("tf-wk").querySelectorAll("button").forEach(b=>b.onclick=()=>drawWk(+b.dataset.i));
+  const w=WEEKS[i];$("tf-wkbody").innerHTML="<div class='wk'><h3>"+esc(w[0])+"</h3><ul>"+w.slice(1,3).map(t=>"<li>"+esc(t)+"</li>").join("")+"</ul><p class='why' style='margin:6px 0 0'>"+esc(w[3])+"</p></div>";}
+// ---- 4. Gaps ----
+const GAPS=[
+ ["Noon reports are not one format","Each owner and master writes them a little differently. Close it: parse with fixed patterns first, use the model only for the leftovers, and send any row it is unsure about to the operator instead of guessing."],
+ ["Charter terms live in PDFs and people's heads","Warranted figures and weather clauses differ by charter. Close it: one small table per active charter, filled once with the operator and checked by them, which the rules read; the model never decides a contract term."],
+ ["Trust takes one wrong number to lose","A draft with a bad figure in front of a trader costs more than the time it saves. Close it: every number cites its source report, a validator checks the citations, nothing is sent without approval, and shadow mode comes before go-live."]];
+$("tf-gaps").innerHTML=GAPS.map(g=>"<details class='gap'><summary>"+esc(g[0])+"</summary><p class='why' style='margin:6px 0 0;font-size:14px'>"+esc(g[1])+"</p></details>").join("");
+$("tf-code").textContent=check.toString();
+drawFlow("before");drawTable();drawWk(0);
+})();
+</script>
+    </div>
+    <p class="note">The desk, vessels, charter figures and noon reports are invented sample data, and the weather rule is a simplified example; real terms come from each charter party and from the operators. The exception check runs live in your browser and you can change its settings. The draft daily note (the AI step) was written ahead of time on these sample reports so the page loads instantly and needs no API key; the citation check still runs live. Happy to run it live on a call.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>A before/after view of one operator's daily routine, showing which steps move to fixed rules, which to the assistant and which stay with the person who approves.</li><li>A working exception check on sample noon reports: speed and fuel compared with warranted figures, bad-weather days excluded, with adjustable tolerance, and a drafted daily note whose every number cites its report.</li><li>A clickable 4-week rollout (shadow, build, shadow mode, go live and hand over) and the 3 gaps that would stop the desk from trusting it, with how I would close each.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Trafigura</h2>
+    <div class="panel"><p style="margin:0">Trafigura's Associate Forward Deployed Engineer postings describe embedding with traders, analysts, risk and operations teams, building on Trafigura's Intelligence Platform (trader desktops, agentic risk-investigation workflows, cargo and operations tracking) and tracking impact as time saved and risk reduced. I have no commodities background, so the page does not pretend to know the desk's rules; it shows the part I can bring on day one: picking one narrow daily job, keeping the model away from decisions the business must own, and measuring the result before scaling it to the next team.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to do this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>4 hours/day</b>of manual work removed for an operations team by my Python pipeline that generates 100% of a company's rental agreements from live scheduling data ($22,000 a year)</div><div class="card"><b>2 live systems</b>(Apollo and Microsoft 365) joined over MCP by the production generative AI outreach agent I deployed at the same company, which researches prospects and drafts each email</div><div class="card"><b>82.2%</b>precision flagging money-laundering accounts without labels in my risk-investigation tool (supervised XGBoost: 55.0%), with a Claude agent that writes case reports citing only real transfers</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: learn the platform's shared services and templates, and sit with my assigned desk until I can describe their day better than their process documents do.</li><li>Weeks 2–3: ship one small tool for one job they repeat daily, with tests, evaluation against their past decisions and the platform's monitoring and access controls.</li><li>Week 4: measure time saved or risk reduced with the desk lead, write it up, and hand back the reusable parts to the platform team.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (December 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Trafigura's public information; not affiliated with or endorsed by Trafigura.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=trafigura&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>
