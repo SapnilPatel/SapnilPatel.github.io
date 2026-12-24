@@ -64,12 +64,13 @@ button,input,select{font:inherit;color:inherit}
 .nav a:hover{color:var(--text);background:var(--surface)}
 .nav a.on{color:var(--text);background:var(--surface);box-shadow:inset 2px 0 0 var(--mint)}
 .nav svg{width:17px;height:17px;flex:none}
+.nav .count:empty{display:none}
 .nav .count{margin-left:auto;font-size:11.5px;font-weight:700;background:var(--mari-wash);color:var(--marigold);border-radius:20px;padding:1px 8px}
 .rail-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px;font-size:12px;color:var(--faint)}
 .rail-foot .row{display:flex;gap:8px}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--good);display:inline-block;margin-right:6px;box-shadow:0 0 0 3px rgba(110,231,168,.15)}
 .dot.warn{background:var(--marigold);box-shadow:0 0 0 3px rgba(251,191,91,.15)}
-main{padding:30px 40px 60px;max-width:1240px;width:100%}
+main{padding:30px 40px 60px;max-width:1240px;width:100%;min-width:0}
 .view{display:none}.view.on{display:block}
 .topbar{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:26px;flex-wrap:wrap}
 .hello{font-size:30px;font-weight:700;letter-spacing:-.025em;margin:0;line-height:1.15}
@@ -97,7 +98,7 @@ main{padding:30px 40px 60px;max-width:1240px;width:100%}
 
 /* ---------- needs you ---------- */
 .todo{list-style:none;margin:0;padding:8px 8px 10px}
-.todo li{display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:center;padding:11px 12px;border-radius:var(--r-md)}
+.todo li{display:grid;grid-template-columns:30px minmax(0,1fr) auto 28px;gap:12px;align-items:center;padding:11px 12px;border-radius:var(--r-md)}
 .todo li+li{border-top:1px solid var(--line-soft)}
 .todo li:hover{background:var(--raised)}
 .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center}
@@ -113,6 +114,48 @@ main{padding:30px 40px 60px;max-width:1240px;width:100%}
 .acts{display:flex;gap:6px}
 .empty{padding:26px 20px;color:var(--muted)}
 .more{display:block;width:calc(100% - 16px);margin:0 8px 10px;text-align:center;color:var(--muted);background:none;border:1px dashed var(--line);border-radius:var(--r-md);padding:8px;cursor:pointer}
+
+/* ---------- roles by day ---------- */
+.days{display:grid;grid-template-columns:repeat(11,minmax(74px,1fr));gap:8px;padding:14px 20px 4px;overflow-x:auto}
+.day{background:var(--raised);border:1px solid var(--line-soft);border-radius:var(--r-md);padding:9px 6px 8px;text-align:center;cursor:pointer;line-height:1.25}
+.day:hover{border-color:var(--faint)}
+.day .wd{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+.day .dt{display:block;font-size:16px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.day .ct{display:block;font-size:11.5px;font-weight:700;color:var(--mint);margin-top:3px;white-space:nowrap}
+.day.none .ct,.day.none .dt{color:var(--faint)}
+.day.on{background:var(--mint-wash);border-color:var(--mint)}
+.role-list{list-style:none;margin:0;padding:8px 8px 10px}
+.role{display:grid;grid-template-columns:72px minmax(0,1fr) auto 28px;gap:14px;align-items:center;padding:13px 12px;border-radius:var(--r-md)}
+.role+.role{border-top:1px solid var(--line-soft)}
+.role:hover{background:var(--raised)}
+.match{text-align:center;font-size:11px;font-weight:600;color:var(--muted);line-height:1.2}
+.match svg{display:block;width:56px;height:56px;margin:0 auto 3px}
+.match text{font-size:14px;letter-spacing:-.03em;font-weight:800;fill:currentColor;font-family:var(--font)}
+.m-good{color:var(--good)}.m-mid{color:var(--marigold)}.m-low{color:var(--bad)}.m-fit{color:var(--muted)}
+.match .lb{color:var(--muted)}
+.role .co{background:none;border:0;padding:0;font-weight:800;font-size:15px;cursor:pointer;text-align:left}
+.role .co:hover{text-decoration:underline}
+.role .ti{font-weight:600;line-height:1.35}
+.role .meta{margin-top:6px}
+.miss{color:var(--muted);font-size:12.5px;margin-top:5px}
+.mails{margin-top:9px;border-left:2px solid var(--marigold);padding-left:11px;display:flex;flex-direction:column;gap:5px;font-size:12.5px}
+.mails b{font-weight:700}
+.forrole{display:inline-block;margin-top:5px;background:var(--mari-wash);border-radius:6px;padding:2px 8px;font-size:12.5px}
+.forrole b{font-weight:700}
+.role .acts,.todo .acts{flex-wrap:wrap;justify-content:flex-end}
+.x{width:28px;height:28px;border-radius:8px;border:1px solid transparent;background:none;color:var(--faint);cursor:pointer;display:grid;place-items:center;padding:0}
+.x:hover{color:var(--bad);background:var(--bad-wash);border-color:var(--bad)}
+.x svg{width:14px;height:14px}
+details.fold{margin:4px 20px 16px;color:var(--muted)}
+details.fold summary{cursor:pointer;font-weight:600;padding:4px 0}
+details.fold ul{list-style:none;margin:6px 0 0;padding:0}
+details.fold li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-top:1px solid var(--line-soft)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;background:var(--text);color:var(--ink);border-radius:var(--r-md);padding:10px 12px 10px 16px;display:none;align-items:center;gap:14px;font-weight:600;max-width:calc(100vw - 32px);box-shadow:var(--shadow)}
+.toast.on{display:flex}
+.toast button{background:none;border:0;color:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:4px}
+.card-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.card .pct{font-weight:800;font-size:14px;line-height:1.3}
+@media (max-width:980px){.role{grid-template-columns:62px minmax(0,1fr) 28px}.role .acts{grid-column:2/4;grid-row:2;justify-content:flex-start}}
 
 /* ---------- online assessments ---------- */
 .oa-alert{display:flex;align-items:center;gap:14px;padding:14px 18px;margin-bottom:18px;border-radius:var(--r-lg);background:var(--mari-wash);border:1px solid rgba(251,191,91,.35)}
@@ -226,11 +269,12 @@ main{padding:30px 40px 60px;max-width:1240px;width:100%}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.reveal{animation:none}.drawer{transition:none}}
 @media (max-width:980px){
-  #app.on{grid-template-columns:1fr}
+  #app.on{grid-template-columns:minmax(0,1fr);align-content:start}
+  .todo li{grid-template-columns:30px minmax(0,1fr) 28px}.todo .acts{grid-column:2/4;grid-row:2;justify-content:flex-start}
   .rail{position:static;height:auto;flex-direction:row;align-items:center;padding:12px 14px;gap:12px;border-right:0;border-bottom:1px solid var(--line-soft);overflow-x:auto}
   .nav{flex-direction:row}.nav a span.lbl{display:none}.rail-foot{display:none}
   main{padding:22px 16px 50px}
-  .g-today,.g-learn,.sys{grid-template-columns:1fr}
+  .g-today,.g-learn,.sys{grid-template-columns:minmax(0,1fr)}
   .hello{font-size:24px}
 }
 </style>
@@ -252,6 +296,7 @@ main{padding:30px 40px 60px;max-width:1240px;width:100%}
   <symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.5-2.5z"/></symbol>
   <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></symbol>
   <symbol id="i-q" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.7-2.5 2-2.5 3.5M12 17h.01"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/></symbol>
   <symbol id="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#0E1422" stroke="#263249"/><path d="M7 20l9 5 9-5" stroke="#5EEAD4" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 14l9 5 9-5-9-5z" fill="#A5B4FC"/></symbol>
@@ -295,19 +340,17 @@ main{padding:30px 40px 60px;max-width:1240px;width:100%}
         <div class="tools"><a class="btn" id="trackerLink" target="_blank" rel="noopener">Open tracker</a></div>
       </div>
       <div id="oaAlert"></div>
-      <div class="panel flow reveal">
-        <div class="flow-head"><h2>Where every job is</h2><span class="hint" id="flowHint"></span></div>
-        <svg id="flowSvg" viewBox="0 0 1100 230" role="img" aria-label="Jobs at each stage"></svg>
-        <div class="flow-legend" id="flowLegend"></div>
-      </div>
-      <div class="panel oa" id="oaPanel">
-        <div class="panel-h"><h2>Online assessments</h2><span class="hint" id="oaHint"></span></div>
-        <div class="oa-body"><div class="oa-stats" id="oaStats"></div><ul class="oa-list" id="oaList"></ul></div>
+      <div class="panel reveal" id="rolesPanel">
+        <div class="panel-h"><h2>Roles by day found</h2><span class="hint" id="rolesHint"></span></div>
+        <div class="days" id="days" role="group" aria-label="Choose a day"></div>
+        <ul class="role-list" id="roleList"></ul>
+        <div id="roleApplied"></div>
       </div>
       <div class="grid g-today">
         <div class="panel">
           <div class="panel-h"><h2>Needs you</h2><span class="hint" id="todoHint"></span></div>
           <ul class="todo" id="todo"></ul>
+          <div id="removed"></div>
         </div>
         <div class="panel">
           <div class="panel-h"><h2>This week</h2><span class="hint">vs the 7 days before</span></div>
@@ -329,6 +372,11 @@ main{padding:30px 40px 60px;max-width:1240px;width:100%}
     <!-- PIPELINE -->
     <section class="view" id="v-pipeline">
       <div class="topbar"><div><h1 class="hello">Pipeline</h1><p class="sub">Every job the system is working on, by stage. Click a card for the company's full history.</p></div></div>
+      <div class="panel flow" style="margin-bottom:18px">
+        <div class="flow-head"><h2>Where every job is</h2><span class="hint" id="flowHint"></span></div>
+        <svg id="flowSvg" viewBox="0 0 1100 230" role="img" aria-label="Jobs at each stage"></svg>
+        <div class="flow-legend" id="flowLegend"></div>
+      </div>
       <div class="filters">
         <div class="search"><svg><use href="#i-search"/></svg><input class="input" id="q" placeholder="Search company or role" aria-label="Search company or role"></div>
         <div id="tierChips"></div><div id="varChips"></div>
@@ -366,6 +414,7 @@ main{padding:30px 40px 60px;max-width:1240px;width:100%}
   </main>
 </div>
 
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button type="button" id="toastUndo">Undo</button></div>
 <div class="drawer-bg" id="drawerBg"></div>
 <aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="drTitle">
   <div class="dr-h"><div class="mono" id="drMono"></div><div style="flex:1;min-width:0"><h3 id="drTitle"></h3><div class="t2" id="drSub"></div></div><button class="btn sm" id="drClose" type="button">Close</button></div>
@@ -383,6 +432,7 @@ const d = s => { if (!s) return null; const m = String(s).match(/^(\d{4})-(\d{2}
 const ago = s => { const x = d(s); if (!x) return ''; const n = Math.round((today - x)/DAY); return n <= 0 ? 'today' : n === 1 ? 'yesterday' : n < 14 ? n + ' days ago' : x.toLocaleDateString('en-US',{month:'short',day:'numeric'}); };
 const fmtDay = s => { const x = d(s); return x ? x.toLocaleDateString('en-US',{month:'short',day:'numeric'}) : ''; };
 const inDays = (s, a, b) => { const x = d(s); if (!x) return false; const n = (today - x)/DAY; return n >= a && n < b; };
+const iso = x => x.getFullYear() + '-' + String(x.getMonth()+1).padStart(2,'0') + '-' + String(x.getDate()).padStart(2,'0');
 const slug = s => String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const key = s => String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const PALETTE = ['#A5B4FC','#5EEAD4','#FBBF5B','#F9A8D4','#93C5FD','#86EFAC','#FDBA74','#C4B5FD'];
@@ -420,7 +470,30 @@ setTheme(store.get('layer_theme') || 'dark');
 $('#themeBtn').addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
 
 /* ---------- app ---------- */
-let D, A, C;
+let D, A, C, RAW;
+/* Items Sapnil removed with the X. Kept in this browser only: { key: { t: label, at: yyyy-mm-dd } } */
+let HIDDEN = {}; try { HIDDEN = JSON.parse(store.get('layer_hidden') || '{}') || {}; } catch(e){}
+const K = {
+  app: a => 'app:' + a.job_id, mail: u => 'mail:' + u.thread_id + ':' + u.kind, oa: a => 'oa:' + a.assess_id,
+  contact: c => 'contact:' + c.contact_id + ':' + c.status + (c.reply_date || ''), prep: a => 'prep:' + a.job_id + ':' + a.outcome,
+  promise: p => 'promise:' + key(p.company) + ':' + p.due + ':' + key(p.what), ref: r => 'ref:' + key(r.company) + ':' + key(r.name), fix: a => 'fix:' + a.job_id };
+const isHidden = k => Object.prototype.hasOwnProperty.call(HIDDEN, k);
+function view(){   // what the page shows = the data minus everything removed; a removed role takes its emails with it
+  const gone = new Set((RAW.applications||[]).filter(a => isHidden(K.app(a))).map(a => a.job_id));
+  D = Object.assign({}, RAW, { unmatched:(RAW.unmatched||[]).filter(u => !isHidden(K.mail(u))), assessments:(RAW.assessments||[]).filter(a => !isHidden(K.oa(a))) });
+  A = (RAW.applications||[]).filter(a => !gone.has(a.job_id));
+  C = (RAW.contacts||[]).filter(c => !gone.has(c.job_id) && !isHidden(K.contact(c)));
+}
+function renderAll(){ view(); renderToday(); renderPipeline(); renderCompanies(); renderLearning(); renderSystem(); }
+let toastTimer;
+function hide(k, label){
+  HIDDEN[k] = { t:label, at:iso(today) }; store.set('layer_hidden', JSON.stringify(HIDDEN)); renderAll();
+  $('#toastMsg').textContent = 'Removed: ' + label; $('#toast').classList.add('on'); $('#toastUndo').onclick = () => unhide(k);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('on'), 8000);
+}
+function unhide(k){ delete HIDDEN[k]; store.set('layer_hidden', JSON.stringify(HIDDEN)); $('#toast').classList.remove('on'); renderAll(); }
+const xBtn = (k, label) => `<button class="x" type="button" data-k="${esc(k)}" data-l="${esc(label)}" title="Remove from dashboard" aria-label="Remove ${esc(label)} from dashboard"><svg><use href="#i-x"/></svg></button>`;
+document.addEventListener('click', e => { const b = e.target.closest('.x'); if (b) hide(b.dataset.k, b.dataset.l); const r = e.target.closest('[data-restore]'); if (r) unhide(r.dataset.restore); });
 const STAGES = [
   {k:'ready',  label:'Resume ready', test:a => a.status === 'Ready to apply'},
   {k:'applied',label:'Applied',      test:a => ['Applied','Outreach running'].includes(a.status)},
@@ -429,12 +502,12 @@ const STAGES = [
   {k:'offer',  label:'Offer',        test:a => a.status === 'Offer'},
 ];
 function start(data){
-  D = data; A = data.applications || []; C = data.contacts || [];
+  RAW = data; view();
   $('#lock').style.display = 'none'; $('#app').classList.add('on');
   $('#trackerLink').href = D.tracker_url || '#';
   const age = (Date.now() - new Date(D.generated.replace(' ','T'))) / 36e5;
   $('#fresh').innerHTML = `<span class="dot ${age > 26 ? 'warn' : ''}"></span>Updated ${esc(ago(D.generated) || 'today')}`;
-  renderToday(); renderPipeline(); renderCompanies(); renderLearning(); renderSystem();
+  renderAll();
   route();
 }
 function route(){
@@ -447,42 +520,84 @@ function route(){
 window.addEventListener('hashchange', route);
 
 /* ---------- today ---------- */
+const DRAFTS = 'https://mail.google.com/mail/u/1/#drafts';
+const appOf = c => A.find(a => a.job_id === c.job_id);
+const stateOf = a => a.status === 'Ready to apply' ? 'resume ready, not applied yet' : a.status === 'Found' ? 'no resume yet' : a.applied_date ? 'applied ' + fmtDay(a.applied_date) : a.status.toLowerCase();
+const roleOf = c => { const a = appOf(c); return a && a.title ? `For <b>${esc(a.title)}</b>, ${esc(stateOf(a))}` : 'Not linked to a specific role'; };
 function todoItems(){
   const out = [];
-  (D.assessments||[]).filter(a => a.status === 'to do').sort((x,y) => String(x.deadline||'9').localeCompare(String(y.deadline||'9'))).forEach(a => out.push({k:'promise', icon:'i-code', t:`Complete the ${a.company} online assessment`, s:`${a.role && !/to confirm/.test(a.role) ? a.role + ' · ' : ''}${a.deadline ? 'due ' + fmtDay(a.deadline) : 'received ' + fmtDay(a.invited_on)}`, co:a.company, links:[['Find the email','https://mail.google.com/mail/u/1/#search/' + encodeURIComponent(a.company + ' assessment')]]}));
-  (D.unmatched||[]).forEach(u => out.push({k:'ref', icon:'i-q', t:`Which ${u.company_guess} role was this ${u.kind === 'OA' ? 'assessment' : u.kind.toLowerCase()} email about?`, s:`${u.subject} · ${fmtDay(u.date)}`, co:u.company_guess, links:[['Open email','https://mail.google.com/mail/u/1/#all/' + encodeURIComponent(u.thread_id)]]}));
-  C.filter(c => c.status === 'Replied - your turn').forEach(c => out.push({k:'reply', icon:'i-reply', t:`Reply to ${c.name || 'them'} at ${c.company}`, s:`${c.title || ''} replied ${ago(c.reply_date)}`, co:c.company, links:[['Open Gmail','https://mail.google.com/mail/u/1/#inbox']]}));
-  A.filter(a => ['Interview','OA','Offer'].includes(a.outcome) && inDays(a.outcome_date, 0, 15)).forEach(a => out.push({k:'prep', icon:'i-star', t:`Prepare: ${a.outcome === 'OA' ? 'online assessment' : a.outcome.toLowerCase()} at ${a.company}`, s:a.title + ' · ' + ago(a.outcome_date), co:a.company, links:[['Prep sheet', `https://github.com/${D.repo}/blob/main/history/companies/${slug(a.company)}.md`]]}));
-  (D.promises||[]).filter(p => (p.status||'open') === 'open' && !/online assessment/i.test(p.what) && d(p.due) && (d(p.due) - today)/DAY <= 3).forEach(p => out.push({k:'promise', icon:'i-clock', t:p.what, s:`${p.company} · due ${fmtDay(p.due)}`, co:p.company, links:[]}));
-  C.filter(c => c.status === 'Draft ready - send').forEach(c => out.push({k:'send', icon:'i-send', t:`Send the email draft to ${c.name || c.company}`, s:`${c.company}${c.title ? ' · ' + c.title : ''}`, co:c.company, links:[['Drafts','https://mail.google.com/mail/u/1/#drafts']]}));
-  (D.referrals||[]).filter(r => r.status === 'to ask').forEach(r => out.push({k:'ref', icon:'i-user', t:`Ask ${r.name} for a referral`, s:`${r.company}${r.relation ? ' · ' + r.relation : ''}`, co:r.company, links: r.profile_link ? [['Profile', r.profile_link]] : []}));
-  A.filter(a => a.demo_status === 'fix').forEach(a => out.push({k:'fix', icon:'i-wrench', t:`Fix the demo page for ${a.company}`, s:a.title, co:a.company, links: a.demo_link ? [['Demo', a.demo_link]] : []}));
-  A.filter(a => a.status === 'Ready to apply').sort((x,y) => (x.tier||'Z').localeCompare(y.tier||'Z') || (+y.score||0) - (+x.score||0))
-    .forEach(a => out.push({k:'apply', icon:'i-doc', t:`Apply to ${a.company}`, s:`${a.title}${a.tier ? ' · Tier ' + a.tier : ''}${a.ats_coverage ? ' · ' + a.ats_coverage + '% keyword match' : ''}`, co:a.company, links:[a.url && ['Posting', a.url], a.resume_link && ['Resume', a.resume_link], a.cover_letter_link && ['Letter', a.cover_letter_link]].filter(Boolean)}));
+  (D.assessments||[]).filter(a => a.status === 'to do').sort((x,y) => String(x.deadline||'9').localeCompare(String(y.deadline||'9'))).forEach(a => out.push({id:K.oa(a), k:'promise', icon:'i-code', t:`Complete the ${a.company} online assessment`, s:`${a.role && !/to confirm/.test(a.role) ? a.role + ' · ' : ''}${a.deadline ? 'due ' + fmtDay(a.deadline) : 'received ' + fmtDay(a.invited_on)}`, co:a.company, links:[['Find the email','https://mail.google.com/mail/u/1/#search/' + encodeURIComponent(a.company + ' assessment')]]}));
+  (D.unmatched||[]).forEach(u => out.push({id:K.mail(u), k:'ref', icon:'i-q', t:`Which ${u.company_guess} role was this ${u.kind === 'OA' ? 'assessment' : u.kind === 'OA done' ? 'completed assessment' : u.kind.toLowerCase()} email about?`, s:`${u.subject} · ${fmtDay(u.date)}`, co:u.company_guess, links:[['Open email','https://mail.google.com/mail/u/1/#all/' + encodeURIComponent(u.thread_id)]]}));
+  C.filter(c => c.status === 'Replied - your turn').forEach(c => out.push({id:K.contact(c), role:roleOf(c), k:'reply', icon:'i-reply', t:`Reply to ${c.name || 'them'} at ${c.company}`, s:`${c.title || ''} replied ${ago(c.reply_date)}`, co:c.company, links:[['Open Gmail','https://mail.google.com/mail/u/1/#inbox']]}));
+  A.filter(a => ['Interview','OA','Offer'].includes(a.outcome) && inDays(a.outcome_date, 0, 15) && !isHidden(K.prep(a)) && !(a.outcome === 'OA' && (D.assessments||[]).some(x => x.status !== 'to do' && (x.job_id === a.job_id || (key(x.company) === key(a.company) && x.role === a.title))))).forEach(a => out.push({id:K.prep(a), k:'prep', icon:'i-star', t:`Prepare: ${a.outcome === 'OA' ? 'online assessment' : a.outcome.toLowerCase()} at ${a.company}`, s:a.title + ' · ' + ago(a.outcome_date), co:a.company, links:[['Prep sheet', `https://github.com/${D.repo}/blob/main/history/companies/${slug(a.company)}.md`]]}));
+  (D.promises||[]).filter(p => (p.status||'open') === 'open' && !/online assessment/i.test(p.what) && d(p.due) && (d(p.due) - today)/DAY <= 3 && !isHidden(K.promise(p))).forEach(p => out.push({id:K.promise(p), k:'promise', icon:'i-clock', t:p.what, s:`${p.company} · due ${fmtDay(p.due)}`, co:p.company, links:[]}));
+  C.filter(c => c.status === 'Draft ready - send').forEach(c => { const a = appOf(c); out.push({id:K.contact(c), role:roleOf(c), k:'send', icon:'i-send', t:`Send the email draft to ${c.name || c.company}`, s:`${c.title ? c.title + ' at ' : ''}${c.company}`, co:c.company, links:[['Drafts',DRAFTS], a && a.url && ['Posting', a.url]].filter(Boolean)}); });
+  (D.referrals||[]).filter(r => r.status === 'to ask' && !isHidden(K.ref(r))).forEach(r => out.push({id:K.ref(r), k:'ref', icon:'i-user', t:`Ask ${r.name} for a referral`, s:`${r.company}${r.relation ? ' · ' + r.relation : ''}`, co:r.company, links: r.profile_link ? [['Profile', r.profile_link]] : []}));
+  A.filter(a => a.demo_status === 'fix' && !isHidden(K.fix(a))).forEach(a => out.push({id:K.fix(a), k:'fix', icon:'i-wrench', t:`Fix the demo page for ${a.company}`, s:a.title, co:a.company, links: a.demo_link ? [['Demo', a.demo_link]] : []}));
   return out;
 }
 let todoAll = [], todoShown = 8;
 function renderTodo(){
   const ul = $('#todo');
-  if (!todoAll.length){ ul.innerHTML = '<li class="empty" style="display:block">Nothing is waiting on you. The next run adds new resumes and drafts here.</li>'; return; }
+  if (!todoAll.length){ ul.innerHTML = '<li class="empty" style="display:block">Nothing else is waiting on you. Emails, replies and deadlines show here.</li>'; return; }
   ul.innerHTML = todoAll.slice(0, todoShown).map(t => `<li><span class="ic ${t.k}"><svg><use href="#${t.icon}"/></svg></span>
-    <div><div class="t1">${esc(t.t)}</div><div class="t2">${esc(t.s)}</div></div>
-    <div class="acts">${t.links.map(([l,u]) => `<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div></li>`).join('');
+    <div><div class="t1">${esc(t.t)}</div><div class="t2">${esc(t.s)}</div>${t.role ? `<div class="forrole">${t.role}</div>` : ''}</div>
+    <div class="acts">${t.links.map(([l,u]) => `<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div>${xBtn(t.id, t.t)}</li>`).join('');
   if (todoAll.length > todoShown) ul.insertAdjacentHTML('beforeend', `<li style="display:block;padding:0"><button class="more" id="moreTodo" type="button">Show ${todoAll.length - todoShown} more</button></li>`);
   const m = $('#moreTodo'); if (m) m.onclick = () => { todoShown += 12; renderTodo(); };
 }
+/* ---------- roles by day ---------- */
+const TODO_ST = ['Ready to apply','Found'];
+let dayPick = null;
+const dayOf = a => String(a.date_found||'').slice(0,10);
+function matchRing(a){
+  const has = a.ats_coverage !== undefined && a.ats_coverage !== '', v = Math.max(0, Math.min(100, Math.round(+(has ? a.ats_coverage : a.score) || 0)));
+  if (!has && !a.score) return '<div class="match m-fit"><span class="lb">No score</span></div>';
+  const cls = !has ? 'm-fit' : v >= 75 ? 'm-good' : v >= 55 ? 'm-mid' : 'm-low', len = 2*Math.PI*24;
+  return `<div class="match ${cls}"><svg viewBox="0 0 56 56" role="img" aria-label="${has ? 'Keyword match' : 'Job fit'} ${v}${has ? '%' : ' out of 100'}"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="28" cy="28" r="24" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-dasharray="${len*v/100} ${len}" transform="rotate(-90 28 28)"/><text x="28" y="33" text-anchor="middle">${v}${has ? '%' : ''}</text></svg><span class="lb">${has ? 'keyword match' : 'job fit'}</span></div>`;
+}
+function roleRow(a){
+  const ready = a.status === 'Ready to apply', links = [a.url && ['Posting', a.url], a.resume_link && ['Resume', a.resume_link], a.cover_letter_link && ['Letter', a.cover_letter_link]].filter(Boolean);
+  const mails = C.filter(c => c.job_id === a.job_id && ['Draft ready - send','Needs email','Replied - your turn'].includes(c.status));
+  return `<li class="role">${matchRing(a)}
+    <div><button class="co" type="button" data-co="${esc(a.company)}">${esc(a.company)}</button><div class="ti">${esc(a.title || 'Role not recorded')}</div>
+      <div class="meta"><span class="tag ${ready ? 'good' : ''}">${ready ? 'Resume ready' : 'No resume yet'}</span>${a.tier ? `<span class="tag ${esc(a.tier)}">Tier ${esc(a.tier)}</span>` : ''}${a.ats_coverage && a.score ? `<span class="tag">Job fit ${esc(a.score)}</span>` : ''}${a.location ? `<span class="tag">${esc(a.location.length > 44 ? a.location.slice(0,42) + '…' : a.location)}</span>` : ''}</div>
+      ${a.ats_missing ? `<div class="miss">Missing from resume: ${esc(a.ats_missing)}</div>` : ''}
+      ${mails.length ? `<div class="mails">${mails.map(c => `<div>${c.status === 'Draft ready - send' ? `Email draft ready for <b>${esc(c.name)}</b>${c.title ? ', ' + esc(c.title) : ''} · <a href="${DRAFTS}" target="_blank" rel="noopener">Open drafts</a>` : c.status === 'Needs email' ? `Email address still needed for <b>${esc(c.name)}</b>${c.title ? ', ' + esc(c.title) : ''}` : `<b>${esc(c.name)}</b> replied`}</div>`).join('')}</div>` : ''}</div>
+    <div class="acts">${links.map(([l,u]) => `<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">${l}</a>`).join('')}</div>${xBtn(K.app(a), a.company + (a.title ? ', ' + a.title : ''))}</li>`;
+}
+function renderRoles(){
+  const days = Array.from({length:10}, (_,i) => { const x = new Date(today); x.setDate(x.getDate() - i); return iso(x); }), last = days[9];
+  const inPick = p => a => p === 'older' ? dayOf(a) < last : dayOf(a) === p;
+  const open = A.filter(a => TODO_ST.includes(a.status)), n = p => open.filter(inPick(p)).length;
+  if (!dayPick) dayPick = days.find(n) || days[0];
+  const cell = (p, wd, dt) => { const c = n(p); return `<button type="button" class="day ${c ? '' : 'none'} ${p === dayPick ? 'on' : ''}" data-p="${p}" aria-pressed="${p === dayPick}"><span class="wd">${wd}</span><span class="dt">${dt}</span><span class="ct">${c ? c + ' to apply' : 'none left'}</span></button>`; };
+  $('#days').innerHTML = days.map((p,i) => cell(p, i === 0 ? 'Today' : i === 1 ? 'Yesterday' : d(p).toLocaleDateString('en-US',{weekday:'short'}), fmtDay(p))).join('') + cell('older', 'Before', 'Older');
+  $$('#days .day').forEach(b => b.onclick = () => { dayPick = b.dataset.p; renderRoles(); const on = $('#days .day.on'); if (on) on.focus({preventScroll:true}); });
+  // resume ready first (best keyword match on top), then roles without a resume by job fit
+  const rank = a => a.status === 'Ready to apply' ? 1000 + (+a.ats_coverage || 0) + (+a.score || 0)/1000 : (+a.score || 0);
+  const list = open.filter(inPick(dayPick)).sort((x,y) => rank(y) - rank(x));
+  const label = dayPick === 'older' ? 'before ' + fmtDay(last) : dayPick === days[0] ? 'today' : 'on ' + fmtDay(dayPick);
+  $('#rolesHint').textContent = `${list.length} to apply, found ${label}. Best match first`;
+  $('#roleList').innerHTML = list.map(roleRow).join('') || `<li class="empty">No roles left to apply to from ${dayPick === days[0] ? 'today' : esc(label.replace(/^on /,''))}. Pick another day above.</li>`;
+  const done = dayPick === 'older' ? [] : A.filter(a => !TODO_ST.includes(a.status) && inPick(dayPick)(a));
+  $('#roleApplied').innerHTML = done.length ? `<details class="fold"><summary>${done.length} already applied or closed</summary><ul>${done.map(a => `<li><span><b>${esc(a.company)}</b> ${esc(a.title || '')}</span><span>${esc(a.status)}</span></li>`).join('')}</ul></details>` : '';
+  $$('#roleList .co').forEach(b => b.onclick = () => openCompany(b.dataset.co));
+  return n(days[0]);
+}
+function renderRemoved(){
+  const ks = Object.keys(HIDDEN).sort((a,b) => String(HIDDEN[b].at).localeCompare(String(HIDDEN[a].at))), was = $('#removed details'), open = was && was.open;
+  $('#removed').innerHTML = ks.length ? `<details class="fold" ${open ? 'open' : ''}><summary>Removed by you (${ks.length})</summary><ul>${ks.map(k => `<li><span>${esc(HIDDEN[k].t)}</span><button class="btn sm" type="button" data-restore="${esc(k)}">Restore</button></li>`).join('')}</ul></details>` : '';
+}
 function renderToday(){
   todoAll = todoItems();
-  const urgent = todoAll.filter(t => t.k !== 'apply').length, apply = todoAll.length - urgent;
+  const urgent = todoAll.length, fresh = renderRoles(), all = A.filter(a => a.status === 'Ready to apply').length;
   const h = new Date().getHours();
   $('#hello').textContent = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', Sapnil';
-  const parts = [];
-  if (urgent) parts.push(`<b>${urgent} ${urgent === 1 ? 'thing needs' : 'things need'} you</b>`);
-  if (apply) parts.push(`<b>${apply}</b> ${apply === 1 ? 'resume is' : 'resumes are'} ready to send`);
-  $('#helloSub').innerHTML = (parts.length ? parts.join(' and ') + '. ' : 'All caught up. ') + 'Goal: an offer closed in January 2027.';
+  $('#helloSub').innerHTML = `<b>${fresh} ${fresh === 1 ? 'role' : 'roles'}</b> found today to apply to, <b>${all}</b> ${all === 1 ? 'resume' : 'resumes'} ready in total${urgent ? `, and <b>${urgent} other ${urgent === 1 ? 'thing' : 'things'}</b> below` : ''}. Goal: an offer closed in January 2027.`;
   $('#navTodo').textContent = urgent || '';
-  $('#todoHint').textContent = todoAll.length ? todoAll.length + ' open' : '';
-  renderTodo(); renderFlow(); renderWeek(); renderOA();
+  $('#todoHint').textContent = urgent ? urgent + ' open' : '';
+  renderTodo(); renderRemoved(); renderFlow(); renderWeek(); renderOA();
 }
 function renderFlow(){
   const counts = STAGES.map(s => A.filter(s.test).length);
@@ -543,19 +658,17 @@ function renderWeek(){
 function renderOA(){
   const as = (D.assessments||[]).slice().sort((a,b) => String(b.invited_on||b.completed_on||'').localeCompare(String(a.invited_on||a.completed_on||'')));
   const todo = as.filter(a => a.status === 'to do'), done = as.filter(a => a.status !== 'to do');
-  const passed = as.filter(a => a.result === 'passed').length;
   const statsHtml = `<div class="oa-stat"><span class="k">Received</span><span class="v">${as.length}</span></div>
     <div class="oa-stat done"><span class="k">Completed</span><span class="v">${done.length}</span></div>
     <div class="oa-stat todo"><span class="k">To do</span><span class="v">${todo.length}</span></div>`;
-  $('#oaHint').textContent = as.length ? (passed ? passed + ' passed so far' : 'results arrive by email') : '';
   const pill = a => a.status === 'to do' ? '<span class="pill p-todo">To do</span>' : a.result === 'passed' || a.status === 'passed' ? '<span class="pill p-pass">Passed</span>' : a.result === 'not passed' || a.status === 'not passed' ? '<span class="pill p-fail">Not passed</span>' : '<span class="pill p-done">Completed</span>';
   const listHtml = as.length ? as.map(a => `<li><div><div class="t1">${esc(a.company)}${a.role && !/to confirm/.test(a.role) ? ' <span class="t2">' + esc(a.role) + '</span>' : ''}</div>
       <div class="when">${a.invited_on ? 'Received ' + esc(fmtDay(a.invited_on)) : ''}${a.deadline && a.status === 'to do' ? ' · due ' + esc(fmtDay(a.deadline)) : ''}${a.completed_on ? ' · completed ' + esc(fmtDay(a.completed_on)) : ''}</div></div>${pill(a)}</li>`).join('')
     : '<li style="display:block"><div class="t2">No online assessments yet. Invites are picked up from your inbox automatically and show here with their deadline.</div></li>';
   const next = todo.slice().sort((a,b) => String(a.deadline||'9').localeCompare(String(b.deadline||'9')))[0];
   const alertHtml = next ? `<div class="oa-alert" role="status"><span class="ic"><svg><use href="#i-code"/></svg></span><div><b>You have ${todo.length === 1 ? 'an online assessment' : todo.length + ' online assessments'} to complete.</b> <span class="t2">Next: ${esc(next.company)}${next.deadline ? ', due ' + esc(fmtDay(next.deadline)) : ', received ' + esc(fmtDay(next.invited_on))}.</span></div></div>` : '';
-  $('#oaStats').innerHTML = statsHtml; $('#oaStats2').innerHTML = statsHtml;
-  $('#oaList').innerHTML = listHtml; $('#oaList2').innerHTML = listHtml;
+  $('#oaStats2').innerHTML = statsHtml;
+  $('#oaList2').innerHTML = listHtml;
   $('#oaAlert').innerHTML = alertHtml; $('#oaAlert2').innerHTML = alertHtml;
   $('#navOa').textContent = todo.length || '';
 }
@@ -583,9 +696,9 @@ function renderPipeline(){
   $('#board').innerHTML = COLS.map(c => {
     const items = A.filter(a => c.test(a) && pass(a)).sort((x,y) => String(y.applied_date||y.resume_built||'').localeCompare(String(x.applied_date||x.resume_built||'')));
     return `<div class="col"><div class="col-h"><i class="bar" style="background:${c.color}"></i>${c.label}<span class="n">${items.length}</span></div><div class="col-b">${
-      items.map(a => `<button class="card" data-co="${esc(a.company)}" type="button"><div class="co">${esc(a.company)}</div><div class="ro">${esc(a.title)}</div><div class="meta">${
+      items.map(a => `<button class="card" data-co="${esc(a.company)}" type="button"><div class="card-top"><div class="co">${esc(a.company)}</div>${a.ats_coverage ? `<span class="pct ${+a.ats_coverage >= 75 ? 'm-good' : +a.ats_coverage >= 55 ? 'm-mid' : 'm-low'}" title="Keyword match">${esc(a.ats_coverage)}%</span>` : ''}</div><div class="ro">${esc(a.title)}</div><div class="meta">${
         [a.tier && `<span class="tag ${a.tier}">Tier ${a.tier}</span>`, a.resume_variant && `<span class="tag">${esc(a.resume_variant)}</span>`,
-         a.ats_coverage && `<span class="tag ${+a.ats_coverage >= 75 ? 'good' : +a.ats_coverage < 55 ? 'warn' : ''}">${a.ats_coverage}% match</span>`,
+         C.some(c => c.job_id === a.job_id && c.status === 'Draft ready - send') && '<span class="tag warn">Email draft ready</span>',
          a.outcome === 'OA' && '<span class="tag good">Assessment</span>', +a.demo_opens > 0 && `<span class="tag good">Demo opened ${a.demo_opens}×</span>`,
          (a.applied_date || a.resume_built) && `<span class="tag">${esc(ago(a.applied_date || a.resume_built))}</span>`].filter(Boolean).join('')
       }</div></button>`).join('') || '<div class="t2" style="padding:10px">Nothing here.</div>'}</div></div>`;
