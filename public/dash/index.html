@@ -239,6 +239,8 @@ details.fold li{display:flex;justify-content:space-between;align-items:center;ga
 .tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--line-soft);color:var(--muted)}
 .tag.A{background:var(--mint-wash);color:var(--mint)}
 .tag.B{background:var(--iris-wash);color:var(--iris)}
+.tag.ng{background:var(--mint);color:var(--ink)}
+.ngbar{display:flex;gap:8px;padding:6px 20px 12px}
 .tag.warn{background:var(--mari-wash);color:var(--marigold)}
 .tag.bad{background:var(--bad-wash);color:var(--bad)}
 .tag.good{background:rgba(110,231,168,.12);color:var(--good)}
@@ -377,6 +379,7 @@ details.fold li{display:flex;justify-content:space-between;align-items:center;ga
       </div>
       <div class="panel reveal" id="rolesPanel">
         <div class="panel-h"><h2>Roles by day found</h2><span class="hint" id="rolesHint"></span></div>
+        <div class="ngbar" id="ngBar" role="group" aria-label="Which roles to show"></div>
         <div class="days" id="days" role="group" aria-label="Choose a day"></div>
         <ul class="role-list" id="roleList"></ul>
         <div id="roleApplied"></div>
@@ -670,7 +673,9 @@ function renderPerDay(){
   $('#pdList').innerHTML = pdPick ? `<div class="pd-list"><b>${l.length} applied ${pdPick === days[6] ? 'today' : 'on ' + fmtDay(pdPick)}</b>${l.length ? `<ul>${l.map(a => `<li><b>${esc(a.company)}</b> ${esc(a.title || 'Role not recorded')}</li>`).join('')}</ul>` : '<div class="pd-sum">Nothing recorded. If you did apply, use Mark applied on the role.</div>'}</div>` : '';
 }
 /* ---------- roles by day ---------- */
-let dayPick = null;
+let dayPick = null, ngOnly = false;
+// New grad = the posting's title, the public new-grad lists or the text say so (JobRadar's level, kept in notes)
+const isNG = a => /New grad \((title|list|description)\)/.test(a.notes || '') || /\bnew (college )?grad|\buniversity grad|\bearly[- ]career\b/i.test(a.title || '');
 const dayOf = a => String(a.date_found||'').slice(0,10);
 function matchRing(a){
   const has = a.ats_coverage !== undefined && a.ats_coverage !== '', v = Math.max(0, Math.min(100, Math.round(+(has ? a.ats_coverage : a.score) || 0)));
@@ -683,7 +688,7 @@ function roleRow(a){
   const mails = C.filter(c => c.job_id === a.job_id && ['Draft ready - send','Needs email','Replied - your turn'].includes(c.status));
   return `<li class="role">${matchRing(a)}
     <div><button class="co" type="button" data-co="${esc(a.company)}">${esc(a.company)}</button><div class="ti">${esc(a.title || 'Role not recorded')}</div>
-      <div class="meta"><span class="tag ${ready ? 'good' : ''}">${ready ? 'Resume ready' : 'No resume yet'}</span>${a.tier ? `<span class="tag ${esc(a.tier)}">Tier ${esc(a.tier)}</span>` : ''}${a.ats_coverage && a.score ? `<span class="tag">Job fit ${esc(a.score)}</span>` : ''}${a.location ? `<span class="tag">${esc(a.location.length > 44 ? a.location.slice(0,42) + '…' : a.location)}</span>` : ''}</div>
+      <div class="meta">${isNG(a) ? '<span class="tag ng">New grad</span>' : ''}<span class="tag ${ready ? 'good' : ''}">${ready ? 'Resume ready' : 'No resume yet'}</span>${a.tier ? `<span class="tag ${esc(a.tier)}">Tier ${esc(a.tier)}</span>` : ''}${a.ats_coverage && a.score ? `<span class="tag">Job fit ${esc(a.score)}</span>` : ''}${a.location ? `<span class="tag">${esc(a.location.length > 44 ? a.location.slice(0,42) + '…' : a.location)}</span>` : ''}</div>
       ${a.ats_missing ? `<div class="miss">Missing from resume: ${esc(a.ats_missing)}</div>` : ''}
       ${mails.length ? `<div class="mails">${mails.map(c => `<div>${c.status === 'Draft ready - send' ? `Email draft ready for <b>${esc(c.name)}</b>${c.title ? ', ' + esc(c.title) : ''} · <a href="${DRAFTS}" target="_blank" rel="noopener">Open drafts</a>` : c.status === 'Needs email' ? `Email address still needed for <b>${esc(c.name)}</b>${c.title ? ', ' + esc(c.title) : ''}` : `<b>${esc(c.name)}</b> replied`}</div>`).join('')}</div>` : ''}</div>
     <div class="acts">${links.map(([l,u]) => `<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">${l}</a>`).join('')}<button class="btn sm did" type="button" data-act="applied" data-k="${esc(K.app(a))}" data-l="${esc(a.company + (a.title ? ', ' + a.title : ''))}" aria-label="I applied to ${esc(a.company)}">Mark applied</button></div>${xBtn(K.app(a), a.company + (a.title ? ', ' + a.title : ''))}</li>`;
@@ -691,17 +696,19 @@ function roleRow(a){
 function renderRoles(){
   const days = Array.from({length:10}, (_,i) => { const x = new Date(today); x.setDate(x.getDate() - i); return iso(x); }), last = days[9];
   const inPick = p => a => p === 'older' ? dayOf(a) < last : dayOf(a) === p;
-  const open = A.filter(a => TODO_ST.includes(a.status)), n = p => open.filter(inPick(p)).length;
+  const openAll = A.filter(a => TODO_ST.includes(a.status)), open = ngOnly ? openAll.filter(isNG) : openAll, n = p => open.filter(inPick(p)).length;
+  $('#ngBar').innerHTML = [[false,'All roles',openAll.length],[true,'New grad only',openAll.filter(isNG).length]].map(([v,l,c]) => `<button type="button" class="chip ${v === ngOnly ? 'on' : ''}" aria-pressed="${v === ngOnly}" data-ng="${v ? 1 : ''}">${l} (${c})</button>`).join('');
+  $$('#ngBar .chip').forEach(b => b.onclick = () => { ngOnly = !!b.dataset.ng; renderRoles(); const on = $('#ngBar .chip.on'); if (on) on.focus({preventScroll:true}); });
   if (!dayPick) dayPick = days.find(n) || days[0];
   const cell = (p, wd, dt) => { const c = n(p); return `<button type="button" class="day ${c ? '' : 'none'} ${p === dayPick ? 'on' : ''}" data-p="${p}" aria-pressed="${p === dayPick}"><span class="wd">${wd}</span><span class="dt">${dt}</span><span class="ct">${c ? c + ' to apply' : 'none left'}</span></button>`; };
   $('#days').innerHTML = days.map((p,i) => cell(p, i === 0 ? 'Today' : i === 1 ? 'Yesterday' : d(p).toLocaleDateString('en-US',{weekday:'short'}), fmtDay(p))).join('') + cell('older', 'Before', 'Older');
   $$('#days .day').forEach(b => b.onclick = () => { dayPick = b.dataset.p; renderRoles(); const on = $('#days .day.on'); if (on) on.focus({preventScroll:true}); });
-  // resume ready first (best keyword match on top), then roles without a resume by job fit
+  // new grad roles first (his primary target), then resume ready (best keyword match on top), then roles without a resume by job fit
   const rank = a => a.status === 'Ready to apply' ? 1000 + (+a.ats_coverage || 0) + (+a.score || 0)/1000 : (+a.score || 0);
-  const list = open.filter(inPick(dayPick)).sort((x,y) => rank(y) - rank(x));
+  const list = open.filter(inPick(dayPick)).sort((x,y) => isNG(y) - isNG(x) || rank(y) - rank(x));
   const label = dayPick === 'older' ? 'before ' + fmtDay(last) : dayPick === days[0] ? 'today' : 'on ' + fmtDay(dayPick);
-  $('#rolesHint').textContent = `${list.length} to apply, found ${label}. Best match first`;
-  $('#roleList').innerHTML = list.map(roleRow).join('') || `<li class="empty">No roles left to apply to from ${dayPick === days[0] ? 'today' : esc(label.replace(/^on /,''))}. Pick another day above.</li>`;
+  $('#rolesHint').textContent = `${list.length} to apply, found ${label}. ${ngOnly ? 'New grad only, best' : 'New grad first, then best'} match`;
+  $('#roleList').innerHTML = list.map(roleRow).join('') || `<li class="empty">No ${ngOnly ? 'new grad ' : ''}roles left to apply to from ${dayPick === days[0] ? 'today' : esc(label.replace(/^on /,''))}. Pick another day above.</li>`;
   const done = dayPick === 'older' ? [] : A.filter(a => !TODO_ST.includes(a.status) && inPick(dayPick)(a));
   $('#roleApplied').innerHTML = done.length ? `<details class="fold"><summary>${done.length} already applied or closed</summary><ul>${done.map(a => `<li><span><b>${esc(a.company)}</b> ${esc(a.title || '')}</span><span>${esc(a.status)}${(stateOf_(K.app(a))||{}).state === 'applied' && a.status === 'Applied' ? ` <button class="btn sm" type="button" data-act="unapplied" data-k="${esc(K.app(a))}" data-l="${esc(a.company)}">Undo</button>` : ''}</span></li>`).join('')}</ul></details>` : '';
   const cl = D.closed || [], wasOpen = $('#roleClosed details') && $('#roleClosed details').open;
@@ -850,7 +857,7 @@ function renderPipeline(){
     const items = A.filter(a => c.test(a) && pass(a)).sort((x,y) => String(y.applied_date||y.resume_built||'').localeCompare(String(x.applied_date||x.resume_built||'')));
     return `<div class="col"><div class="col-h"><i class="bar" style="background:${c.color}"></i>${c.label}<span class="n">${items.length}</span></div><div class="col-b">${
       items.map(a => `<button class="card" data-co="${esc(a.company)}" type="button"><div class="card-top"><div class="co">${esc(a.company)}</div>${a.ats_coverage ? `<span class="pct ${+a.ats_coverage >= 75 ? 'm-good' : +a.ats_coverage >= 55 ? 'm-mid' : 'm-low'}" title="Keyword match">${esc(a.ats_coverage)}%</span>` : ''}</div><div class="ro">${esc(a.title)}</div><div class="meta">${
-        [a.tier && `<span class="tag ${a.tier}">Tier ${a.tier}</span>`, a.resume_variant && `<span class="tag">${esc(a.resume_variant)}</span>`,
+        [isNG(a) && '<span class="tag ng">New grad</span>', a.tier && `<span class="tag ${a.tier}">Tier ${a.tier}</span>`, a.resume_variant && `<span class="tag">${esc(a.resume_variant)}</span>`,
          C.some(c => c.job_id === a.job_id && c.status === 'Draft ready - send') && '<span class="tag warn">Email draft ready</span>',
          a.outcome === 'OA' && '<span class="tag good">Assessment</span>', +a.demo_opens > 0 && `<span class="tag good">Demo opened ${a.demo_opens}×</span>`,
          (a.applied_date || a.resume_built) && `<span class="tag">${esc(ago(a.applied_date || a.resume_built))}</span>`].filter(Boolean).join('')
