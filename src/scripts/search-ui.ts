@@ -1,3 +1,4 @@
+import { go } from './go';
 import { Index, tokens, type Doc, type Hit } from '../lib/minisearch';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -43,19 +44,6 @@ function snippet(hit: Hit, max = 190) {
   return p;
 }
 
-function go(href: string) {
-  const target = document.querySelector<HTMLElement>(href);
-  if (!target) return;
-  history.replaceState(null, '', href);
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // tall cards would hide their title under the header if centered
-  const block = target.offsetHeight > innerHeight * 0.7 ? 'start' : 'center';
-  target.scrollIntoView({ block, behavior: still ? 'auto' : 'smooth' });
-  target.classList.remove('found');
-  void target.offsetWidth;
-  target.classList.add('found');
-}
-
 // ── job posting matcher ──────────────────────────────────────────────────
 const posting = $<HTMLTextAreaElement>('posting');
 const list = $('matches');
@@ -64,7 +52,7 @@ const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-sample]')]
 function match() {
   const text = posting.value;
   chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.sample === text)));
-  const [hits, ms] = timed(() => index.match(text, 4, (d) => d.kind === 'Stack' || d.kind === 'Education'));
+  const [hits, ms] = timed(() => index.match(text, 4, (d) => d.kind === 'Education'));
   list.replaceChildren(...hits.map((h) => {
     const li = el('li', 'py-4');
     const a = el('a', 'group block') as HTMLAnchorElement;

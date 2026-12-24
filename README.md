@@ -14,7 +14,7 @@ npm run build    # outputs to dist/
 
 ## Edit content
 
-All copy lives in [`src/data/site.ts`](src/data/site.ts) — profile, roles, projects, skills. Edit that one file; every section updates.
+All copy lives in [`src/data/site.ts`](src/data/site.ts) — profile, roles, projects. Edit that one file; every section updates.
 
 ## Structure
 
@@ -26,6 +26,7 @@ src/
     Featured.astro         ← featured project card (screenshots in public/work/)
     Flagship.astro         ← flagship case-study card
     Showcase.astro         ← orange panel: "two of my real projects"
+    SkillMap.astro         ← 3D skill map; data/skillmap.ts links skills to the cards that name them
     Match.astro            ← job-posting matcher + ⌘K search dialog
   lib/warehouse.ts         ← robots: A*, collision rules (port of the Python simulator)
   lib/minisearch.ts        ← BM25 search engine (port of minisearch)

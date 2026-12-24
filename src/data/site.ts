@@ -13,7 +13,7 @@ export const profile = {
   medium: 'https://medium.com/@SapnilPatel',
   resumeUrl: '/resume.pdf',
   // recruiter-facing availability status — shown as the green-pulse pill
-  status: 'Open to full-time AI / SDE roles · graduating Dec 2026',
+  status: 'Open to full-time AI / SDE roles · USC M.S. graduate, Dec 2026',
 };
 
 // ── featured projects — screenshot cards, shown first under Work ─────────
@@ -30,7 +30,7 @@ export const featured = [
       { value: '4', label: 'agreement formats: PDF, Word, image, text' },
       { value: 'SHA-256', label: 'sealed, publicly verifiable PDFs' },
     ],
-    stack: ['TypeScript', 'Next.js', 'PostgreSQL', 'REST API', 'Signed webhooks', 'Playwright'],
+    stack: ['TypeScript', 'Next.js', 'PostgreSQL', 'REST API', 'Signed webhooks', 'Claude', 'Playwright'],
     repo: 'https://github.com/SapnilPatel/signgate',
     demo: { label: 'Try it live', url: 'https://signgate-theta.vercel.app' },
     image: { src: '/work/signgate.webp', alt: 'SignGate files list showing which client agreements are waiting, signed or need attention', width: 1280, height: 800 },
@@ -47,7 +47,7 @@ export const featured = [
       { value: '1.45M', label: 'log events parsed in 23 seconds' },
       { value: '61', label: 'tests, run on 3 Python versions in CI' },
     ],
-    stack: ['LangGraph', 'Claude', 'Chroma', 'HDBSCAN', 'FastAPI', 'Docker'],
+    stack: ['Python', 'LangGraph', 'Claude', 'Chroma', 'HDBSCAN', 'FastAPI', 'Docker'],
     repo: 'https://github.com/SapnilPatel/Silicon-Validation-Log-Analysis-Agent',
     demo: { label: 'Explore the project', url: 'https://sapnilpatel.github.io/Silicon-Validation-Log-Analysis-Agent/' },
     image: { src: '/work/svla.webp', alt: 'Project page for the log-analysis agent with its measured accuracy and speed', width: 1120, height: 700 },
@@ -63,7 +63,7 @@ export const featured = [
       { value: '5.08M', label: 'transfers processed with PySpark' },
       { value: '50/50', label: 'reports citing only real transfers' },
     ],
-    stack: ['PySpark', 'HDBSCAN', 'XGBoost', 'Claude', 'Streamlit'],
+    stack: ['Python', 'PySpark', 'HDBSCAN', 'XGBoost', 'Claude', 'Streamlit'],
     repo: 'https://github.com/SapnilPatel/fraud-ring-investigator',
     image: { src: '/work/fraud-ring.webp', alt: 'Fraud-Ring Investigator showing a graph of transfers between accounts next to the agent-written case report', width: 1120, height: 700 },
     footnote: 'IBM synthetic data. Precision compared at the same number of flagged accounts; recall is 38.0%.',
@@ -150,7 +150,7 @@ export const flagships = [
        bloom-filter dedup ◀── links ─── parser ─▶ positional inverted index
                                                       │
 query ─▶ tokenize ─▶ posting-list intersection ─▶ BM25 ─▶ top-K heap`,
-    stack: ['Python', 'asyncio', 'BM25', 'REST API', 'Prometheus'],
+    stack: ['Python', 'asyncio', 'BM25', 'PostgreSQL', 'REST API', 'Prometheus'],
     note: 'Inverting the question — look up the word, not the page — is the one trick that makes every search engine fast.',
   },
 ];
@@ -296,14 +296,6 @@ export const projects = [
   },
 ];
 
-export const skills = {
-  Languages: ['Python', 'C++', 'Java', 'JavaScript', 'C', 'SQL', 'Bash', 'Kotlin', 'Scala'],
-  'ML & Deep Learning': ['PyTorch', 'TensorFlow', 'Transformers', 'Hugging Face', 'DeepSpeed', 'scikit-learn', 'XGBoost', 'OpenCV'],
-  'LLM & Agents': ['LangChain', 'LangGraph', 'CrewAI', 'Ollama', 'RAG', 'Vector databases', 'LLM fine-tuning', 'Claude Code'],
-  'Backend & Systems': ['FastAPI', 'Docker', 'Kubernetes (GKE)', 'CI/CD', 'Linux', 'Prometheus / Grafana', 'pytest', 'CUDA'],
-  'Cloud & Databases': ['AWS (SageMaker, EC2, S3)', 'GCP', 'PostgreSQL', 'MongoDB', 'Redis', 'Pinecone'],
-};
-
 export const hobbies = [
   {
     icon: '⛰',
@@ -331,7 +323,7 @@ export const whatIDo = [
   {
     icon: '●',
     title: 'Agentic AI Systems',
-    body: 'Multi-agent workflows, reasoning loops, autonomous task execution — LangGraph, CrewAI, human-in-the-loop pipelines.',
+    body: 'Multi-agent workflows, reasoning loops, autonomous task execution — LangGraph, human-in-the-loop pipelines.',
   },
   {
     icon: '■',

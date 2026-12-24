@@ -1,0 +1,41 @@
+---
+import { buildSkillMap } from '../data/skillmap';
+const map = buildSkillMap();
+const uses = (i: number) => map.links.filter(([s]) => s === i).length;
+const skills = map.nodes.map((n, i) => ({ ...n, i, uses: uses(i) })).filter((n) => n.kind === 'skill').sort((a, b) => b.uses - a.uses);
+---
+
+<section id="stack" class="scroll-mt-20 py-14">
+  <h2 class="font-serif text-3xl font-bold text-ink2">Pick a skill. See where I used it.</h2>
+  <p class="mt-3 max-w-2xl leading-relaxed text-mute">
+    Every skill here has a project or a job behind it. The number is how many.
+  </p>
+
+  <div class="mt-6 flex flex-wrap gap-2" role="group" aria-label="Skills">
+    {skills.map((s) => (
+      <button type="button" class="chip skill" data-skill={s.i} aria-pressed="false">{s.name} <span class="ml-1 opacity-60">{s.uses}</span></button>
+    ))}
+  </div>
+
+  <div class="mt-6 grid gap-6 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] md:items-start">
+    <div class="hidden md:block">
+      <canvas id="skill-canvas" class="block h-[540px] w-full cursor-grab select-none active:cursor-grabbing" aria-hidden="true"></canvas>
+      <p class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-mute">
+        <span><i class="dot bg-mark-2"></i>Skills</span><span><i class="dot bg-accent"></i>Projects</span><span><i class="dot bg-ink-blue"></i>Jobs and research</span>
+        <span>Drag to turn it. Click any ball.</span>
+      </p>
+    </div>
+    <div id="skill-panel" class="card p-5" aria-live="polite"></div>
+  </div>
+  <script type="application/json" id="skill-data" set:html={JSON.stringify(map).replaceAll('<', '\\u003c')} />
+</section>
+
+<style>
+  .skill { padding: 0.375rem 0.75rem; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+  .bg-mark-2 { background: #f0cf6a; }
+  .bg-ink-blue { background: #2f5d7c; }
+</style>
+<script>
+  import '../scripts/skill-map.ts';
+</script>

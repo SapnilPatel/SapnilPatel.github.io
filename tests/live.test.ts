@@ -1,6 +1,7 @@
 // node --experimental-transform-types tests/live.test.ts   (see package.json "test")
 import assert from 'node:assert/strict';
 import { Warehouse } from '../src/lib/warehouse.ts';
+import { buildSkillMap } from '../src/data/skillmap.ts';
 import { Index, TopK, stem } from '../src/lib/minisearch.ts';
 
 let s = 7; const rnd = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
@@ -56,3 +57,9 @@ assert.equal(ix.search('postg')[0].doc.title, 'Search');
 assert.equal(ix.match('We need strong experience with Postgres and Python')[0].doc.title, 'Search');
 assert.equal(ix.search('haskell').length, 0);
 console.log('search: ok');
+
+const map = buildSkillMap();
+const skillNames = map.nodes.filter((n) => n.kind === 'skill').map((n) => n.name);
+map.nodes.forEach((n, i) => assert(map.links.some((l) => l.includes(i)), `${n.name} has nothing behind it`));
+for (const s of ['Java', 'Kotlin', 'Scala', 'Redis', 'CrewAI']) assert(!skillNames.includes(s), `${s} is not backed by a project`);
+console.log(`skill map: ${skillNames.length} skills, ${map.nodes.length - skillNames.length} projects and jobs, ${map.links.length} links`);
