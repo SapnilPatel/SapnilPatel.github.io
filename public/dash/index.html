@@ -150,6 +150,9 @@ details.fold{margin:4px 20px 16px;color:var(--muted)}
 details.fold summary{cursor:pointer;font-weight:600;padding:4px 0}
 details.fold ul{list-style:none;margin:6px 0 0;padding:0}
 details.fold li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-top:1px solid var(--line-soft)}
+.btn.did{border-color:var(--mint);color:var(--mint)}
+.btn.did:hover{background:var(--mint-wash)}
+.sync{font-size:12.5px;font-weight:600;color:var(--marigold);max-width:260px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;background:var(--text);color:var(--ink);border-radius:var(--r-md);padding:10px 12px 10px 16px;display:none;align-items:center;gap:14px;font-weight:600;max-width:calc(100vw - 32px);box-shadow:var(--shadow)}
 .toast.on{display:flex}
 .toast button{background:none;border:0;color:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:4px}
@@ -337,7 +340,7 @@ details.fold li{display:flex;justify-content:space-between;align-items:center;ga
     <section class="view" id="v-today">
       <div class="topbar">
         <div><h1 class="hello" id="hello"></h1><p class="sub" id="helloSub"></p></div>
-        <div class="tools"><a class="btn" id="trackerLink" target="_blank" rel="noopener">Open tracker</a></div>
+        <div class="tools"><span class="sync" id="sync" role="status"></span><a class="btn" id="trackerLink" target="_blank" rel="noopener">Open tracker</a></div>
       </div>
       <div id="oaAlert"></div>
       <div class="panel reveal" id="rolesPanel">
@@ -345,6 +348,7 @@ details.fold li{display:flex;justify-content:space-between;align-items:center;ga
         <div class="days" id="days" role="group" aria-label="Choose a day"></div>
         <ul class="role-list" id="roleList"></ul>
         <div id="roleApplied"></div>
+        <div id="roleClosed"></div>
       </div>
       <div class="grid g-today">
         <div class="panel">
@@ -414,7 +418,7 @@ details.fold li{display:flex;justify-content:space-between;align-items:center;ga
   </main>
 </div>
 
-<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button type="button" id="toastUndo">Undo</button></div>
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button type="button" id="toastAlt"></button><button type="button" id="toastUndo">Undo</button></div>
 <div class="drawer-bg" id="drawerBg"></div>
 <aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="drTitle">
   <div class="dr-h"><div class="mono" id="drMono"></div><div style="flex:1;min-width:0"><h3 id="drTitle"></h3><div class="t2" id="drSub"></div></div><button class="btn sm" id="drClose" type="button">Close</button></div>
@@ -470,30 +474,91 @@ setTheme(store.get('layer_theme') || 'dark');
 $('#themeBtn').addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
 
 /* ---------- app ---------- */
+const TODO_ST = ['Ready to apply','Found'];
 let D, A, C, RAW;
-/* Items Sapnil removed with the X. Kept in this browser only: { key: { t: label, at: yyyy-mm-dd } } */
-let HIDDEN = {}; try { HIDDEN = JSON.parse(store.get('layer_hidden') || '{}') || {}; } catch(e){}
+/* Remove / restore / Applied. Every click is saved to the tracker through the engine, with a key that can do only that
+   (it is inside the encrypted data). PEND = clicks not saved yet, kept in this browser and retried; ACT = what the tracker has. */
+const parse = (k, z) => { try { return JSON.parse(store.get(k)) || z; } catch(e){ return z; } };
+let ACT = {}, PEND = parse('layer_pending', []), syncErr = '', flushing = false, retryT;
 const K = {
   app: a => 'app:' + a.job_id, mail: u => 'mail:' + u.thread_id + ':' + u.kind, oa: a => 'oa:' + a.assess_id,
   contact: c => 'contact:' + c.contact_id + ':' + c.status + (c.reply_date || ''), prep: a => 'prep:' + a.job_id + ':' + a.outcome,
   promise: p => 'promise:' + key(p.company) + ':' + p.due + ':' + key(p.what), ref: r => 'ref:' + key(r.company) + ':' + key(r.name), fix: a => 'fix:' + a.job_id };
-const isHidden = k => Object.prototype.hasOwnProperty.call(HIDDEN, k);
-function view(){   // what the page shows = the data minus everything removed; a removed role takes its emails with it
-  const gone = new Set((RAW.applications||[]).filter(a => isHidden(K.app(a))).map(a => a.job_id));
-  D = Object.assign({}, RAW, { unmatched:(RAW.unmatched||[]).filter(u => !isHidden(K.mail(u))), assessments:(RAW.assessments||[]).filter(a => !isHidden(K.oa(a))) });
-  A = (RAW.applications||[]).filter(a => !gone.has(a.job_id));
+const STATE = { remove:'removed', restore:'restored', applied:'applied', unapplied:'unapplied' };
+function stateOf_(k){ const p = PEND.filter(x => x.key === k).pop(), a = ACT[k]; return p ? { state:STATE[p.act], on:p.on, at:'9', prev:a && a.prev, label:p.label } : a; }
+const isHidden = k => (stateOf_(k) || {}).state === 'removed';
+function refOf(k){   // which tracker row an item is
+  const t = k.split(':')[0], list = { app:RAW.applications, prep:RAW.applications, fix:RAW.applications, mail:RAW.unmatched, oa:RAW.assessments, contact:RAW.contacts, promise:RAW.promises, ref:RAW.referrals }[t] || [];
+  const e = list.find(x => K[t](x) === k);
+  if (!e) return t === 'app' ? { id:k.slice(4) } : {};
+  return { id:e.job_id && ['app','prep','fix'].includes(t) ? e.job_id : e.thread_id || e.assess_id || e.contact_id || '', kind:t === 'mail' ? e.kind : '', company:e.company || '', what:e.what || '', name:e.name || '' };
+}
+function view(){   // what the page shows = the data plus the clicks; a removed role takes its emails with it
+  const gone = new Set();
+  A = (RAW.applications||[]).map(a => { const s = stateOf_(K.app(a)); if (!s) return a;
+    const open = TODO_ST.includes(a.status), newer = s.at > RAW.generated;
+    if (s.state === 'removed' && (open || a.status === 'Skipped')) { gone.add(a.job_id); return null; }
+    if (s.state === 'applied' && (open || (newer && a.status === 'Applied'))) return Object.assign({}, a, { status:'Applied', applied_date:s.on || iso(today) });
+    if (newer && ((s.state === 'restored' && a.status === 'Skipped') || (s.state === 'unapplied' && a.status === 'Applied'))) return Object.assign({}, a, { status:TODO_ST.includes(s.prev) ? s.prev : a.resume_link ? 'Ready to apply' : 'Found', applied_date:'' });
+    return a; }).filter(Boolean);
+  D = Object.assign({}, RAW, { unmatched:(RAW.unmatched||[]).filter(u => !isHidden(K.mail(u))), assessments:(RAW.assessments||[]).filter(a => !isHidden(K.oa(a))),
+    closed:(RAW.closed||[]).filter(c => (stateOf_('app:' + c.job_id) || {}).state !== 'restored') });
   C = (RAW.contacts||[]).filter(c => !gone.has(c.job_id) && !isHidden(K.contact(c)));
 }
-function renderAll(){ view(); renderToday(); renderPipeline(); renderCompanies(); renderLearning(); renderSystem(); }
-let toastTimer;
-function hide(k, label){
-  HIDDEN[k] = { t:label, at:iso(today) }; store.set('layer_hidden', JSON.stringify(HIDDEN)); renderAll();
-  $('#toastMsg').textContent = 'Removed: ' + label; $('#toast').classList.add('on'); $('#toastUndo').onclick = () => unhide(k);
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('on'), 8000);
+function renderAll(){ view(); renderToday(); renderPipeline(); renderCompanies(); renderLearning(); renderSystem(); renderSync(); }
+function renderSync(){
+  const n = PEND.length;
+  $('#sync').textContent = !n || (flushing && !syncErr) ? '' : `${n} ${n === 1 ? 'change' : 'changes'} on this device only. ${syncErr || 'Saving…'}`;
 }
-function unhide(k){ delete HIDDEN[k]; store.set('layer_hidden', JSON.stringify(HIDDEN)); $('#toast').classList.remove('on'); renderAll(); }
-const xBtn = (k, label) => `<button class="x" type="button" data-k="${esc(k)}" data-l="${esc(label)}" title="Remove from dashboard" aria-label="Remove ${esc(label)} from dashboard"><svg><use href="#i-x"/></svg></button>`;
-document.addEventListener('click', e => { const b = e.target.closest('.x'); if (b) hide(b.dataset.k, b.dataset.l); const r = e.target.closest('[data-restore]'); if (r) unhide(r.dataset.restore); });
+let toastTimer;
+function toast(msg, undo, alt){
+  $('#toastMsg').textContent = msg; $('#toast').classList.add('on');
+  $('#toastUndo').style.display = undo ? '' : 'none'; $('#toastUndo').onclick = undo || null;
+  $('#toastAlt').style.display = alt ? '' : 'none'; $('#toastAlt').textContent = alt ? alt[0] : ''; $('#toastAlt').onclick = alt ? alt[1] : null;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('on'), 10000);
+}
+function act(k, label, what, on){
+  PEND = PEND.filter(x => x.key !== k).concat({ n:Date.now() + ':' + Math.random(), key:k, label, act:what, on, ref:refOf(k) });
+  store.set('layer_pending', JSON.stringify(PEND));
+  const draft = what === 'remove' && k.startsWith('app:') && (RAW.contacts||[]).some(c => 'app:' + c.job_id === k && c.status === 'Draft ready - send');
+  const known = !k.startsWith('app:') || (RAW.applications||[]).some(a => K.app(a) === k);
+  renderAll();
+  if (what === 'remove') toast('Removed: ' + label + (draft ? '. Its Gmail draft is deleted within the hour' : ''), () => act(k, label, 'restore'));
+  else if (what === 'applied') { const y = new Date(today); y.setDate(y.getDate() - 1);
+    toast('Applied' + (on ? ' yesterday' : '') + ': ' + label, () => act(k, label, 'unapplied'), on ? null : ['It was yesterday', () => act(k, label, 'applied', iso(y))]); }
+  else toast((what === 'restore' ? 'Restored: ' : 'Not applied: ') + label + (known ? '' : '. It comes back within the hour'));
+  flush();
+}
+const setAct = list => { ACT = {}; (list||[]).forEach(a => ACT[a.key] = a); };
+async function engine(ops){
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 45000);
+  try { const r = await fetch(RAW.api.url, { method:'POST', body:JSON.stringify({ kind:'dash', key:RAW.api.key, ops }), signal:c.signal }); return await r.json(); }   // a plain-text body: Apps Script can't answer a CORS preflight
+  finally { clearTimeout(t); }
+}
+async function flush(){   // saves waiting clicks; with none waiting, reads clicks made on other devices
+  if (flushing) return;
+  clearTimeout(retryT);
+  if (!RAW.api) { syncErr = 'Saving to the tracker is not set up.'; renderSync(); return; }
+  flushing = true; let wait = 30e3;
+  try {
+    do {
+      const batch = PEND.slice(0, 25), res = await engine(batch.map(({ key, label, act, on, ref }) => ({ key, label, act, on, ref })));
+      if (!res.ok) throw new Error(res.error || 'error');
+      if (!Array.isArray(res.actions)) throw new Error('bad key');
+      setAct(res.actions); syncErr = '';
+      const sent = new Set(batch.map(x => x.n)); PEND = PEND.filter(x => !sent.has(x.n)); store.set('layer_pending', JSON.stringify(PEND));
+    } while (PEND.length);
+  } catch(e){
+    const old = /bad (key|token)/.test(e.message); if (old) wait = 5 * 60e3;
+    syncErr = old ? 'The engine needs the new Code.gs.' : 'Trying again soon.';
+    if (PEND.length) retryT = setTimeout(flush, wait);
+  } finally { flushing = false; }
+  const f = document.activeElement; if (!f || !['INPUT'].includes(f.tagName)) renderAll(); else renderSync();
+}
+let lastSync = 0;
+document.addEventListener('visibilitychange', () => { if (!document.hidden && RAW && Date.now() - lastSync > 60e3) { lastSync = Date.now(); flush(); } });
+const xBtn = (k, label) => `<button class="x" type="button" data-act="remove" data-k="${esc(k)}" data-l="${esc(label)}" title="Remove from dashboard" aria-label="Remove ${esc(label)} from dashboard"><svg><use href="#i-x"/></svg></button>`;
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.k, b.dataset.l, b.dataset.act); });
 const STAGES = [
   {k:'ready',  label:'Resume ready', test:a => a.status === 'Ready to apply'},
   {k:'applied',label:'Applied',      test:a => ['Applied','Outreach running'].includes(a.status)},
@@ -502,13 +567,17 @@ const STAGES = [
   {k:'offer',  label:'Offer',        test:a => a.status === 'Offer'},
 ];
 function start(data){
-  RAW = data; view();
+  RAW = data; setAct(data.actions);
+  const old = parse('layer_hidden', {});   // removals from the first version, which lived only in this browser
+  Object.keys(old).forEach(k => { if (!stateOf_(k)) PEND.push({ n:'old:' + k, key:k, label:old[k].t, act:'remove', ref:refOf(k) }); });
+  store.set('layer_pending', JSON.stringify(PEND)); store.del('layer_hidden');
+  view();
   $('#lock').style.display = 'none'; $('#app').classList.add('on');
   $('#trackerLink').href = D.tracker_url || '#';
   const age = (Date.now() - new Date(D.generated.replace(' ','T'))) / 36e5;
   $('#fresh').innerHTML = `<span class="dot ${age > 26 ? 'warn' : ''}"></span>Updated ${esc(ago(D.generated) || 'today')}`;
   renderAll();
-  route();
+  route(); lastSync = Date.now(); flush();
 }
 function route(){
   const v = (location.hash || '#today').slice(1);
@@ -547,7 +616,6 @@ function renderTodo(){
   const m = $('#moreTodo'); if (m) m.onclick = () => { todoShown += 12; renderTodo(); };
 }
 /* ---------- roles by day ---------- */
-const TODO_ST = ['Ready to apply','Found'];
 let dayPick = null;
 const dayOf = a => String(a.date_found||'').slice(0,10);
 function matchRing(a){
@@ -564,7 +632,7 @@ function roleRow(a){
       <div class="meta"><span class="tag ${ready ? 'good' : ''}">${ready ? 'Resume ready' : 'No resume yet'}</span>${a.tier ? `<span class="tag ${esc(a.tier)}">Tier ${esc(a.tier)}</span>` : ''}${a.ats_coverage && a.score ? `<span class="tag">Job fit ${esc(a.score)}</span>` : ''}${a.location ? `<span class="tag">${esc(a.location.length > 44 ? a.location.slice(0,42) + '…' : a.location)}</span>` : ''}</div>
       ${a.ats_missing ? `<div class="miss">Missing from resume: ${esc(a.ats_missing)}</div>` : ''}
       ${mails.length ? `<div class="mails">${mails.map(c => `<div>${c.status === 'Draft ready - send' ? `Email draft ready for <b>${esc(c.name)}</b>${c.title ? ', ' + esc(c.title) : ''} · <a href="${DRAFTS}" target="_blank" rel="noopener">Open drafts</a>` : c.status === 'Needs email' ? `Email address still needed for <b>${esc(c.name)}</b>${c.title ? ', ' + esc(c.title) : ''}` : `<b>${esc(c.name)}</b> replied`}</div>`).join('')}</div>` : ''}</div>
-    <div class="acts">${links.map(([l,u]) => `<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">${l}</a>`).join('')}</div>${xBtn(K.app(a), a.company + (a.title ? ', ' + a.title : ''))}</li>`;
+    <div class="acts">${links.map(([l,u]) => `<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">${l}</a>`).join('')}<button class="btn sm did" type="button" data-act="applied" data-k="${esc(K.app(a))}" data-l="${esc(a.company + (a.title ? ', ' + a.title : ''))}" aria-label="I applied to ${esc(a.company)}">Applied ✓</button></div>${xBtn(K.app(a), a.company + (a.title ? ', ' + a.title : ''))}</li>`;
 }
 function renderRoles(){
   const days = Array.from({length:10}, (_,i) => { const x = new Date(today); x.setDate(x.getDate() - i); return iso(x); }), last = days[9];
@@ -581,13 +649,15 @@ function renderRoles(){
   $('#rolesHint').textContent = `${list.length} to apply, found ${label}. Best match first`;
   $('#roleList').innerHTML = list.map(roleRow).join('') || `<li class="empty">No roles left to apply to from ${dayPick === days[0] ? 'today' : esc(label.replace(/^on /,''))}. Pick another day above.</li>`;
   const done = dayPick === 'older' ? [] : A.filter(a => !TODO_ST.includes(a.status) && inPick(dayPick)(a));
-  $('#roleApplied').innerHTML = done.length ? `<details class="fold"><summary>${done.length} already applied or closed</summary><ul>${done.map(a => `<li><span><b>${esc(a.company)}</b> ${esc(a.title || '')}</span><span>${esc(a.status)}</span></li>`).join('')}</ul></details>` : '';
+  $('#roleApplied').innerHTML = done.length ? `<details class="fold"><summary>${done.length} already applied or closed</summary><ul>${done.map(a => `<li><span><b>${esc(a.company)}</b> ${esc(a.title || '')}</span><span>${esc(a.status)}${(stateOf_(K.app(a))||{}).state === 'applied' && a.status === 'Applied' ? ` <button class="btn sm" type="button" data-act="unapplied" data-k="${esc(K.app(a))}" data-l="${esc(a.company)}">Undo</button>` : ''}</span></li>`).join('')}</ul></details>` : '';
+  const cl = D.closed || [], wasOpen = $('#roleClosed details') && $('#roleClosed details').open;
+  $('#roleClosed').innerHTML = cl.length ? `<details class="fold" ${wasOpen ? 'open' : ''}><summary>${cl.length} closed ${cl.length === 1 ? 'job' : 'jobs'} removed automatically in the last 7 days</summary><ul>${cl.map(c => `<li><span><b>${esc(c.company)}</b> ${esc(c.title)} · ${esc(fmtDay(c.on))}</span><span class="acts"><a class="btn sm" href="${esc(c.url)}" target="_blank" rel="noopener">Posting</a><button class="btn sm" type="button" data-act="restore" data-k="${esc('app:' + c.job_id)}" data-l="${esc(c.company + ', ' + c.title)}">Restore</button></span></li>`).join('')}</ul></details>` : '';
   $$('#roleList .co').forEach(b => b.onclick = () => openCompany(b.dataset.co));
   return n(days[0]);
 }
 function renderRemoved(){
-  const ks = Object.keys(HIDDEN).sort((a,b) => String(HIDDEN[b].at).localeCompare(String(HIDDEN[a].at))), was = $('#removed details'), open = was && was.open;
-  $('#removed').innerHTML = ks.length ? `<details class="fold" ${open ? 'open' : ''}><summary>Removed by you (${ks.length})</summary><ul>${ks.map(k => `<li><span>${esc(HIDDEN[k].t)}</span><button class="btn sm" type="button" data-restore="${esc(k)}">Restore</button></li>`).join('')}</ul></details>` : '';
+  const ks = [...new Set(PEND.map(p => p.key).concat(Object.keys(ACT)))].filter(isHidden).sort((a,b) => String(stateOf_(b).at).localeCompare(String(stateOf_(a).at))), was = $('#removed details'), open = was && was.open;
+  $('#removed').innerHTML = ks.length ? `<details class="fold" ${open ? 'open' : ''}><summary>Removed by you (${ks.length})</summary><ul>${ks.slice(0,40).map(k => { const l = stateOf_(k).label; return `<li><span>${esc(l)}</span><button class="btn sm" type="button" data-act="restore" data-k="${esc(k)}" data-l="${esc(l)}">Restore</button></li>`; }).join('')}</ul></details>` : '';
 }
 function renderToday(){
   todoAll = todoItems();
