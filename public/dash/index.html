@@ -115,6 +115,28 @@ main{padding:30px 40px 60px;max-width:1240px;width:100%;min-width:0}
 .empty{padding:26px 20px;color:var(--muted)}
 .more{display:block;width:calc(100% - 16px);margin:0 8px 10px;text-align:center;color:var(--muted);background:none;border:1px dashed var(--line);border-radius:var(--r-md);padding:8px;cursor:pointer}
 
+/* ---------- applied per day ---------- */
+.perday{margin-bottom:18px}
+.pd-body{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;padding:10px 20px 16px;align-items:end}
+.pd-total{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.pd-sum{color:var(--muted);font-size:13px}
+.pd-sum b{color:var(--text)}
+.pd-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.pd-day{background:none;border:0;padding:4px 2px 5px;border-radius:var(--r-md);cursor:pointer;text-align:center;line-height:1.25}
+.pd-day:hover,.pd-day.on{background:var(--raised)}
+.pd-day.on{box-shadow:inset 0 0 0 1px var(--iris)}
+.pd-plot{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:112px;border-bottom:1px solid var(--line)}
+.pd-n{font-weight:800;font-size:15px;margin-bottom:3px}
+.pd-bar{width:min(38px,70%);background:var(--iris);border-radius:4px 4px 0 0}
+.pd-day.zero .pd-n{color:var(--marigold)}
+.pd-wd{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:6px}
+.pd-day.now .pd-wd{color:var(--text);font-weight:800}
+.pd-dt{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.pd-list{border-top:1px solid var(--line-soft);padding:12px 20px 14px}
+.pd-list ul{list-style:none;margin:6px 0 0;padding:0}
+.pd-list li{padding:4px 0}
+@media (max-width:980px){.pd-body{grid-template-columns:minmax(0,1fr);gap:12px}.pd-bars{gap:2px}}
+
 /* ---------- roles by day ---------- */
 .days{display:grid;grid-template-columns:repeat(11,minmax(74px,1fr));gap:8px;padding:14px 20px 4px;overflow-x:auto}
 .day{background:var(--raised);border:1px solid var(--line-soft);border-radius:var(--r-md);padding:9px 6px 8px;text-align:center;cursor:pointer;line-height:1.25}
@@ -343,6 +365,11 @@ details.fold li{display:flex;justify-content:space-between;align-items:center;ga
         <div class="tools"><span class="sync" id="sync" role="status"></span><a class="btn" id="trackerLink" target="_blank" rel="noopener">Open tracker</a></div>
       </div>
       <div id="oaAlert"></div>
+      <div class="panel perday">
+        <div class="panel-h"><h2>Applications per day</h2><span class="hint">Last 7 days. Click a day to see them</span></div>
+        <div class="pd-body"><div id="pdSum"></div><div class="pd-bars" id="pdBars" role="group" aria-label="Applications sent on each of the last 7 days"></div></div>
+        <div id="pdList" aria-live="polite"></div>
+      </div>
       <div class="panel reveal" id="rolesPanel">
         <div class="panel-h"><h2>Roles by day found</h2><span class="hint" id="rolesHint"></span></div>
         <div class="days" id="days" role="group" aria-label="Choose a day"></div>
@@ -615,6 +642,20 @@ function renderTodo(){
   if (todoAll.length > todoShown) ul.insertAdjacentHTML('beforeend', `<li style="display:block;padding:0"><button class="more" id="moreTodo" type="button">Show ${todoAll.length - todoShown} more</button></li>`);
   const m = $('#moreTodo'); if (m) m.onclick = () => { todoShown += 12; renderTodo(); };
 }
+/* ---------- applied per day ---------- */
+let pdPick = null;
+function renderPerDay(){
+  const days = Array.from({length:7}, (_,i) => { const x = new Date(today); x.setDate(x.getDate() - 6 + i); return iso(x); });
+  const on = p => A.filter(a => a.status !== 'Skipped' && String(a.applied_date||'').slice(0,10) === p), ns = days.map(p => on(p).length);
+  const total = ns.reduce((a,b) => a+b, 0), max = Math.max(1, ...ns), avg = Math.round(total/7*10)/10, zero = ns.slice(0,6).filter(n => !n).length;
+  if (!days.includes(pdPick)) pdPick = null;
+  $('#pdSum').innerHTML = `<div class="pd-total">${total}</div><div class="pd-sum">applied in 7 days, <b>${avg} a day</b> on average</div><div class="pd-sum">${zero ? `<b>${zero}</b> ${zero === 1 ? 'day' : 'days'} before today with none` : 'You applied on every day before today'}</div>`;
+  $('#pdBars').innerHTML = days.map((p,i) => { const n = ns[i], wd = i === 6 ? 'Today' : d(p).toLocaleDateString('en-US',{weekday:'short'});
+    return `<button type="button" class="pd-day ${n ? '' : 'zero'} ${i === 6 ? 'now' : ''} ${p === pdPick ? 'on' : ''}" data-p="${p}" aria-pressed="${p === pdPick}" aria-label="${wd} ${fmtDay(p)}: ${n} applied"><span class="pd-plot"><span class="pd-n">${n}</span><span class="pd-bar" style="height:${Math.round(n/max*84)}px"></span></span><span class="pd-wd">${wd}</span><span class="pd-dt">${fmtDay(p)}</span></button>`; }).join('');
+  $$('#pdBars .pd-day').forEach(b => b.onclick = () => { pdPick = pdPick === b.dataset.p ? null : b.dataset.p; renderPerDay(); const x = $(`#pdBars [data-p="${b.dataset.p}"]`); if (x) x.focus({preventScroll:true}); });
+  const l = pdPick ? on(pdPick) : [];
+  $('#pdList').innerHTML = pdPick ? `<div class="pd-list"><b>${l.length} applied ${pdPick === days[6] ? 'today' : 'on ' + fmtDay(pdPick)}</b>${l.length ? `<ul>${l.map(a => `<li><b>${esc(a.company)}</b> ${esc(a.title || 'Role not recorded')}</li>`).join('')}</ul>` : '<div class="pd-sum">Nothing recorded. If you did apply, use Mark applied on the role.</div>'}</div>` : '';
+}
 /* ---------- roles by day ---------- */
 let dayPick = null;
 const dayOf = a => String(a.date_found||'').slice(0,10);
@@ -667,7 +708,7 @@ function renderToday(){
   $('#helloSub').innerHTML = `<b>${fresh} ${fresh === 1 ? 'role' : 'roles'}</b> found today to apply to, <b>${all}</b> ${all === 1 ? 'resume' : 'resumes'} ready in total${urgent ? `, and <b>${urgent} other ${urgent === 1 ? 'thing' : 'things'}</b> below` : ''}. Goal: an offer closed in January 2027.`;
   $('#navTodo').textContent = urgent || '';
   $('#todoHint').textContent = urgent ? urgent + ' open' : '';
-  renderTodo(); renderRemoved(); renderFlow(); renderWeek(); renderOA();
+  renderPerDay(); renderTodo(); renderRemoved(); renderFlow(); renderWeek(); renderOA();
 }
 function renderFlow(){
   const counts = STAGES.map(s => A.filter(s.test).length);
