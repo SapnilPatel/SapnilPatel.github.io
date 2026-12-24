@@ -313,7 +313,7 @@ export const whatIDo = [
   {
     icon: '◆',
     title: 'Backend & Distributed Systems',
-    body: 'Concurrent, high-throughput microservices — FastAPI, PostgreSQL, Redis, async pipelines with backpressure and admission control.',
+    body: 'Concurrent, high-throughput microservices — FastAPI, PostgreSQL, async pipelines with backpressure and admission control.',
   },
   {
     icon: '▲',
