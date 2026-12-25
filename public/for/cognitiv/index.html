@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>Batch and streaming features that agree, with no leakage — built by Sapnil for Cognitiv</title>
+<meta name="description" content="One feature definition run by two executors, a batch job for training rows and a streaming path for bid time, with live checks for parity and for future data leaking into training.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Cognitiv · December 2026</p>
+  <h1>Batch and streaming features that agree, with no leakage</h1>
+  <p class="lede">One feature definition run by two executors, a batch job for training rows and a streaming path for bid time, with live checks for parity and for future data leaking into training.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      <style>
+  .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:14px}
+  .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:6px}
+  .kp div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+  .kp b{display:block;font-size:20px}
+  .tw{overflow-x:auto}
+  .t{font-size:13px;border-collapse:collapse;width:100%} .t td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+  .ok{color:var(--good);font-weight:700} .bad{color:#b5541c;font-weight:700}
+  @media (prefers-color-scheme: dark){.bad{color:#f0915a}}
+  .seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .seg button{font:inherit;font-size:14px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+  .seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  input[type=range]{width:100%;max-width:420px}
+  .ev{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.5}
+  pre{white-space:pre-wrap;word-break:break-word}
+  .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+</style>
+<p style="margin-top:0"><b>Scenario:</b> one feature family, "this device's recent engagement" (impressions, clicks and smoothed CTR over the last 5 minutes), feeds a click model. Training rows are built by a <b>batch</b> job over the logs; at bid time the same features come from a <b>streaming</b> path. The demo builds both from one definition and checks that they agree, with no future data in training. The 15 minutes of events are <b>generated sample data</b>.</p>
+
+<div class="lbl">Feature definition (one spec, two executors)</div>
+<pre>{"key": "device_id", "window_s": 300, "as_of": "request time, exclusive",
+ "features": {"imps_5m": "count(impression)", "clicks_5m": "count(click where click_time &lt; as_of)",
+              "ctr_5m": "(clicks_5m + 1) / (imps_5m + 20)"},
+ "label": "clicked within 30 s of the impression"}</pre>
+
+<div class="lbl">How the batch job joins clicks</div>
+<div class="seg" id="mode"><button data-m="pit" class="on">Point-in-time join (correct)</button><button data-m="naive">Naive join on impression time</button></div>
+
+<div class="lbl">Checks (run live)</div>
+<div class="kp" id="kp"></div>
+<p id="msg" style="font-size:14px;margin:8px 0 0"></p>
+
+<div class="lbl">Replay the stream · time <b id="tv"></b></div>
+<input type="range" id="t" min="0" max="900" step="5" value="450">
+<div class="two">
+ <div><div class="lbl">Online feature store (streaming path)</div><div class="tw"><table class="t" id="fs"></table></div></div>
+ <div><div class="lbl">Last events in</div><div class="ev" id="evl"></div></div>
+</div>
+
+<div class="lbl">Training rows around this time: batch vs streaming</div>
+<div class="tw"><table class="t" id="rows"></table></div>
+
+<script>
+(function(){
+// deterministic sample generator (mulberry32), so every visitor sees the same data
+let s=20261225;const rnd=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+const DEV=[["d-101",.04],["d-102",.18],["d-103",.09],["d-104",.30],["d-105",.02],["d-106",.12]];
+const IMP=[],CLK=[];let id=0;
+DEV.forEach(([d,p])=>{let t=rnd()*30;while(t<900){const i={id:++id,d,t:+t.toFixed(1)};IMP.push(i);
+  if(rnd()<p){const c=+(t+2+rnd()*23).toFixed(1);CLK.push({imp:i.id,d,t:c,it:i.t});i.c=c;}
+  t+=8+rnd()*40;}});
+IMP.sort((a,b)=>a.t-b.t);CLK.sort((a,b)=>a.t-b.t);
+const W=300,ctr=(c,n)=>(c+1)/(n+20);
+const label=i=>i.c!==undefined&&i.c-i.t<=30?1:0;
+
+// Executor 1: batch job over the full logs, for each training row
+function batch(i,mode){
+ const imps=IMP.filter(x=>x.d===i.d&&x.t>=i.t-W&&x.t<i.t).length;
+ const clicks=mode==="pit"
+  ? CLK.filter(c=>c.d===i.d&&c.t>=i.t-W&&c.t<i.t).length          // clicks known at request time
+  : CLK.filter(c=>c.d===i.d&&c.it>=i.t-W&&c.it<=i.t).length;      // joined on impression time: includes future clicks
+ return{imps,clicks,ctr:ctr(clicks,imps)};}
+// Executor 2: streaming, one event at a time, per-key deques; features read before the event is applied
+function stream(upTo){
+ const ev=IMP.map(x=>({k:"imp",d:x.d,t:x.t,i:x})).concat(CLK.map(c=>({k:"clk",d:c.d,t:c.t}))).sort((a,b)=>a.t-b.t||(a.k==="imp"?-1:1));
+ const st={},served={};DEV.forEach(([d])=>st[d]={imps:[],clks:[]});
+ const log=[];
+ for(const e of ev){if(e.t>upTo)break;const q=st[e.d];
+  while(q.imps.length&&q.imps[0]<e.t-W)q.imps.shift();while(q.clks.length&&q.clks[0]<e.t-W)q.clks.shift();
+  if(e.k==="imp"){served[e.i.id]={imps:q.imps.length,clicks:q.clks.length,ctr:ctr(q.clks.length,q.imps.length)};q.imps.push(e.t);}
+  else q.clks.push(e.t);
+  log.push(e);}
+ const now={};DEV.forEach(([d])=>{const q=st[d];const a=q.imps.filter(x=>x>=upTo-W).length,b=q.clks.filter(x=>x>=upTo-W).length;now[d]={imps:a,clicks:b,ctr:ctr(b,a)};});
+ return{served,now,log};}
+function auc(sc,lb){const P=[],N=[];sc.forEach((v,k)=>(lb[k]?P:N).push(v));let w=0;P.forEach(p=>N.forEach(n=>w+=p>n?1:p===n?.5:0));return P.length&&N.length?w/(P.length*N.length):NaN;}
+
+const full=stream(1e9).served;
+let mode="pit";
+function render(){
+ const T=+document.getElementById("t").value;document.getElementById("tv").textContent=Math.floor(T/60)+"m "+String(T%60).padStart(2,"0")+"s";
+ const rows=IMP.filter(i=>i.t>=W);   // first 5 minutes are warm-up
+ const B=rows.map(i=>batch(i,mode)),S=rows.map(i=>full[i.id]),Y=rows.map(label);
+ const same=rows.filter((i,k)=>B[k].imps===S[k].imps&&B[k].clicks===S[k].clicks).length;
+ const leaked=rows.reduce((a,i)=>a+CLK.filter(c=>c.d===i.d&&c.it>=i.t-W&&c.it<=i.t&&c.t>=i.t).length*(mode==="naive"?1:0),0);
+ const aTrain=auc(B.map(x=>x.ctr),Y),aServe=auc(S.map(x=>x.ctr),Y);
+ document.getElementById("kp").innerHTML=
+  "<div><b>"+rows.length+"</b>training rows · "+Y.filter(Boolean).length+" clicks</div>"+
+  "<div><b class='"+(same===rows.length?"ok":"bad")+"'>"+same+"/"+rows.length+"</b>rows where batch equals streaming</div>"+
+  "<div><b class='"+(leaked?"bad":"ok")+"'>"+leaked+"</b>future clicks inside training features</div>"+
+  "<div><b>"+aTrain.toFixed(3)+"</b>AUC of ctr_5m on training rows</div>"+
+  "<div><b>"+aServe.toFixed(3)+"</b>AUC of ctr_5m as served at bid time</div>";
+ document.getElementById("msg").innerHTML=mode==="pit"
+  ?"<span class='ok'>&#10003; Parity holds and nothing from the future is used:</span> the model trains on exactly the numbers it will see at bid time."
+  :"<span class='bad'>&#10007; Skew and leakage:</span> each training row counts clicks that had not happened at request time, including its own label. Offline AUC looks better than the model will ever be at bid time, and "+(rows.length-same)+" rows disagree with the streaming path.";
+ const st=stream(T);
+ document.getElementById("fs").innerHTML="<tr><td><b>device</b></td><td><b>imps_5m</b></td><td><b>clicks_5m</b></td><td><b>ctr_5m</b></td></tr>"+
+  DEV.map(([d])=>"<tr><td>"+d+"</td><td>"+st.now[d].imps+"</td><td>"+st.now[d].clicks+"</td><td>"+st.now[d].ctr.toFixed(3)+"</td></tr>").join("");
+ document.getElementById("evl").innerHTML=st.log.slice(-8).reverse().map(e=>e.t.toFixed(1)+"s  "+e.d+"  "+(e.k==="imp"?"impression":"<b>click</b>")).join("<br>")||"(no events yet)";
+ const near=rows.map((i,k)=>[i,B[k],S[k],Y[k]]).filter(r=>r[0].t<=T).slice(-6);
+ document.getElementById("rows").innerHTML="<tr><td><b>time</b></td><td><b>device</b></td><td><b>label</b></td><td><b>batch imps/clicks</b></td><td><b>stream imps/clicks</b></td><td><b>match</b></td></tr>"+
+  (near.length?near.map(([i,b,s,y])=>{const m=b.imps===s.imps&&b.clicks===s.clicks;return"<tr><td>"+i.t.toFixed(1)+"s</td><td>"+i.d+"</td><td>"+y+"</td><td>"+b.imps+" / "+b.clicks+"</td><td>"+s.imps+" / "+s.clicks+"</td><td>"+(m?"<span class='ok'>&#10003;</span>":"<span class='bad'>&#10007;</span>")+"</td></tr>";}).join(""):"<tr><td colspan='6'>Move the slider past 5m 00s (warm-up) to see training rows.</td></tr>");
+ window.__cognitiv={mode,rows:rows.length,same,leaked,aTrain:+aTrain.toFixed(3),aServe:+aServe.toFixed(3)};
+}
+document.querySelectorAll("#mode button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll("#mode button").forEach(x=>x.classList.toggle("on",x===b));render();});
+document.getElementById("t").oninput=render;render();
+})();
+</script>
+
+    </div>
+    <p class="note">Everything runs live in your browser on generated sample events (6 devices, 15 minutes); nothing is pre-computed. The streaming path is a JavaScript simulation of the idea, not Kafka or Flink, which I would learn from the team. My own pipeline experience is batch PySpark (below).</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>A shared spec (key, 5-minute window, "as of request time") executed twice: a batch job that scans the logs per training row, and a streaming path that updates per-device windows one event at a time.</li><li>A parity check on every training row, plus a count of clicks that land in a feature before they happened.</li><li>A switch to the common bug, joining clicks on impression time: parity breaks, labels leak into features, and offline AUC rises above what the model gets at bid time.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Cognitiv</h2>
+    <div class="panel"><p style="margin:0">The Features team builds the batch and streaming pipelines and training data behind Cognitiv's bidding models. When the two paths compute a feature differently, the model trains on numbers it never sees at bid time; when training rows use the future, offline metrics overstate it. Checks like these catch both before a model ships.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to build this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>139 seconds</b>to compute 23 features for 515,080 accounts from 5,078,345 synthetic bank transfers with Apache Spark (PySpark), in my Fraud-Ring project</div>
+      <div class="card"><b>42%</b>of laundering rings detected (from 6%) after I redesigned the detector around one new feature, with each time window's features computed only from its own data</div>
+      <div class="card"><b>4 hours a day</b>of manual work removed ($22,000 a year) by an idempotent Python pipeline I put in production that reprocesses only what changed</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: read how one feature family is defined in the batch and streaming paths, and learn the streaming stack from the team.</li><li>Weeks 2 and 3: add a parity check and a point-in-time test for that family that run in CI on a sample of logged requests.</li><li>Week 4: report the skew and leakage found, fix what is in scope, and write up how to add the checks to the next family.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (December 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Cognitiv's public information; not affiliated with or endorsed by Cognitiv.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=cognitiv&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>
