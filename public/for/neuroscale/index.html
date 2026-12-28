@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>A sourcing agent that ranks, drafts and waits for approval — built by Sapnil for Neuroscale</title>
+<meta name="description" content="A small recruiting agent that runs in your browser on invented profiles: hybrid keyword and concept ranking for a requisition, then outreach drafts that must pass checks and a recruiter's approval before anything is queued.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Neuroscale · December 2026</p>
+  <h1>A sourcing agent that ranks, drafts and waits for approval</h1>
+  <p class="lede">A small recruiting agent that runs in your browser on invented profiles: hybrid keyword and concept ranking for a requisition, then outreach drafts that must pass checks and a recruiter's approval before anything is queued.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      <style>
+  .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:16px 0 6px}
+  .lbl:first-child{margin-top:0}
+  .q{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px;font-size:14px}
+  .row input[type=range]{flex:1;min-width:140px}
+  .tw{overflow-x:auto;margin-top:6px}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  td,th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+  th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+  .bar{display:inline-block;height:8px;border-radius:4px;background:var(--accent);vertical-align:middle;margin-right:6px}
+  .muted{color:var(--muted)}
+  .chip{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:0 6px;margin:2px 2px 0 0}
+  .chip.hit{border-color:var(--accent);background:var(--accent-soft)}
+  .act{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;background:var(--bg)}
+  .act pre{white-space:pre-wrap;word-break:break-word;margin:8px 0}
+  .chk{font-size:13px;margin:2px 0}
+  .ok{color:var(--good);font-weight:600}
+  .bad{color:#c0392b;font-weight:600}
+  .sbtn{padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;margin:4px 6px 0 0}
+  .sbtn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+  .sbtn:disabled{opacity:.45;cursor:not-allowed}
+  .log{font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--accent-soft);border-radius:8px;padding:10px;min-height:44px;white-space:pre-wrap;word-break:break-word}
+</style>
+<div class="lbl">1 · Sample requisition (invented company)</div>
+<div style="font-size:14px"><b>Backend Engineer, TypeScript</b> · Harborline Freight (fictional) · Remote, US · must have: TypeScript, Node.js, PostgreSQL</div>
+<div class="lbl">2 · Recruiter's search, in plain words</div>
+<input id="nsq" class="q" value="typescript node backend engineer postgres search apis remote" aria-label="Recruiter search">
+<div class="row"><span>Keyword (BM25)</span><input id="nsa" type="range" min="0" max="100" value="50" aria-label="Keyword versus concept weight"><span>Concept match</span><span id="nsav" class="muted">50 / 50</span></div>
+<div class="row"><label><input id="nsmust" type="checkbox" checked> Gate on the 3 must-haves before ranking</label></div>
+<div class="lbl">3 · Ranked candidates (10 invented profiles)</div>
+<div class="tw"><table id="nst"></table></div>
+<div class="lbl">4 · The agent proposes actions for the top 3 — a recruiter approves each one</div>
+<div class="row"><button id="nsrun" class="sbtn pri">Run the sourcing agent</button><button id="nsreset" class="sbtn">Reset</button></div>
+<div id="nsacts"></div>
+<div class="lbl">Audit log (every action the agent took or was refused)</div>
+<div id="nslog" class="log">Nothing yet.</div>
+<script>
+(function(){
+const C=[
+ {id:"c1",n:"Priya R. (sample)",yrs:5,loc:"Remote, US",t:"Backend engineer. TypeScript and Node.js services, PostgreSQL schema design, built a search API with Elasticsearch, REST APIs, Docker."},
+ {id:"c2",n:"Marcus L. (sample)",yrs:6,loc:"Remote, US",t:"Full stack JavaScript developer. Express APIs, React front end, MySQL, some TypeScript migration work, GraphQL."},
+ {id:"c3",n:"Elena V. (sample)",yrs:4,loc:"Austin, TX",t:"Platform engineer. Go and Python microservices, Kubernetes, Postgres, Kafka event pipelines, observability."},
+ {id:"c4",n:"Jordan K. (sample)",yrs:3,loc:"Remote, US",t:"Software engineer. NestJS on Node.js in strict TypeScript, Postgres, OpenSearch relevance tuning, background jobs with queues."},
+ {id:"c5",n:"Sam T. (sample)",yrs:7,loc:"Remote, US",t:"Data engineer. SQL, dbt, Snowflake, Airflow, Python ETL, dashboards for finance teams."},
+ {id:"c6",n:"Aisha M. (sample)",yrs:5,loc:"Remote, US",t:"Backend developer. Node.js and TypeScript APIs for a marketplace, PostgreSQL, Redis caching, payments integrations, REST."},
+ {id:"c7",n:"Diego F. (sample)",yrs:2,loc:"Remote, US",t:"Front-end engineer. React, TypeScript, design systems, accessibility, Storybook; some Node.js tooling."},
+ {id:"c8",n:"Wei Z. (sample)",yrs:6,loc:"Seattle, WA",t:"Search engineer. Java, Lucene, ranking and relevance, learning to rank, vector search, A/B tests."},
+ {id:"c9",n:"Hannah B. (sample)",yrs:4,loc:"Remote, US",t:"Backend engineer. Node.js services in JavaScript, Postgres, server APIs, AWS, cron jobs."},
+ {id:"c10",n:"Omar S. (sample)",yrs:5,loc:"Remote, US",t:"Engineer. Python Django APIs, PostgreSQL, Celery, full-text search with Postgres tsvector, REST."}
+];
+// Concept map: a tiny stand-in for vector search (in production: an OpenSearch hybrid query, BM25 + k-NN)
+const CONCEPT={typescript:["typescript","nestjs","javascript"],node:["node.js","nestjs","express"],backend:["backend","server","apis","microservices","services"],postgres:["postgresql","postgres","sql","mysql"],search:["search","elasticsearch","opensearch","lucene","relevance","ranking","tsvector"],apis:["api","apis","rest","graphql"],engineer:["engineer","developer"],remote:["remote"]};
+const MUST=[["TypeScript",/typescript/i],["Node.js",/node\.js|nestjs/i],["PostgreSQL",/postgres/i]];
+const tok=s=>s.toLowerCase().replace(/[^a-z0-9.+ ]/g," ").split(/\s+/).filter(w=>w&&w.length>1).map(w=>w.replace(/\.$/,""));
+const docs=C.map(c=>tok(c.t+" "+c.loc));
+const N=docs.length, avg=docs.reduce((a,d)=>a+d.length,0)/N;
+function bm25(q,d){const k1=1.2,b=.75;let s=0;for(const w of new Set(q)){const df=docs.filter(x=>x.includes(w)).length;if(!df)continue;const idf=Math.log(1+(N-df+.5)/(df+.5));const tf=d.filter(x=>x===w).length;s+=idf*tf*(k1+1)/(tf+k1*(1-b+b*d.length/avg));}return s;}
+function concept(q,d){let hit=[],tot=0;for(const w of new Set(q)){const syn=CONCEPT[w]||[w];tot++;if(syn.some(s=>d.includes(s)))hit.push(w);}return{s:tot?hit.length/tot:0,hit};}
+let ranked=[];
+function rank(){
+ const q=tok(document.getElementById("nsq").value), a=+document.getElementById("nsa").value/100, gate=document.getElementById("nsmust").checked;
+ document.getElementById("nsav").textContent=Math.round(a*100)+" / "+Math.round((1-a)*100);
+ const raw=C.map((c,i)=>({c,k:bm25(q,docs[i]),...concept(q,docs[i]),miss:MUST.filter(m=>!m[1].test(c.t)).map(m=>m[0])}));
+ const mk=Math.max(...raw.map(r=>r.k),1e-9);
+ raw.forEach(r=>{r.kn=r.k/mk;r.score=a*r.kn+(1-a)*r.s;r.out=gate&&r.miss.length>0;});
+ ranked=raw.filter(r=>!r.out).sort((x,y)=>y.score-x.score).concat(raw.filter(r=>r.out).sort((x,y)=>y.score-x.score));
+ const rows=ranked.map((r,i)=>"<tr"+(r.out?" class='muted'":"")+"><td>"+(r.out?"–":i+1)+"</td><td><b>"+r.c.n+"</b><br><span class='muted'>"+r.c.yrs+" yrs · "+r.c.loc+"</span></td><td><span class='bar' style='width:"+Math.round(r.score*70)+"px'></span>"+r.score.toFixed(2)+"<br><span class='muted'>kw "+r.kn.toFixed(2)+" · concept "+r.s.toFixed(2)+"</span></td><td>"+(r.out?"<span class='bad'>gated out:</span> no "+r.miss.join(", "):r.hit.map(h=>"<span class='chip hit'>"+h+"</span>").join(""))+"</td></tr>");
+ document.getElementById("nst").innerHTML="<tr><th>#</th><th>Candidate</th><th>Hybrid score</th><th>Why</th></tr>"+rows.join("");
+}
+// Outreach drafts: written by an LLM ahead of time from each sample profile (replayed here, not generated live)
+const DRAFT={
+ c1:{s:"Backend role at Harborline: your search API work",b:"Hi Priya,\n\nYour TypeScript and Node.js services and the search API you built on Elasticsearch stood out. Harborline Freight is hiring a remote Backend Engineer to build the APIs and PostgreSQL models behind its shipment search.\n\nIf it sounds interesting, reply and I will send the full description.\n\nNot interested? Reply 'no thanks' and I will not follow up.",claims:["typescript","node.js","elasticsearch","search api"]},
+ c4:{s:"Your OpenSearch relevance work + a remote backend role",b:"Hi Jordan,\n\nYou have tuned OpenSearch relevance and run NestJS services in strict TypeScript on Postgres, which is close to what Harborline Freight needs for its shipment search. They are hiring a remote Backend Engineer.\n\nReply and I will share the details.\n\nNot interested? Reply 'no thanks' and I will not follow up.",claims:["opensearch","nestjs","typescript","postgres"]},
+ c6:{s:"Remote TypeScript backend role at Harborline",b:"Hi Aisha,\n\nYour Node.js and TypeScript marketplace APIs and your Kafka streaming work fit Harborline Freight's remote Backend Engineer opening, and the base salary is guaranteed at $210,000.\n\nReply and I will send more.\n\nNot interested? Reply 'no thanks' and I will not follow up.",claims:["node.js","typescript","kafka"]}
+};
+function checks(c,d){
+ const prof=c.t.toLowerCase();
+ const bad=d.claims.filter(x=>!prof.includes(x));
+ return [
+  ["Every skill it mentions is in the candidate's profile", bad.length===0, bad.length?"not in profile: "+bad.join(", "):""],
+  ["No promise about pay or offers", !/\$\d|guarantee/i.test(d.b), /\$\d|guarantee/i.test(d.b)?"mentions pay":""],
+  ["Has an opt-out line", /no thanks/i.test(d.b), ""],
+  ["Under 90 words", d.b.split(/\s+/).length<90, d.b.split(/\s+/).length+" words"]
+ ];
+}
+let log=[];
+function L(s){log.push(new Date().toISOString().slice(11,19)+"  "+s);document.getElementById("nslog").textContent=log.join("\n");}
+function run(){
+ const top=ranked.filter(r=>!r.out).slice(0,3);
+ const box=document.getElementById("nsacts");box.innerHTML="";
+ top.forEach(r=>{
+  const d=DRAFT[r.c.id];
+  const el=document.createElement("div");el.className="act";
+  if(!d){el.innerHTML="<b>"+r.c.n+"</b> · <span class='muted'>no pre-computed draft for this profile in the sample; change the search back to see the agent's drafts.</span>";box.appendChild(el);L("agent: skipped "+r.c.n+" (no draft in sample)");return;}
+  const ck=checks(r.c,d), pass=ck.every(x=>x[1]);
+  el.innerHTML="<b>"+r.c.n+"</b> · proposed action: <b>send first email</b>, then add to a 3-step sequence"+
+   "<pre>Subject: "+d.s+"\n\n"+d.b+"</pre>"+ck.map(x=>"<div class='chk'>"+(x[1]?"<span class='ok'>✓</span> ":"<span class='bad'>✗</span> ")+x[0]+(x[2]?" <span class='muted'>("+x[2]+")</span>":"")+"</div>").join("")+
+   "<div><button class='sbtn pri' "+(pass?"":"disabled")+">Approve and queue</button><button class='sbtn'>Reject</button></div>"+
+   "<div class='chk muted'>"+(pass?"Passed every check: waiting for the recruiter.":"Blocked by the checks: the agent cannot queue this; a recruiter must rewrite it.")+"</div>";
+  const [ap,rj]=el.querySelectorAll("button");
+  ap.onclick=()=>{L("recruiter approved: email to "+r.c.n+" queued (sequence step 1 of 3)");ap.disabled=rj.disabled=true;el.querySelector(".chk.muted").textContent="Approved and queued.";window.__ns.approved++;};
+  rj.onclick=()=>{L("recruiter rejected: email to "+r.c.n);ap.disabled=rj.disabled=true;el.querySelector(".chk.muted").textContent="Rejected; nothing sent.";};
+  box.appendChild(el);
+  L("agent: drafted email for "+r.c.n+" → "+(pass?"checks passed, awaiting approval":"BLOCKED ("+ck.filter(x=>!x[1]).map(x=>x[0].toLowerCase()).join("; ")+")"));
+  if(!pass)window.__ns.blocked++;
+ });
+ window.__ns.drafted=top.length;
+}
+window.__ns={drafted:0,blocked:0,approved:0};
+["nsq","nsa","nsmust"].forEach(id=>document.getElementById(id).addEventListener("input",rank));
+document.getElementById("nsrun").onclick=run;
+document.getElementById("nsreset").onclick=()=>{document.getElementById("nsacts").innerHTML="";log=[];document.getElementById("nslog").textContent="Nothing yet.";window.__ns={drafted:0,blocked:0,approved:0};};
+rank();
+})();
+</script>
+
+    </div>
+    <p class="note">All candidates, the company and the requisition are invented sample data. The three outreach drafts were written by an LLM ahead of time so the page loads instantly; the BM25 ranking, the must-have gate, the checks on each draft and the audit log run live in your browser. A small synonym map stands in for vector search here; in production this would be a hybrid query (BM25 plus k-NN) in OpenSearch. Happy to run the model live on a call.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>Hybrid ranking: real BM25 over each profile blended with a concept match, with a slider for the weight and a must-have gate that removes profiles missing TypeScript, Node.js or PostgreSQL before ranking, so every score is explained.</li><li>An agent step that proposes a first email and a sequence for the top 3 candidates and writes every proposal and decision to an audit log.</li><li>Checks the agent cannot skip: every skill in a draft must appear in the candidate's profile, no promises about pay, an opt-out line and a length limit. One draft invents a skill and promises a salary, so you can watch it get blocked.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Neuroscale</h2>
+    <div class="panel"><p style='margin:0'>Arbi runs sourcing, outreach and screening with AI agents, and recruiters only trust agents that take real actions when they can see why a candidate ranked where they did and stop a bad message before it goes out. The founding role owns exactly this path: OpenSearch hybrid search for matching, typed contracts the agents call, and the guardrails around actions taken in a recruiter's name.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to build this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>2 live systems</b>Apollo and Microsoft 365, reached through MCP by the production Claude agent I deployed; it researches and drafts each email, and sends only when the VP asks</div>
+      <div class="card"><b>20,000 documents</b>searched by the BM25 inverted index I wrote from scratch in my Minisearch engine, with every change gated by 215 tests in CI</div>
+      <div class="card"><b>94%</b>of 52 held-out failures given the right root cause by my multi-agent debugging assistant, after I benchmarked 3 agent designs on the same data</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: ship a small fix end to end through your agent workflow, and read how matching queries and agent actions are built today.</li><li>Weeks 2 and 3: build an offline evaluation set of past searches and recruiter decisions (shortlisted, contacted, rejected) and measure the hybrid ranking against it.</li><li>Week 4: add checks on agent-written outreach that block unsupported claims before a recruiter sees them, and report what share of drafts each check catches.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (December 2026) · <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Neuroscale's public information; not affiliated with or endorsed by Neuroscale.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=neuroscale&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>
