@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>Filling canceled appointments, one ranked offer at a time — built by Sapnil for OpenBots</title>
+<meta name="description" content="A browser-only appointment-recovery matcher on invented patients and slots: it scores every waitlisted patient for an open slot, offers it to the best match, cascades down the list on no reply, and writes the booking back.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for OpenBots · December 2026</p>
+  <h1>Filling canceled appointments, one ranked offer at a time</h1>
+  <p class="lede">A small appointment-recovery matcher that runs in your browser on invented patients and slots: it scores every waitlisted patient for an open slot, offers it to the best match with an AI-drafted message, moves down the list when nobody answers, and writes the booking back to the schedule.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+<style>
+  .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:16px}
+  .slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:6px}
+  .slot{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;cursor:pointer;background:var(--panel);color:var(--ink);text-align:left;font-family:inherit}
+  .slot.sel{border-color:var(--accent);background:var(--accent-soft)}
+  .slot small{display:block;color:var(--muted)}
+  .tag{display:inline-block;font-size:12px;border-radius:6px;padding:0 6px;margin-left:4px;border:1px solid var(--line)}
+  .w{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 16px;font-size:14px;margin-top:6px}
+  .w input{width:100%}
+  .tw{overflow-x:auto}
+  .t{font-size:13px;border-collapse:collapse;width:100%} .t td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  .t tr.off{opacity:.6}
+  .ok{color:var(--good);font-weight:700} .bad{color:#b5541c;font-weight:700} .hold{color:#8a6d00;font-weight:700}
+  @media (prefers-color-scheme: dark){.bad{color:#f0915a}.hold{color:#e0c060}}
+  .bar{display:inline-block;height:8px;border-radius:4px;background:var(--accent);vertical-align:middle}
+  .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .row button{padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;font-size:14px;font-family:inherit;cursor:pointer}
+  .row button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .row button:disabled{opacity:.5;cursor:default}
+  .ev{border-left:3px solid var(--line);padding:6px 10px;margin:8px 0;font-size:14px}
+  .ev.a{border-color:var(--good)} .ev.n{border-color:#8a6d00} .ev.d{border-color:#b5541c}
+  .msg{white-space:pre-wrap;font-size:13px;background:var(--accent-soft);border-radius:8px;padding:8px 10px;margin:6px 0}
+  .msg.old{opacity:.75;text-decoration:line-through;text-decoration-color:rgba(181,84,28,.5)}
+  .chk{font-size:13px}
+  pre{white-space:pre-wrap;word-break:break-word}
+</style>
+<p style="margin-top:0"><b>Scenario:</b> three appointments were just canceled at a sample multi-specialty group: a dermatology follow-up, a telehealth behavioral-health visit and a primary-care visit at a community health center. Eleven <b>invented sample patients</b> are on the waitlist. Pick a slot, adjust the weights, then run the recovery.</p>
+
+<div class="lbl">1 · Open slots (click one)</div>
+<div class="slots" id="slots"></div>
+
+<div class="lbl">2 · Ranking weights (the ranking re-runs live)</div>
+<div class="w" id="wts"></div>
+
+<div class="lbl">3 · Waitlist ranked for this slot</div>
+<div class="tw"><table class="t" id="rank"></table></div>
+
+<div class="lbl">4 · Recovery run</div>
+<div class="row"><button class="primary" id="run">Run recovery</button><button id="step">Next step</button><button id="reset">Reset</button></div>
+<div id="log"></div>
+
+<div class="lbl">Summary across all three slots (live)</div>
+<div class="tw"><table class="t" id="sum"></table></div>
+
+<script>
+(function(){
+const SLOTS=[
+ {id:"S1",label:"Dermatology follow-up",type:"derm-follow",related:["derm-new"],when:"Tue Jan 12, 9:40 am",prov:"Dr. Rivera",provG:"F",site:"Sample Dermatology, Main St",tele:false,maxMi:20,network:"derm",day:"Tue"},
+ {id:"S2",label:"Behavioral health follow-up (telehealth)",type:"bh-follow",related:["bh-new"],when:"Wed Jan 13, 2:00 pm",prov:"Dr. Okafor",provG:"M",site:"Telehealth video visit",tele:true,maxMi:null,network:"bh",day:"Wed"},
+ {id:"S3",label:"Primary care visit",type:"pc",related:[],when:"Thu Jan 14, 8:20 am",prov:"NP Chen",provG:"F",site:"Sample Community Health Center",tele:false,maxMi:15,network:"pc",day:"Thu"}];
+// Invented patients. noShow = sample no-show risk %, wait = days on the waitlist.
+const P=[
+ {id:"P1",name:"Maria G.",want:"derm-follow",elig:true,net:["derm"],mi:6,tele:true,noShow:8,pref:"F",days:["Tue","Thu"],wait:41,ch:"SMS"},
+ {id:"P2",name:"Daniel K.",want:"derm-follow",elig:true,net:["derm"],mi:14,tele:true,noShow:22,pref:"M",days:["Tue"],wait:18,ch:"SMS"},
+ {id:"P3",name:"Aisha R.",want:"derm-new",elig:true,net:["derm","pc"],mi:4,tele:true,noShow:12,pref:"F",days:["Mon","Tue","Wed","Thu","Fri"],wait:55,ch:"SMS"},
+ {id:"P4",name:"Tom B.",want:"derm-follow",elig:false,net:["derm"],mi:3,tele:true,noShow:10,pref:"",days:["Tue"],wait:30,ch:"SMS"},
+ {id:"P5",name:"Lena S.",want:"derm-follow",elig:true,net:["pc"],mi:8,tele:true,noShow:9,pref:"",days:["Tue"],wait:47,ch:"Email"},
+ {id:"P6",name:"James O.",want:"bh-follow",elig:true,net:["bh"],mi:12,tele:true,noShow:30,pref:"",days:["Wed","Fri"],wait:33,ch:"Email"},
+ {id:"P7",name:"Priya N.",want:"bh-new",elig:true,net:["bh"],mi:9,tele:true,noShow:10,pref:"M",days:["Wed"],wait:20,ch:"SMS"},
+ {id:"P8",name:"Carlos M.",want:"bh-follow",elig:true,net:["bh"],mi:31,tele:false,noShow:18,pref:"",days:["Wed"],wait:39,ch:"SMS"},
+ {id:"P9",name:"Rosa V.",want:"pc",elig:true,net:["pc"],mi:3,tele:false,noShow:35,pref:"F",days:["Thu"],wait:12,ch:"SMS (Spanish)"},
+ {id:"P10",name:"Kevin T.",want:"pc",elig:true,net:["pc"],mi:9,tele:true,noShow:15,pref:"",days:["Mon","Thu"],wait:26,ch:"SMS"},
+ {id:"P11",name:"Grace L.",want:"pc",elig:true,net:["pc"],mi:22,tele:false,noShow:11,pref:"",days:["Thu"],wait:44,ch:"SMS"}];
+// Scripted sample replies (what each patient does when offered that slot).
+const REPLY={S1:{P1:"none",P2:"accept",P3:"decline"},S2:{P6:"none",P7:"accept"},S3:{P9:"accept",P10:"none"}};
+// Offer messages drafted ahead of time by an LLM (Claude) for each eligible pair; checks below run live.
+const DRAFTS={
+ "S1:P1":["Hi Maria, a dermatology follow-up just opened with Dr. Rivera on Tue Jan 12, 9:40 am at Main St. Want it? Reply YES to book or NO to pass. Reply STOP to opt out."],
+ "S1:P2":["Hi Daniel, a dermatology follow-up opened with Dr. Rivera on Tue Jan 12, 9:40 am at Main St, sooner than your current wait. Reply YES to book or NO to pass. Reply STOP to opt out."],
+ "S1:P3":["Hi Aisha, an earlier dermatology appointment opened with Dr. Rivera on Tue Jan 12, 9:40 am, 4 miles from you. Reply YES to book or NO to keep your place on the list. Reply STOP to opt out."],
+ "S2:P6":["Hi James, a telehealth slot opened for your depression check-in with Dr. Okafor on Wed Jan 13, 2:00 pm. Reply YES to book. Reply STOP to opt out.",
+          "Hi James, a telehealth follow-up opened with Dr. Okafor on Wed Jan 13, 2:00 pm. You can join by video from home. Reply YES to book or NO to pass. Reply STOP to opt out."],
+ "S2:P7":["Hi Priya, a telehealth appointment opened with Dr. Okafor on Wed Jan 13, 2:00 pm, by video from home. Reply YES to book or NO to keep your place on the list. Reply STOP to opt out."],
+ "S3:P9":["Hola Rosa, se abrió una cita con NP Chen el jueves 14 de enero a las 8:20 am en el Sample Community Health Center. Responda SI para reservar o NO para pasar. Responda STOP para no recibir mensajes."],
+ "S3:P10":["Hi Kevin, a primary-care visit opened with NP Chen on Thu Jan 14, 8:20 am at the Sample Community Health Center. Reply YES to book or NO to pass. Reply STOP to opt out."]};
+// Live message checks: minimum necessary (no clinical detail in a text message), names the slot, has a reply path and an opt-out.
+const CLIN=/(depress|anxiety|bipolar|diagnos|melanoma|lesion|biopsy|diabet|hiv|pregnan|medication|prescription)/i;
+function checks(s,txt){
+ const t=s.when.split(", ")[1].replace(" am","").replace(" pm","");
+ return [["no clinical detail",!CLIN.test(txt),CLIN.test(txt)?"mentions a condition: "+txt.match(CLIN)[0]+"…":"ok"],
+  ["names provider and time",txt.includes(s.prov)&&txt.includes(t),"ok"],
+  ["reply path + opt-out",/(YES|SI)/.test(txt)&&/STOP/.test(txt),"ok"],
+  ["fits one text (≤ 320 chars)",txt.length<=320,txt.length+" chars"]];}
+
+const W={fit:50,acc:35,wait:15};
+function gate(s,p){
+ if(p.want!==s.type&&!s.related.includes(p.want))return"needs a different visit type";
+ if(!p.elig)return"coverage not active (eligibility check failed)";
+ if(!p.net.includes(s.network))return"provider out of network for this patient";
+ if(!p.days.includes(s.day))return"not available on "+s.day;
+ if(s.tele&&!p.tele)return"needs an in-person visit; slot is telehealth only";
+ if(!s.tele&&p.mi>s.maxMi)return p.mi+" miles away (limit "+s.maxMi+")";
+ return"";}
+function score(s,p){
+ const fit=p.want===s.type?100:60;
+ const acc=Math.max(0,100-p.noShow-(p.pref&&p.pref!==s.provG?30:0));
+ const wt=Math.round(Math.min(p.wait/60,1)*100);
+ const tot=(W.fit*fit+W.acc*acc+W.wait*wt)/((W.fit+W.acc+W.wait)||1);
+ return{fit,acc,wt,tot:Math.round(tot*10)/10};}
+function ranked(s){
+ const ok=[],out=[];
+ P.forEach(p=>{const g=gate(s,p);if(g)out.push({p,g});else ok.push(Object.assign({p},score(s,p)));});
+ ok.sort((a,b)=>b.tot-a.tot);return{ok,out};}
+
+let cur=0;const state={};
+function fresh(){return{i:0,events:[],done:false,booked:null};}
+SLOTS.forEach(s=>state[s.id]=fresh());
+
+document.getElementById("wts").innerHTML=[["fit","Clinical fit"],["acc","Likely to accept"],["wait","Time waiting"]].map(([k,l])=>
+ "<label>"+l+": <b id='v"+k+"'>"+W[k]+"</b><input type='range' min='0' max='100' value='"+W[k]+"' data-k='"+k+"'></label>").join("");
+document.querySelectorAll("#wts input").forEach(r=>r.oninput=()=>{W[r.dataset.k]=+r.value;document.getElementById("v"+r.dataset.k).textContent=r.value;
+ SLOTS.forEach(s=>state[s.id]=fresh());render();});
+
+function step(){
+ const s=SLOTS[cur],st=state[s.id];if(st.done)return;
+ const R=ranked(s).ok;
+ if(st.i>=R.length){st.events.push({k:"n",h:"Waitlist exhausted: slot returned to the open schedule for staff."});st.done=true;return render();}
+ const c=R[st.i],key=s.id+":"+c.p.id,ds=DRAFTS[key]||[];
+ const rep=(REPLY[s.id]||{})[c.p.id]||"none";
+ st.events.push({k:rep==="accept"?"a":rep==="decline"?"d":"n",c,ds,rep});
+ if(rep==="accept"){st.booked=c.p;st.done=true;}
+ st.i++;render();}
+function runAll(){const s=SLOTS[cur];let guard=0;while(!state[s.id].done&&guard++<20)step();}
+
+function render(){
+ const s=SLOTS[cur],st=state[s.id];
+ document.getElementById("slots").innerHTML=SLOTS.map((x,i)=>"<button class='slot"+(i===cur?" sel":"")+"' data-i='"+i+"'><b>"+x.label+"</b><small>"+x.when+" · "+x.prov+"</small><small>"+x.site+(state[x.id].booked?" <span class='ok'>· booked</span>":"")+"</small></button>").join("");
+ document.querySelectorAll(".slot").forEach(b=>b.onclick=()=>{cur=+b.dataset.i;render();});
+ const R=ranked(s);
+ document.getElementById("rank").innerHTML="<tr><td><b>#</b></td><td><b>Patient</b></td><td><b>Clinical fit</b></td><td><b>Likely to accept</b></td><td><b>Waiting</b></td><td><b>Score</b></td></tr>"+
+  R.ok.map((r,i)=>"<tr><td>"+(i+1)+"</td><td>"+r.p.name+" <span class='tag'>"+r.p.ch+"</span></td><td>"+r.fit+"</td><td>"+r.acc+(r.p.pref&&r.p.pref!==s.provG?" <span class='hold'>(prefers a "+(r.p.pref==="F"?"female":"male")+" provider)</span>":"")+"<br><span style='color:var(--muted)'>no-show risk "+r.p.noShow+"%</span></td><td>"+r.p.wait+" days</td><td><span class='bar' style='width:"+Math.round(r.tot*0.6)+"px'></span> <b>"+r.tot+"</b></td></tr>").join("")+
+  R.out.filter(o=>o.p.want===s.type||s.related.includes(o.p.want)||o.g.indexOf("visit type")<0).filter(o=>o.g.indexOf("visit type")<0).map(o=>"<tr class='off'><td>–</td><td>"+o.p.name+"</td><td colspan='4'><span class='bad'>excluded:</span> "+o.g+"</td></tr>").join("");
+ let h="";
+ st.events.forEach((e,n)=>{
+  if(!e.c){h+="<div class='ev n'>"+e.h+"</div>";return;}
+  h+="<div class='ev "+e.k+"'><b>Offer "+(n+1)+" → "+e.c.p.name+"</b> (score "+e.c.tot+", via "+e.c.p.ch+")";
+  e.ds.forEach((t,k)=>{const ch=checks(s,t),bad=ch.filter(c=>!c[1]),last=k===e.ds.length-1;
+   h+="<div class='chk' style='margin-top:4px'>Draft "+(k+1)+(bad.length&&!last?" · failed a check; the error went back to the model, which rewrote it":"")+"</div><div class='msg"+(bad.length?" old":"")+"'>"+t.replace(/</g,"&lt;")+"</div><div class='chk'>"+
+    ch.map(c=>"<span class='"+(c[1]?"ok":"bad")+"'>"+(c[1]?"&#10003; ":"&#10007; ")+c[0]+"</span>"+(c[1]&&c[2]==="ok"?"":" "+c[2])).join(" · ")+"</div>";});
+  h+="<div style='margin-top:4px'>"+(e.rep==="accept"?"<span class='ok'>Replied YES within the 20-minute offer window → booked.</span>":e.rep==="decline"?"<span class='bad'>Replied NO → next patient.</span>":"<span class='hold'>No reply in 20 minutes (simulated) → offer withdrawn, next patient.</span>")+"</div></div>";});
+ if(st.booked){const p=st.booked;
+  h+="<div class='lbl'>Write-back to the EHR (simulated, FHIR-style Appointment)</div><pre>"+JSON.stringify({resourceType:"Appointment",status:"booked",serviceType:s.label,start:s.when,participant:[{actor:"Patient/"+p.id+" (sample)",status:"accepted"},{actor:"Practitioner/"+s.prov,status:"accepted"}],comment:"Recovered from cancellation by waitlist offer #"+st.i},null,1)+"</pre>";}
+ document.getElementById("log").innerHTML=h||"<p class='note'>Press <b>Run recovery</b> to play the whole cascade, or <b>Next step</b> to go one offer at a time.</p>";
+ document.getElementById("run").disabled=document.getElementById("step").disabled=st.done;
+ const rows=SLOTS.map(x=>{const t=state[x.id];return"<tr><td>"+x.label+"</td><td>"+ranked(x).ok.length+" eligible / "+ranked(x).out.filter(o=>o.g.indexOf("visit type")<0).length+" excluded</td><td>"+t.events.filter(e=>e.c).length+" offers</td><td>"+(t.booked?"<span class='ok'>booked: "+t.booked.name+"</span>":t.done?"<span class='bad'>returned to schedule</span>":"not run")+"</td></tr>";});
+ document.getElementById("sum").innerHTML="<tr><td><b>Slot</b></td><td><b>Waitlist</b></td><td><b>Offers</b></td><td><b>Result</b></td></tr>"+rows.join("");
+ window.__openbots={booked:SLOTS.filter(x=>state[x.id].booked).length,offers:SLOTS.reduce((a,x)=>a+state[x.id].events.filter(e=>e.c).length,0)};
+}
+document.getElementById("run").onclick=runAll;
+document.getElementById("step").onclick=step;
+document.getElementById("reset").onclick=()=>{state[SLOTS[cur].id]=fresh();render();};
+render();
+})();
+</script>
+    </div>
+    <p class="note">All patients, slots, replies and providers are invented sample data. The offer messages were drafted by an LLM ahead of time so the page loads instantly; the eligibility gate, scoring, cascade and message checks run live in your browser. Happy to run the model live on a call.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>A matcher that first gates each waitlisted patient on whether they can be seen and billed (coverage, network, visit type, day, distance or telehealth), then ranks the rest on clinical fit, likelihood to accept and time waiting, with every score shown and the weights adjustable.</li><li>A cascade that offers the slot to the top patient, withdraws it after a 20-minute window with no reply or a decline, moves to the next, and writes the first acceptance back as an appointment record.</li><li>Checks on every AI-drafted offer message: no clinical detail in a text, the right provider and time, a reply path and an opt-out. One draft fails and is rewritten, so you can see the loop.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to OpenBots</h2>
+    <div class="panel"><p style="margin:0">CoOrdio Connect, launched in July, turns canceled slots into recovered visits and is paid per recovered appointment, so ranking quality and reply rates are the product. The Junior AI Engineer role builds generative AI features for CoOrdio; the offer messages, their safety checks and the evaluation of which patients actually accept are exactly that work, and they have to stay careful with patient information.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to build this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>2 live systems</b>Apollo and Microsoft 365, reached through MCP by the production Claude agent I deployed; it researches and drafts each email, and sends only when the VP asks</div>
+      <div class="card"><b>1.45 million</b>log events redacted in 23 seconds before any reached the model, in my multi-agent debugging assistant</div>
+      <div class="card"><b>4 hours/day</b>of manual work removed by my automation that generates 100% of a company's rental agreements from live scheduling data</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: learn the CoOrdio Connect pipeline end to end and collect past offers with their outcomes (accepted, declined, no reply) as an evaluation set.</li><li>Weeks 2 and 3: test message drafts against that set, adding checks for minimum-necessary content and opt-outs, and compare variants on acceptance rate.</li><li>Week 4: report which ranking signals predict acceptance best by specialty (dermatology, behavioral health, FQHCs) and ship the first measured improvement.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (December 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from OpenBots' public information; not affiliated with or endorsed by OpenBots.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=openbots&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>
