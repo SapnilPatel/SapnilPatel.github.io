@@ -493,14 +493,14 @@ async function decrypt(pass, box){
   const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(box.iv)}, k, b64(box.ct));
   return JSON.parse(new TextDecoder().decode(pt));
 }
-let BOX = null;
+let BOX = null, PASS = '';
 async function loadBox(){ const r = await fetch('data.enc.json?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) throw new Error('no data'); return r.json(); }
 async function unlock(pass, remember){
   const btn = $('#unlockBtn'); btn.disabled = true; btn.textContent = 'Decrypting…'; $('#lockErr').textContent = '';
   let data = null;
   try {
     BOX = BOX || await loadBox();
-    data = await decrypt(pass, BOX);
+    data = await decrypt(pass, BOX); PASS = pass;
     if (remember) store.set('layer_pass', pass); else store.del('layer_pass');
   } catch(e){
     $('#lockErr').textContent = BOX ? 'That passphrase does not open this data. Check it and try again.' : 'The data file could not be loaded. Refresh the page in a minute.';
@@ -572,7 +572,10 @@ function act(k, label, what, on){
   else toast((what === 'restore' ? 'Restored: ' : 'Not applied: ') + label + (known ? '' : '. It comes back within the hour'));
   flush();
 }
-const setAct = list => { ACT = {}; (list||[]).forEach(a => ACT[a.key] = a); };
+/* SAVED = clicks the engine accepted but does not list, because a confirmation email had already marked the job Applied.
+   Without it the row comes back while this page still holds older data. Dropped once newer data has the new status. */
+let SAVED = {};
+const setAct = list => { ACT = {}; (list||[]).forEach(a => ACT[a.key] = a); Object.assign(ACT, SAVED); };
 async function engine(ops){
   const c = new AbortController(), t = setTimeout(() => c.abort(), 45000);
   try { const r = await fetch(RAW.api.url, { method:'POST', body:JSON.stringify({ kind:'dash', key:RAW.api.key, ops }), signal:c.signal }); return await r.json(); }   // a plain-text body: Apps Script can't answer a CORS preflight
@@ -588,6 +591,8 @@ async function flush(){   // saves waiting clicks; with none waiting, reads clic
       const batch = PEND.slice(0, 25), res = await engine(batch.map(({ key, label, act, on, ref }) => ({ key, label, act, on, ref })));
       if (!res.ok) throw new Error(res.error || 'error');
       if (!Array.isArray(res.actions)) throw new Error('bad key');
+      batch.forEach(x => { delete SAVED[x.key]; const a = res.actions.find(y => y.key === x.key);
+        if (x.act === 'applied' && (!a || a.state !== 'applied')) SAVED[x.key] = { key:x.key, label:x.label, state:'applied', prev:a && a.prev, on:x.on, at:'9' }; });
       setAct(res.actions); syncErr = '';
       const sent = new Set(batch.map(x => x.n)); PEND = PEND.filter(x => !sent.has(x.n)); store.set('layer_pending', JSON.stringify(PEND));
     } while (PEND.length);
@@ -598,8 +603,22 @@ async function flush(){   // saves waiting clicks; with none waiting, reads clic
   } finally { flushing = false; }
   const f = document.activeElement; if (!f || !['INPUT'].includes(f.tagName)) renderAll(); else renderSync();
 }
+const freshLabel = () => { const age = (Date.now() - new Date(RAW.generated.replace(' ','T'))) / 36e5;
+  $('#fresh').innerHTML = `<span class="dot ${age > 26 ? 'warn' : ''}"></span>Updated ${esc(ago(RAW.generated) || 'today')}`; };
+async function reloadData(){   // an open page picks up newly published data by itself
+  try {
+    const box = await loadBox(); if (BOX && box.iv === BOX.iv) return;
+    const data = await decrypt(PASS, box); BOX = box;
+    if (data.generated < RAW.generated) return;
+    RAW = data;
+    Object.keys(SAVED).forEach(k => { const a = RAW.applications.find(x => K.app(x) === k); if (!a || !TODO_ST.includes(a.status)) { delete SAVED[k]; delete ACT[k]; } });
+    freshLabel();
+  } catch(e){ console.warn('data not reloaded', e); }   // keep showing what we have; the next try is minutes away
+}
 let lastSync = 0;
-document.addEventListener('visibilitychange', () => { if (!document.hidden && RAW && Date.now() - lastSync > 60e3) { lastSync = Date.now(); flush(); } });
+async function refresh(){ if (document.hidden || !RAW || Date.now() - lastSync < 60e3) return; lastSync = Date.now(); await reloadData(); flush(); }
+document.addEventListener('visibilitychange', refresh);
+setInterval(refresh, 5 * 60e3);
 const xBtn = (k, label) => `<button class="x" type="button" data-act="remove" data-k="${esc(k)}" data-l="${esc(label)}" title="Remove from dashboard" aria-label="Remove ${esc(label)} from dashboard"><svg><use href="#i-x"/></svg></button>`;
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.k, b.dataset.l, b.dataset.act); });
 const STAGES = [
@@ -617,8 +636,7 @@ function start(data){
   view();
   $('#lock').style.display = 'none'; $('#app').classList.add('on');
   $('#trackerLink').href = D.tracker_url || '#';
-  const age = (Date.now() - new Date(D.generated.replace(' ','T'))) / 36e5;
-  $('#fresh').innerHTML = `<span class="dot ${age > 26 ? 'warn' : ''}"></span>Updated ${esc(ago(D.generated) || 'today')}`;
+  freshLabel();
   renderAll();
   route(); lastSync = Date.now(); flush();
 }
