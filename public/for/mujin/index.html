@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>A picking cell that survives a bad shift — built by Sapnil for Mujin</title>
+<meta name="description" content="An integration recipe for a piece-picking cell: WMS orders, conveyor PLC handshakes and robot picks wired together, with fault injection and a validation test suite you can run in the browser.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Mujin · December 2026</p>
+  <h1>A picking cell that survives a bad shift</h1>
+  <p class="lede">An integration recipe for a piece-picking cell: WMS orders, conveyor PLC handshakes and robot picks wired together, with fault injection and a validation test suite you can run in the browser.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      <style>
+  .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:16px 0 6px}
+  .lbl:first-child{margin-top:0}
+  .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px}
+  .act{font:inherit;font-size:14px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+  .act.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+  .kp div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+  .kp b{display:block;font-size:20px}
+  .tw{overflow-x:auto}
+  .t{font-size:13px;border-collapse:collapse;width:100%} .t td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  .ok{color:var(--good);font-weight:700} .bad{color:#b5541c;font-weight:700} .warn{color:#9a6b00;font-weight:700}
+  @media (prefers-color-scheme: dark){.bad{color:#f0915a}.warn{color:#e0b84a}}
+  .sig{display:flex;flex-wrap:wrap;gap:6px}
+  .sig span{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;padding:4px 8px;border-radius:6px;border:1px solid var(--line)}
+  .sig span.on{background:var(--good);border-color:var(--good);color:#fff}
+  .ev{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.55;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px}
+  pre{white-space:pre-wrap;word-break:break-word}
+</style>
+<p style="margin-top:0"><b>Scenario:</b> a piece-picking cell at a distribution center. The customer's WMS sends pick orders; an integration layer checks each order, waits for the conveyor PLC to report a tote in place, tells the robot cell what to pick, and confirms back to the WMS. The orders, SKUs and signals are <b>sample data</b>, and the cell is a simulation in your browser, not Mujin's software or API.</p>
+
+<div class="lbl">1 · Inject faults the integration must survive</div>
+<div class="row" id="faults">
+  <label><input type="checkbox" value="sku"> unknown SKU in an order</label>
+  <label><input type="checkbox" value="dup" checked> WMS sends one order twice</label>
+  <label><input type="checkbox" value="late" checked> tote arrives late (timeout)</label>
+  <label><input type="checkbox" value="grasp"> failed grasp on one pick</label>
+  <label><input type="checkbox" value="jam"> conveyor jam</label>
+</div>
+<div class="row" style="margin-top:10px"><button class="act primary" id="go">Run the shift (8 orders)</button><button class="act" id="tests">Run validation tests</button></div>
+
+<div class="lbl">2 · Result</div>
+<div class="kp" id="kp"></div>
+
+<div class="lbl">PLC signals at the end of the run</div>
+<div class="sig" id="sig"></div>
+
+<div class="lbl">Orders</div>
+<div class="tw"><table class="t" id="orders"></table></div>
+
+<div class="lbl">Event log (simulated time)</div>
+<div class="ev" id="log"></div>
+
+<div class="lbl">Validation tests (each one replays the shift with one fault)</div>
+<div class="tw"><table class="t" id="tt"><tr><td>Press "Run validation tests".</td></tr></table></div>
+
+<div class="lbl">The integration loop, as Python (same logic as the page)</div>
+<pre>async def handle(order, wms, plc, cell, seen, parts):
+    if order.id in seen:                       # WMS retries: idempotent by order id
+        return wms.ack(order.id, "duplicate-ignored")
+    seen.add(order.id)
+    if order.sku not in parts or order.qty &lt;= 0:
+        return wms.reject(order.id, "exception-lane: unknown SKU or bad qty")
+    try:
+        await plc.wait("TOTE_PRESENT", lane=order.lane, timeout_s=8)
+    except TimeoutError:
+        await plc.wait("TOTE_PRESENT", lane=order.lane, timeout_s=8)   # one retry, then alarm
+    if plc.read("CONVEYOR_FAULT"):
+        plc.set("ALARM", True)
+        return wms.hold(order.id, "conveyor fault: operator must clear")
+    picked = 0
+    for attempt in range(order.qty + 2):       # at most 2 regrasps per order
+        if picked == order.qty: break
+        ok = await cell.pick(order.sku, to_lane=order.lane)
+        picked += ok
+    plc.pulse("PICK_DONE", lane=order.lane)
+    return wms.confirm(order.id, picked) if picked == order.qty else wms.short(order.id, picked)</pre>
+
+<script>
+(function(){
+const PARTS={"SKU-1042":"shampoo 300 ml","SKU-2210":"phone case","SKU-3301":"vitamin bottle","SKU-4120":"socks 3-pack","SKU-5077":"toothpaste","SKU-6300":"USB cable"};
+const BASE=[["WO-101","SKU-1042",2,"L1"],["WO-102","SKU-2210",1,"L2"],["WO-103","SKU-3301",3,"L1"],["WO-104","SKU-4120",1,"L2"],
+            ["WO-105","SKU-5077",2,"L1"],["WO-106","SKU-6300",1,"L2"],["WO-107","SKU-1042",1,"L1"],["WO-108","SKU-3301",2,"L2"]];
+const $=id=>document.getElementById(id);
+function shift(F){
+  let msgs=BASE.map(o=>({id:o[0],sku:o[1],qty:o[2],lane:o[3]}));
+  if(F.sku)msgs[3]={...msgs[3],sku:"SKU-9999"};
+  if(F.dup)msgs.splice(5,0,{...msgs[4]});
+  let t=0;const log=[],seen=new Set(),res={},sig={TOTE_PRESENT:false,ROBOT_BUSY:false,PICK_DONE:false,CONVEYOR_FAULT:false,ALARM:false};
+  const L=(m,c)=>log.push([t,m,c||""]);let retries=0,regrasp=0,dupIgn=0;
+  for(const o of msgs){
+    t+=200;L("WMS → order "+o.id+" "+o.sku+" x"+o.qty+" to "+o.lane);
+    if(seen.has(o.id)){dupIgn++;L("duplicate "+o.id+": acknowledged, not picked again","warn");continue;}
+    seen.add(o.id);
+    if(!PARTS[o.sku]||o.qty<=0){res[o.id]={o,st:"rejected",n:0,why:"unknown SKU → exception lane"};L(o.id+" rejected: "+o.sku+" not in parts master","bad");continue;}
+    let wait=1200;if(F.late&&o.id==="WO-102"){wait=8000;L("no TOTE_PRESENT on "+o.lane+" after 8.0 s: timeout, retrying once","warn");retries++;t+=8000;wait=2400;}
+    t+=wait;sig.TOTE_PRESENT=true;L("PLC TOTE_PRESENT "+o.lane+" = 1");
+    if(F.jam&&o.id==="WO-106"){sig.CONVEYOR_FAULT=true;sig.ALARM=true;res[o.id]={o,st:"held",n:0,why:"conveyor fault, operator must clear"};L("PLC CONVEYOR_FAULT = 1 → ALARM on, "+o.id+" held; later orders wait for reset","bad");
+      t+=30000;sig.CONVEYOR_FAULT=false;sig.ALARM=false;L("operator reset: CONVEYOR_FAULT = 0, ALARM off, resuming");continue;}
+    let picked=0,tries=0;sig.ROBOT_BUSY=true;
+    while(picked<o.qty&&tries<o.qty+2){tries++;t+=2600;
+      const fail=F.grasp&&o.id==="WO-103"&&tries===2;
+      if(fail){regrasp++;L("cell: grasp failed on "+o.sku+" (attempt "+tries+"), regrasping","warn");}else{picked++;L("cell: picked "+o.sku+" "+picked+"/"+o.qty+" → "+o.lane);}}
+    sig.ROBOT_BUSY=false;sig.PICK_DONE=true;sig.TOTE_PRESENT=false;L("PLC PICK_DONE pulse "+o.lane);sig.PICK_DONE=false;
+    res[o.id]={o,st:picked===o.qty?"confirmed":"short",n:picked,why:tries>o.qty?(tries-o.qty)+" regrasp":""};
+    L("WMS ← confirm "+o.id+" picked "+picked+"/"+o.qty,"ok");}
+  return{log,res,sig,retries,regrasp,dupIgn,t,msgs:msgs.length};}
+function F(){const f={};document.querySelectorAll("#faults input").forEach(i=>f[i.value]=i.checked);return f;}
+function show(r){
+  const v=Object.values(r.res),conf=v.filter(x=>x.st==="confirmed").length;
+  $("kp").innerHTML="<div><b class='ok'>"+conf+"</b>orders confirmed</div><div><b>"+v.filter(x=>x.st!=="confirmed").length+"</b>rejected or held</div><div><b>"+r.dupIgn+"</b>duplicates ignored</div><div><b>"+r.retries+"</b>timeout retries</div><div><b>"+r.regrasp+"</b>regrasps</div><div><b>"+(r.t/1000).toFixed(1)+" s</b>simulated shift time</div>";
+  $("sig").innerHTML=Object.entries(r.sig).map(([k,x])=>"<span class='"+(x?"on":"")+"'>"+k+" "+(x?1:0)+"</span>").join("");
+  $("orders").innerHTML="<tr><td><b>order</b></td><td><b>SKU</b></td><td><b>qty</b></td><td><b>lane</b></td><td><b>status</b></td><td><b>note</b></td></tr>"+
+    v.map(x=>"<tr><td>"+x.o.id+"</td><td>"+x.o.sku+"</td><td>"+x.n+"/"+x.o.qty+"</td><td>"+x.o.lane+"</td><td class='"+(x.st==="confirmed"?"ok":"bad")+"'>"+x.st+"</td><td>"+x.why+"</td></tr>").join("");
+  $("log").innerHTML=r.log.map(([t,m,c])=>(t/1000).toFixed(1).padStart(6," ").replace(/ /g,"&nbsp;")+"s  <span class='"+c+"'>"+m+"</span>").join("<br>");
+  window.__mujin={confirmed:conf,total:v.length,dup:r.dupIgn};}
+$("go").onclick=()=>show(shift(F()));
+$("tests").onclick=()=>{
+  const T=[
+   ["clean shift: all 8 orders confirmed",r=>Object.values(r.res).filter(x=>x.st==="confirmed").length===8,{}],
+   ["duplicate WMS message is picked once",r=>r.dupIgn===1&&Object.keys(r.res).length===8,{dup:true}],
+   ["unknown SKU goes to the exception lane, others continue",r=>r.res["WO-104"].st==="rejected"&&Object.values(r.res).filter(x=>x.st==="confirmed").length===7,{sku:true}],
+   ["late tote: one retry, order still confirmed",r=>r.retries===1&&r.res["WO-102"].st==="confirmed",{late:true}],
+   ["failed grasp: regrasp, full quantity delivered",r=>r.regrasp===1&&r.res["WO-103"].n===3,{grasp:true}],
+   ["conveyor jam: alarm, order held, line resumes after reset",r=>r.res["WO-106"].st==="held"&&!r.sig.ALARM&&r.res["WO-108"].st==="confirmed",{jam:true}]];
+  let pass=0;$("tt").innerHTML=T.map(([n,chk,f])=>{const ok=chk(shift(f));pass+=ok;return"<tr><td>"+(ok?"<span class='ok'>&#10003; pass</span>":"<span class='bad'>&#10007; fail</span>")+"</td><td>"+n+"</td></tr>";}).join("")+"<tr><td><b>"+pass+"/"+T.length+"</b></td><td>tests passed</td></tr>";
+  window.__mujinTests=pass;};
+show(shift(F()));
+})();
+</script>
+
+    </div>
+    <p class="note">Everything runs live in your browser on sample orders and simulated PLC signals; nothing is pre-computed. It is not Mujin's software or API, and I have not worked with physical robots, PLCs or EtherCAT; my robotics work is a simulator (below).</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>An integration loop that takes WMS pick orders, checks them against a parts master, waits for the conveyor's tote-present signal, sends picks to the cell and confirms back to the WMS.</li><li>Handling for the faults that show up on site: duplicate WMS messages (ignored by order id), unknown SKUs (sent to an exception lane), late totes (one retry), failed grasps (regrasp) and a conveyor jam (alarm, hold, resume after reset).</li><li>A validation suite that replays the shift once per fault and checks the outcome, plus the same loop written out in Python.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Mujin</h2>
+    <div class="panel"><p style="margin:0">Mujin's controller connects to the customer's WMS, PLCs, conveyors and safety I/O, and an Integration engineer is the person who makes that hold up at a real site, often far from the office. Most go-live problems sit at those boundaries rather than in the robot. Writing the handshakes and the fault cases down as tests before arriving on site is how I would approach that work.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to build this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>97.45%</b>of tasks completed across 196 runs in my multi-robot warehouse simulator, with A* path planning at 0.30 ms per route and collision rules for 3 robots</div>
+      <div class="card"><b>150,000</b>requests a second from my C++ web server on Linux epoll (asynchronous I/O), 1.58x nginx throughput at half its memory</div>
+      <div class="card"><b>4 hours a day</b>of manual work removed ($22,000 a year) by an idempotent Python pipeline I put in production on live scheduling data at my internship</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: learn the controller's interfaces to WMS, PLC and conveyors on a test cell, and shadow an integration engineer.</li><li>Weeks 2 and 3: write validation tests for one site's handshakes and fault cases, and run them against the digital twin before go-live.</li><li>Week 4: travel to that site, run the tests on the real cell, and write up what differed from the twin.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (December 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Mujin's public information; not affiliated with or endorsed by Mujin.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=mujin&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>

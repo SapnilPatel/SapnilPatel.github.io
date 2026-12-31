@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>Catching a bad batch file before it costs a day — built by Sapnil for Together AI</title>
+<meta name="description" content="A pre-flight tool for batch inference: it checks a JSONL file against the documented limits, splits it into one job per model, replays the job lifecycle, joins shuffled results back by custom_id and writes a retry file for the failures.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Together AI · December 2026</p>
+  <h1>Catching a bad batch file before it costs a day</h1>
+  <p class="lede">A pre-flight tool for batch inference: it checks a JSONL file against the documented limits, splits it into one job per model, replays the job lifecycle, joins shuffled results back by custom_id and writes a retry file for the failures.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      <style>
+  .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:16px 0 6px}
+  .lbl:first-child{margin-top:0}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+  .act{font:inherit;font-size:14px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+  .act.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .act:disabled{opacity:.45;cursor:not-allowed}
+  textarea{width:100%;min-height:170px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+  .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+  .kp div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+  .kp b{display:block;font-size:20px}
+  .tw{overflow-x:auto}
+  .t{font-size:13px;border-collapse:collapse;width:100%} .t td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  .ok{color:var(--good);font-weight:700} .bad{color:#b5541c;font-weight:700} .warn{color:#9a6b00;font-weight:700}
+  @media (prefers-color-scheme: dark){.bad{color:#f0915a}.warn{color:#e0b84a}}
+  .steps{display:flex;flex-wrap:wrap;gap:6px}
+  .steps span{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;padding:4px 8px;border-radius:6px;border:1px solid var(--line)}
+  .steps span.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  pre{white-space:pre-wrap;word-break:break-word}
+</style>
+<p style="margin-top:0"><b>Scenario:</b> a customer moves a nightly job (classify 12 support tickets here; millions in real life) to batch inference. Following the limits in Together's public batch docs (one model per batch, a <code>custom_id</code> on every line, 50,000 requests and 100 MB per file, results in arbitrary order with failures in a separate error file), this tool checks the file before upload, splits it into valid jobs, replays a job's lifecycle and joins results back by <code>custom_id</code>. Model names are placeholders and <b>no API is called</b>.</p>
+
+<div class="lbl">1 · Batch input (JSONL, one request per line)</div>
+<div class="row" style="margin-bottom:6px"><button class="act" id="good">Load clean file</button><button class="act" id="badf">Load file with mistakes</button></div>
+<textarea id="src" spellcheck="false"></textarea>
+<div class="row" style="margin-top:8px"><button class="act primary" id="val">Validate</button><button class="act" id="sub" disabled>Submit (simulated)</button></div>
+
+<div class="lbl">2 · Pre-upload checks</div>
+<div class="kp" id="kp"></div>
+<div class="tw" style="margin-top:8px"><table class="t" id="issues"></table></div>
+
+<div class="lbl">3 · Job lifecycle</div>
+<div class="steps" id="steps"></div>
+<p id="stmsg" style="font-size:14px;margin:8px 0 0"></p>
+
+<div class="lbl">4 · Results joined by custom_id</div>
+<div class="tw"><table class="t" id="res"></table></div>
+<div class="lbl">Retry file for the failed requests only</div>
+<pre id="retry">(appears after a run)</pre>
+
+<div class="lbl">The same flow from a terminal</div>
+<pre># check the file first (this page's checks), then:
+tg batches submit batch_input.jsonl --api chat.completions
+tg batches download &lt;BATCH_ID&gt; --output batch_output.jsonl
+
+# join: results arrive in any order, so never rely on line position
+import json
+inputs  = {r["custom_id"]: r for r in map(json.loads, open("batch_input.jsonl"))}
+outputs = {r["custom_id"]: r for r in map(json.loads, open("batch_output.jsonl"))}
+missing = [cid for cid in inputs if cid not in outputs]      # failed: in the error file
+with open("retry.jsonl", "w") as f:
+    for cid in missing:
+        f.write(json.dumps(inputs[cid]) + "\n")</pre>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const TICK=["Card charged twice for one order","How do I export my data?","App crashes when I upload a photo","Cancel my subscription please","Password reset email never arrives","Invoice shows the wrong company name",
+ "Feature request: dark mode","Refund for a late delivery","API returns 500 on large files","Change the email on my account","Two-factor code not accepted","Where is my order?"];
+const M1="example-org/open-model-8b",M2="example-org/open-model-70b";
+const line=(i,model,t)=>JSON.stringify({custom_id:"ticket-"+String(i+1).padStart(3,"0"),body:{model,max_tokens:16,messages:[{role:"system",content:"Label the ticket: billing, bug, account or other."},{role:"user",content:t}]}});
+const CLEAN=TICK.map((t,i)=>line(i,M1,t)).join("\n");
+const BAD=TICK.map((t,i)=>{
+  if(i===3)return line(2,M1,t);                       // duplicate custom_id
+  if(i===6)return line(i,M2,t);                       // second model in the same file
+  if(i===8)return line(i,M2,t);
+  if(i===9)return JSON.stringify({custom_id:"ticket-010",body:{messages:[{role:"user",content:t}]}});   // no model
+  if(i===10)return line(i,M1,t).slice(0,-3);          // truncated JSON
+  return line(i,M1,t);}).join("\n");
+let plan=null;
+function validate(){
+  const raw=$("src").value,lines=raw.split("\n").filter(l=>l.trim()),issues=[],ids=new Map(),byModel={},bytes=new Blob([raw]).size;
+  lines.forEach((l,n)=>{let r;try{r=JSON.parse(l);}catch(e){issues.push([n+1,"bad","not valid JSON (a malformed line fails the whole batch at VALIDATING)"]);return;}
+    if(!r.custom_id){issues.push([n+1,"bad","no custom_id: results could not be joined back"]);return;}
+    if(ids.has(r.custom_id)){issues.push([n+1,"bad","custom_id "+r.custom_id+" already used on line "+ids.get(r.custom_id)]);return;}
+    ids.set(r.custom_id,n+1);
+    const m=r.body&&r.body.model;if(!m){issues.push([n+1,"bad","body.model missing"]);return;}
+    if(new Blob([l]).size>10*1024*1024)issues.push([n+1,"bad","line over 10 MB"]);
+    (byModel[m]=byModel[m]||[]).push(r);});
+  const models=Object.keys(byModel),good=models.reduce((a,m)=>a+byModel[m].length,0);
+  if(models.length>1)issues.push(["file","warn",models.length+" models in one file: split into "+models.length+" jobs, one per model"]);
+  if(lines.length>50000)issues.push(["file","bad","over 50,000 requests"]);
+  if(bytes>100*1024*1024)issues.push(["file","bad","over 100 MB"]);
+  const blocking=issues.filter(x=>x[1]==="bad").length;
+  $("kp").innerHTML="<div><b>"+lines.length+"</b>lines</div><div><b class='"+(blocking?"bad":"ok")+"'>"+good+"</b>valid requests</div><div><b>"+models.length+"</b>job(s) after split</div><div><b>"+(bytes/1024).toFixed(1)+" KB</b>file size (limit 100 MB)</div>";
+  $("issues").innerHTML=issues.length?"<tr><td><b>line</b></td><td><b>problem</b></td></tr>"+issues.map(([n,c,m])=>"<tr><td>"+n+"</td><td class='"+c+"'>"+m+"</td></tr>").join(""):"<tr><td class='ok'>&#10003; No problems: safe to upload.</td></tr>";
+  plan={byModel,blocking};$("sub").disabled=!!blocking||!good;
+  if(blocking)$("stmsg").innerHTML="<span class='bad'>Fix or drop the "+blocking+" bad line(s) first.</span> Uploading as is would fail validation or lose results.";
+  else $("stmsg").textContent="";
+  window.__together={lines:lines.length,valid:good,blocking,jobs:models.length};}
+function h(s){let a=7;for(const c of s)a=(a*31+c.charCodeAt(0))>>>0;return a;}
+const LABEL=t=>/charg|refund|invoice|subscription/i.test(t)?"billing":/crash|500|not accepted|never arrives/i.test(t)?"bug":/password|email on|account|export/i.test(t)?"account":"other";
+function submit(){
+  const S=["VALIDATING","IN_PROGRESS","COMPLETED"];let k=0;$("sub").disabled=true;
+  const tick=()=>{$("steps").innerHTML=S.map((x,i)=>"<span class='"+(i<=k?"on":"")+"'>"+x+"</span>").join("");
+    if(k<S.length-1){k++;setTimeout(tick,450);}else finish();};tick();}
+function finish(){
+  const all=[].concat(...Object.values(plan.byModel)),out=[],err=[];
+  all.forEach(r=>{(h(r.custom_id)%6===0?err:out).push(r);});            // simulated per-request failures
+  out.sort((a,b)=>h(a.custom_id+"x")-h(b.custom_id+"x"));                  // arbitrary order, like the real output file
+  const outMap=new Map(out.map(r=>[r.custom_id,LABEL(r.body.messages[1].content)]));
+  $("stmsg").innerHTML="<span class='warn'>COMPLETED does not mean every request succeeded:</span> "+out.length+" in the output file (shuffled), "+err.length+" in the error file (not billed). Joined by custom_id below.";
+  $("res").innerHTML="<tr><td><b>custom_id</b></td><td><b>ticket</b></td><td><b>result</b></td></tr>"+all.map(r=>"<tr><td>"+r.custom_id+"</td><td>"+r.body.messages[1].content+"</td><td>"+(outMap.has(r.custom_id)?"<span class='ok'>"+outMap.get(r.custom_id)+"</span>":"<span class='bad'>error: retry</span>")+"</td></tr>").join("");
+  $("retry").textContent=err.length?err.map(r=>JSON.stringify(r)).join("\n"):"(nothing to retry)";
+  window.__together.done={ok:out.length,err:err.length};}
+$("good").onclick=()=>{$("src").value=CLEAN;validate();};
+$("badf").onclick=()=>{$("src").value=BAD;validate();};
+$("val").onclick=validate;$("sub").onclick=submit;
+$("src").value=BAD;validate();
+$("steps").innerHTML=["VALIDATING","IN_PROGRESS","COMPLETED"].map(x=>"<span>"+x+"</span>").join("");
+})();
+</script>
+
+    </div>
+    <p class="note">Everything runs live in your browser on 12 sample requests; no Together API is called, model names are placeholders, and the per-request failures are simulated. The limits and statuses come from Together's public batch inference docs as I read them in December 2026.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>Pre-upload checks per line and per file: valid JSON, a unique custom_id, body.model present, line and file size, request count, and one model per job, with a split plan when a file mixes models.</li><li>A replay of a job going VALIDATING, IN_PROGRESS, COMPLETED, with results returned in arbitrary order and a separate error file, to show that COMPLETED does not mean every request succeeded.</li><li>A join by custom_id and a retry file holding only the failed requests, plus the same flow as a short Python script around the tg CLI.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Together AI</h2>
+    <div class="panel"><p style="margin:0">Batch is where a customer's mistake is expensive: one malformed line fails the whole file at validation, and a join on line position silently mislabels results because output order is arbitrary. A new grad engineer on the platform or inference teams works on exactly these edges, where a customer's file meets the serving system, so this is a small, real piece of that surface.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to build this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>150,000</b>requests a second from my C++ web server on Linux epoll, 1.58x nginx throughput at half its memory (4.1 MB vs 10.4 MB RSS)</div>
+      <div class="card"><b>6 attempts</b>per webhook in SignGate's PostgreSQL-backed queue, which recovers from worker crashes with SKIP LOCKED claims and 5-minute leases</div>
+      <div class="card"><b>23 seconds</b>to parse and redact 1.45 million log events in my log-analysis agent, before any of them reached the model</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: set up the platform locally, read how batch and serverless requests flow through it, and fix a small bug from the backlog.</li><li>Weeks 2 and 3: ship one scoped improvement with tests and metrics, chosen with my manager, in the platform, infrastructure or inference area I am placed in.</li><li>Week 4: write up what I measured and learned, and take on a larger piece of the same system.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (December 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Together AI's public information; not affiliated with or endorsed by Together AI.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=together-ai&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>

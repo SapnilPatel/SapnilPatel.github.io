@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>From a lab's data request to a gated dataset release — built by Sapnil for Sieve</title>
+<meta name="description" content="A small internal-platform tool: query an index of video clips for a lab's request, run release gates (QA, near-duplicates, source concentration, target hours) and cut versioned releases with a diff against the last one.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Sieve · December 2026</p>
+  <h1>From a lab's data request to a gated dataset release</h1>
+  <p class="lede">A small internal-platform tool: query an index of video clips for a lab's request, run release gates (QA, near-duplicates, source concentration, target hours) and cut versioned releases with a diff against the last one.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      <style>
+  .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:16px 0 6px}
+  .lbl:first-child{margin-top:0}
+  .seg{display:flex;flex-wrap:wrap;gap:6px}
+  .seg button,.act{font:inherit;font-size:14px;padding:6px 11px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+  .seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .act.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .act:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px}
+  .row select,.row input{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+  .row input[type=number]{width:90px}
+  .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+  .kp div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+  .kp b{display:block;font-size:20px}
+  .tw{overflow-x:auto}
+  .t{font-size:13px;border-collapse:collapse;width:100%} .t td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  .ok{color:var(--good);font-weight:700} .bad{color:#b5541c;font-weight:700}
+  @media (prefers-color-scheme: dark){.bad{color:#f0915a}}
+  .bar{height:8px;background:var(--accent);border-radius:4px;min-width:2px}
+  pre{white-space:pre-wrap;word-break:break-word}
+</style>
+<p style="margin-top:0"><b>Scenario:</b> a lab asks for a training set: "outdoor and driving clips, handheld or egocentric, 1080p or better, with speech, 8 hours". An internal platform should answer three questions fast: what do we have, is it safe to ship, and what changed since the last release. The index below is <b>2,400 generated sample clips</b> (about 180 hours) from 40 contributors and 3 partners, each with a few of the attributes a real index would hold.</p>
+
+<div class="lbl">1 · Dataset request</div>
+<div class="seg" id="scene"></div>
+<div class="row" style="margin-top:8px">
+  <label>Camera <select id="cam"><option value="any">any</option><option value="handheld,egocentric" selected>handheld or egocentric</option><option value="static">static</option><option value="drone">drone</option></select></label>
+  <label>Min resolution <select id="res"><option value="720">720p</option><option value="1080" selected>1080p</option><option value="2160">2160p</option></select></label>
+  <label><input type="checkbox" id="speech" checked> speech</label>
+  <label>Target <input type="number" id="target" value="8" min="1" max="200"> hours</label>
+  <label>Max share per source <input type="number" id="cap" value="15" min="5" max="100">%</label>
+</div>
+
+<div class="lbl">2 · What the index has</div>
+<div class="kp" id="kp"></div>
+<div class="tw" style="margin-top:8px"><table class="t" id="dist"></table></div>
+
+<div class="lbl">3 · Release gates (run on every request)</div>
+<div class="tw"><table class="t" id="gates"></table></div>
+<div class="row" style="margin-top:10px"><button class="act primary" id="cut">Cut release</button><span id="cutmsg" style="font-size:14px"></span></div>
+
+<div class="lbl">4 · Releases</div>
+<div class="tw"><table class="t" id="rel"></table></div>
+
+<div class="lbl">The same request as SQL against a clips table</div>
+<pre id="sql"></pre>
+
+<script>
+(function(){
+let s=20261231;const rnd=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const SCENES=["outdoor","driving","indoor","kitchen","workshop","sports","screen"];
+const CAMS=["static","handheld","egocentric","drone"];
+const SRC=[];for(let i=1;i<=40;i++)SRC.push("c"+String(i).padStart(2,"0"));SRC.push("partner-a","partner-b","partner-c");
+const CLIPS=[];let grp=0;
+for(let i=0;i<2400;i++){
+  const src=rnd()<.35?pick(SRC.slice(40)):pick(SRC.slice(0,40));
+  const dupOf=CLIPS.length>50&&rnd()<.04?CLIPS[Math.floor(rnd()*CLIPS.length)]:null;   // re-uploads of the same footage
+  const c=dupOf?{...dupOf,id:i,src:rnd()<.5?dupOf.src:src,day:Math.floor(rnd()*60)}:
+   {id:i,src,scene:pick(SCENES),cam:pick(CAMS),res:pick([720,1080,1080,2160]),fps:pick([24,30,30,60]),speech:rnd()<.55,sec:Math.round(60+rnd()*420),g:++grp,day:Math.floor(rnd()*60)};
+  c.qa=rnd()<.9?"pass":rnd()<.6?"fail":"pending";
+  CLIPS.push(c);}
+const sel=new Set(["outdoor","driving"]);
+const sc=document.getElementById("scene");
+SCENES.forEach(x=>{const b=document.createElement("button");b.textContent=x;b.className=sel.has(x)?"on":"";b.onclick=()=>{sel.has(x)?sel.delete(x):sel.add(x);b.classList.toggle("on");run();};sc.appendChild(b);});
+const $=id=>document.getElementById(id);
+const h=x=>(x/3600).toFixed(1);
+let releases=[],current=null;
+function hash(ids){let a=2166136261;for(const i of ids){a^=i;a=Math.imul(a,16777619)>>>0;}return a.toString(16).padStart(8,"0");}
+function run(){
+  const cams=$("cam").value==="any"?null:$("cam").value.split(","),res=+$("res").value,sp=$("speech").checked,target=+$("target").value*3600,cap=+$("cap").value/100;
+  const m=CLIPS.filter(c=>sel.has(c.scene)&&(!cams||cams.includes(c.cam))&&c.res>=res&&(!sp||c.speech));
+  const secAll=m.reduce((a,c)=>a+c.sec,0);
+  // gate 1: QA status
+  const pass=m.filter(c=>c.qa==="pass"),fail=m.filter(c=>c.qa==="fail").length,pend=m.filter(c=>c.qa==="pending").length;
+  // gate 2: near-duplicates (same footage group): keep the earliest upload
+  const seen=new Set(),dedup=[];let dups=0;
+  pass.slice().sort((a,b)=>a.day-b.day||a.id-b.id).forEach(c=>{if(seen.has(c.g))dups++;else{seen.add(c.g);dedup.push(c);}});
+  // gate 3: no source above the cap share of hours: trim newest clips from over-represented sources
+  let set=dedup.slice(),trimmed=0;
+  for(let k=0;k<50;k++){const tot=set.reduce((a,c)=>a+c.sec,0),by={};set.forEach(c=>by[c.src]=(by[c.src]||0)+c.sec);
+    const over=Object.keys(by).filter(x=>by[x]>cap*tot);if(!over.length)break;
+    over.forEach(x=>{const mine=set.filter(c=>c.src===x).sort((a,b)=>b.day-a.day);let cut=by[x]-cap*tot;for(const c of mine){if(cut<=0)break;set=set.filter(y=>y!==c);cut-=c.sec;trimmed++;}});}
+  const final=set.reduce((a,c)=>a+c.sec,0);
+  const by={};set.forEach(c=>by[c.src]=(by[c.src]||0)+c.sec);const topSrc=Object.entries(by).sort((a,b)=>b[1]-a[1])[0]||["-",0];
+  const qaRate=m.length?pass.length/(m.length-pend||1):0;
+  const G=[
+    ["Only QA-passed clips",pass.length+" passed · "+fail+" failed · "+pend+" pending (pending is held back, never shipped)",true],
+    ["QA pass rate on this slice ≥ 85%",(100*qaRate).toFixed(1)+"%",qaRate>=.85],
+    ["No near-duplicate footage","re-uploads removed: "+dups+" (earliest copy kept)",true],
+    ["No source above "+Math.round(cap*100)+"% of hours","newest clips trimmed: "+trimmed+" · largest now "+topSrc[0]+" at "+(final?(100*topSrc[1]/final).toFixed(1):0)+"%",true],
+    ["Target hours met",h(final)+" of "+h(target)+" h",final>=target]];
+  const okAll=G.every(g=>g[2]);
+  $("kp").innerHTML="<div><b>"+m.length+"</b>clips match</div><div><b>"+h(secAll)+" h</b>raw hours</div><div><b>"+set.length+"</b>clips after gates</div><div><b class='"+(final>=target?"ok":"bad")+"'>"+h(final)+" h</b>shippable hours</div>";
+  const cell={};set.forEach(c=>{const k=c.scene+" · "+c.cam;cell[k]=(cell[k]||0)+c.sec;});
+  const rows=Object.entries(cell).sort((a,b)=>b[1]-a[1]),mx=rows.length?rows[0][1]:1;
+  $("dist").innerHTML="<tr><td><b>scene · camera</b></td><td><b>hours</b></td><td style='width:45%'></td></tr>"+(rows.length?rows.map(([k,v])=>"<tr><td>"+k+"</td><td>"+h(v)+"</td><td><div class='bar' style='width:"+(100*v/mx)+"%'></div></td></tr>").join(""):"<tr><td colspan='3'>Nothing matches: pick at least one scene.</td></tr>");
+  $("gates").innerHTML=G.map(g=>"<tr><td>"+(g[2]?"<span class='ok'>&#10003;</span>":"<span class='bad'>&#10007;</span>")+"</td><td>"+g[0]+"</td><td>"+g[1]+"</td></tr>").join("");
+  $("cut").disabled=!okAll;
+  $("cutmsg").innerHTML=okAll?"All gates pass.":"<span class='bad'>Blocked:</span> a release only ships when every gate passes. Lower the target, widen the request or relax the source cap.";
+  current={ids:set.map(c=>c.id).sort((a,b)=>a-b),hours:h(final),req:[...sel].join("+")+" / "+$("cam").value+" / "+res+"p"+(sp?" / speech":"")};
+  const camSql=cams?"\n  AND camera IN ("+cams.map(x=>"'"+x+"'").join(", ")+")":"";
+  $("sql").textContent="-- illustrative SQL; the page computes the same thing in JavaScript\nSELECT scene, camera, round(sum(duration_s) / 3600, 1) AS hours, count() AS clips\nFROM clips\nWHERE scene IN ("+[...sel].map(x=>"'"+x+"'").join(", ")+")"+camSql+"\n  AND height >= "+res+(sp?"\n  AND has_speech":"")+"\n  AND qa_status = 'pass'\nGROUP BY scene, camera\nORDER BY hours DESC;";
+  window.__sieve={match:m.length,final:+h(final),ok:okAll,releases:releases.length};
+}
+function renderRel(){
+  $("rel").innerHTML="<tr><td><b>release</b></td><td><b>request</b></td><td><b>clips</b></td><td><b>hours</b></td><td><b>vs previous</b></td><td><b>manifest hash</b></td></tr>"+
+   (releases.length?releases.map(r=>"<tr><td>v"+r.v+"</td><td>"+r.req+"</td><td>"+r.ids.length+"</td><td>"+r.hours+"</td><td>"+r.diff+"</td><td><code>"+r.hash+"</code></td></tr>").join(""):"<tr><td colspan='6'>No releases yet. Cut one, change the request, cut again to see the diff.</td></tr>");}
+$("cut").onclick=()=>{const prev=releases[releases.length-1];let diff="first release";
+  if(prev){const a=new Set(prev.ids),b=new Set(current.ids);const add=current.ids.filter(x=>!a.has(x)).length,rem=prev.ids.filter(x=>!b.has(x)).length;diff="+"+add+" / −"+rem+" clips";}
+  const hs=hash(current.ids);
+  if(prev&&prev.hash===hs){$("cutmsg").textContent="Same manifest as v"+prev.v+": nothing to release.";return;}
+  releases.push({...current,v:releases.length+1,diff,hash:hs});renderRel();run();};
+["cam","res","speech","target","cap"].forEach(id=>$(id).addEventListener("input",run));
+run();renderRel();
+})();
+</script>
+
+    </div>
+    <p class="note">Everything runs live in your browser on 2,400 generated sample clips; nothing is pre-computed and no real footage or customer data is used. The SQL is illustrative: I have not used ClickHouse; my database work is PostgreSQL (Minisearch, SignGate).</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>A request form that queries the clip index by scene, camera, resolution and speech, and shows matching hours by scene and camera.</li><li>Release gates that run on every request: only QA-passed clips, a minimum pass rate on the slice, near-duplicate removal (earliest upload kept), a cap on any one source's share of hours, and the target hour count. A release is blocked until all pass.</li><li>Versioned releases with a manifest hash and an added/removed diff against the previous release, so a lab can see exactly what changed between v1 and v2.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Sieve</h2>
+    <div class="panel"><p style="margin:0">Sieve says it builds datasets from an indexed corpus with automated validation and dataset-level checks before human QA, and that collection, filtering and QA are software systems, not service workflows. The Internal Platform team owns the shared pieces underneath that: the APIs, the analytical store and the pipeline releases every dataset goes through. This page is a toy version of that path, from request to a release whose contents can be explained.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to build this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>36x</b>faster PostgreSQL inserts (387,603 rows a second) by batching rows into one transaction in Minisearch, my search engine built from scratch with 215 tests in CI</div>
+      <div class="card"><b>139 seconds</b>to compute 23 features for 515,080 accounts from 5,078,345 synthetic bank transfers with PySpark, in my Fraud-Ring project</div>
+      <div class="card"><b>3 designs</b>of my log-analysis agent benchmarked on the same held-out failures (1, 3.9 and 18 LLM calls) at the same accuracy; I then added a 1-call mode at about 1 cent and 15 seconds per diagnosis</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: trace one dataset end to end through the platform, from request to delivered release, and write down where time and compute go.</li><li>Weeks 2 and 3: take one internal API or pipeline step the team names as painful and ship a fix with tests, metrics and a short design note.</li><li>Week 4: add one release check the team wants, run it on recent releases, and report what it would have caught.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (December 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Sieve's public information; not affiliated with or endorsed by Sieve.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=sieve&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>
