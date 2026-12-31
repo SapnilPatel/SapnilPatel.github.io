@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>A freight invoice audit that explains every hold — built by Sapnil for Loop</title>
+<meta name="description" content="A small freight audit that runs in your browser on invented shipments: fields read from a rate confirmation, bill of lading and carrier invoice, every line checked against the contract, and a hold with a reason for each disputed dollar.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Loop · December 2026</p>
+  <h1>A freight invoice audit that explains every hold</h1>
+  <p class="lede">A small freight audit that runs in your browser on invented shipments: fields read from a rate confirmation, bill of lading and carrier invoice, every line checked against the contract, and a hold with a reason for each disputed dollar.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+<style>
+  .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:18px 0 6px}
+  .lbl:first-child{margin-top:0}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px}
+  .sbtn{padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+  .sbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .sbtn:disabled{opacity:.45;cursor:not-allowed}
+  .docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+  .doc{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px;min-width:0}
+  .doc h4{margin:0 0 6px;font-size:13px}
+  .doc pre{margin:0;white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.45;padding:8px}
+  .tw{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  td,th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+  th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+  td.num,th.num{text-align:right;white-space:nowrap}
+  .muted{color:var(--muted)}
+  .ok{color:var(--good);font-weight:600}
+  .bad{color:#c0392b;font-weight:600}
+  .warn{color:#b7791f;font-weight:600}
+  .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:14px;margin-top:8px}
+  .row input[type=number]{width:90px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+  .verdict{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;background:var(--bg)}
+  .verdict .big{font-size:18px;font-weight:700}
+  .tot{display:flex;flex-wrap:wrap;gap:16px;margin-top:6px;font-size:14px}
+  .disp pre{white-space:pre-wrap;word-break:break-word;margin:8px 0 0}
+</style>
+<div class="lbl">1 · Pick a sample shipment (all companies invented)</div>
+<div class="tabs" id="lpTabs"></div>
+<div class="lbl">2 · The three documents, as the carrier and shipper sent them</div>
+<div class="docs" id="lpDocs"></div>
+<div class="lbl">3 · Fields read from the documents (each with its source line)</div>
+<div class="tw"><table id="lpFields"></table></div>
+<div class="lbl">4 · Customer rules</div>
+<div class="row">
+  <label>Auto-approve a line if it is off by no more than $<input id="lpTol" type="number" min="0" max="100" step="1" value="5" aria-label="Tolerance in dollars"></label>
+  <label><input id="lpRcpt" type="checkbox"> Carrier has now sent the lumper receipt</label>
+</div>
+<div class="lbl">5 · Line-by-line audit of the carrier invoice</div>
+<div class="tw"><table id="lpAudit"></table></div>
+<div id="lpVerdict"></div>
+<script>
+(function(){
+const money=n=>"$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const hrs=(a,b)=>{const[p,q]=a.split(":").map(Number),[r,s]=b.split(":").map(Number);return((r*60+s)-(p*60+q))/60;};
+// Invoices this shipper has already paid (sample history) — used for the duplicate check
+const PAID=[{carrier:"Copperline Carriers",inv:"CC-55102",amt:1720.04,paid:"2026-12-11"}];
+const S=[
+ {key:"s1",tab:"Load 4471 · Chicago → Columbus",
+  rc:"RATE CONFIRMATION  #RC-4471\nBroker/Shipper: Harbor Point Foods (sample)\nCarrier: Ridgeback Transport LLC (sample)\nPickup: Chicago, IL  12/15  07:00\nDeliver: Columbus, OH  12/16  08:00\nEquipment: 53' dry van   Miles: 355\nLinehaul (all-in excl. fuel): $1,450.00\nFuel: $0.52 per mile\nDetention: 2 hrs free, then $60.00/hr\nLumper: reimbursed at cost WITH receipt\nNo other accessorials without written OK",
+  bol:"BILL OF LADING  #BOL-88213\nShipper: Harbor Point Foods (sample)\nConsignee: Midway Grocers DC, Columbus OH\nPieces: 22 pallets   Weight: 38,400 lb\nReceiver check-in:  12/16 08:05\nReceiver check-out: 12/16 11:20\nSigned: J. Ortiz (receiver)\nException noted: none",
+  inv:"INVOICE  RT-20931   Date 12/17\nFrom: Ridgeback Transport LLC (sample)\nRef: RC-4471 / BOL-88213\nLinehaul ............. $1,450.00\nFuel surcharge ....... $  205.90\nDetention 4.0 hrs .... $  240.00\nLumper ............... $  185.00\nTOTAL DUE ............ $2,080.90\nAttachments: signed BOL",
+  f:{carrier:"Ridgeback Transport LLC",inv:"RT-20931",miles:355,line:1450,fuelRate:0.52,free:2,detRate:60,checkin:"08:05",checkout:"11:20",lumperRule:"receipt",receipt:false,
+     lines:[["Linehaul",1450],["Fuel surcharge",205.90],["Detention (4.0 hrs billed)",240],["Lumper",185]]},
+  src:{carrier:"INV line 2",inv:"INV line 1",miles:"RC line 6",line:"RC line 7",fuelRate:"RC line 8",free:"RC line 9",detRate:"RC line 9",checkin:"BOL line 5",checkout:"BOL line 6",lumperRule:"RC line 10",receipt:"INV line 9"}},
+ {key:"s2",tab:"Load 4502 · Atlanta → Charlotte",
+  rc:"RATE CONFIRMATION  #RC-4502\nBroker/Shipper: Harbor Point Foods (sample)\nCarrier: Blue Mesa Freight (sample)\nPickup: Atlanta, GA  12/18  06:00\nDeliver: Charlotte, NC  12/18  14:00\nEquipment: 53' reefer   Miles: 245\nLinehaul (all-in excl. fuel): $980.00\nFuel: $0.52 per mile\nDetention: 2 hrs free, then $60.00/hr\nLumper: reimbursed at cost WITH receipt\nNo other accessorials without written OK",
+  bol:"BILL OF LADING  #BOL-88290\nShipper: Harbor Point Foods (sample)\nConsignee: Crescent Market DC, Charlotte NC\nPieces: 18 pallets   Weight: 31,250 lb\nReceiver check-in:  12/18 13:52\nReceiver check-out: 12/18 15:10\nSigned: D. Walker (receiver)\nException noted: none",
+  inv:"INVOICE  BMF-7740   Date 12/19\nFrom: Blue Mesa Freight (sample)\nRef: RC-4502 / BOL-88290\nLinehaul ............. $  980.00\nFuel surcharge ....... $  128.00\nTOTAL DUE ............ $1,108.00\nAttachments: signed BOL",
+  f:{carrier:"Blue Mesa Freight",inv:"BMF-7740",miles:245,line:980,fuelRate:0.52,free:2,detRate:60,checkin:"13:52",checkout:"15:10",lumperRule:"receipt",receipt:false,
+     lines:[["Linehaul",980],["Fuel surcharge",128.00]]},
+  src:{carrier:"INV line 2",inv:"INV line 1",miles:"RC line 6",line:"RC line 7",fuelRate:"RC line 8",free:"RC line 9",detRate:"RC line 9",checkin:"BOL line 5",checkout:"BOL line 6",lumperRule:"RC line 10",receipt:"INV line 7"}},
+ {key:"s3",tab:"Load 4389 · Memphis → Dallas",
+  rc:"RATE CONFIRMATION  #RC-4389\nBroker/Shipper: Harbor Point Foods (sample)\nCarrier: Copperline Carriers (sample)\nPickup: Memphis, TN  12/08  09:00\nDeliver: Dallas, TX  12/09  10:00\nEquipment: 53' dry van   Miles: 452\nLinehaul (all-in excl. fuel): $1,485.00\nFuel: $0.52 per mile\nDetention: 2 hrs free, then $60.00/hr\nLumper: reimbursed at cost WITH receipt\nNo other accessorials without written OK",
+  bol:"BILL OF LADING  #BOL-87954\nShipper: Harbor Point Foods (sample)\nConsignee: Lone Star Foods DC, Dallas TX\nPieces: 24 pallets   Weight: 40,100 lb\nReceiver check-in:  12/09 09:40\nReceiver check-out: 12/09 11:05\nSigned: R. Nguyen (receiver)\nException noted: none",
+  inv:"INVOICE  CC-55102   Date 12/22  (RESENT)\nFrom: Copperline Carriers (sample)\nRef: RC-4389 / BOL-87954\nLinehaul ............. $1,485.00\nFuel surcharge ....... $  235.04\nLayover .............. $  250.00\nTOTAL DUE ............ $1,970.04\nAttachments: signed BOL",
+  f:{carrier:"Copperline Carriers",inv:"CC-55102",miles:452,line:1485,fuelRate:0.52,free:2,detRate:60,checkin:"09:40",checkout:"11:05",lumperRule:"receipt",receipt:false,
+     lines:[["Linehaul",1485],["Fuel surcharge",235.04],["Layover",250]]},
+  src:{carrier:"INV line 2",inv:"INV line 1",miles:"RC line 6",line:"RC line 7",fuelRate:"RC line 8",free:"RC line 9",detRate:"RC line 9",checkin:"BOL line 5",checkout:"BOL line 6",lumperRule:"RC line 10",receipt:"INV line 8"}}
+];
+const LABEL={carrier:"Carrier",inv:"Invoice number",miles:"Contracted miles",line:"Contracted linehaul",fuelRate:"Fuel rate",free:"Detention free time",detRate:"Detention rate",checkin:"Receiver check-in",checkout:"Receiver check-out",lumperRule:"Lumper rule",receipt:"Lumper receipt attached"};
+const FMT={line:money,fuelRate:v=>money(v)+" / mile",free:v=>v+" hrs",detRate:v=>money(v)+" / hr",miles:v=>v,receipt:v=>v?"yes":"no",lumperRule:v=>"at cost, receipt required"};
+let cur=S[0];
+function audit(s,tol,rcpt){
+ const f=s.f, out=[];
+ const dup=PAID.find(p=>p.carrier===f.carrier&&p.inv===f.inv);
+ f.lines.forEach(([name,billed])=>{
+  let exp,why;
+  if(/^Linehaul/.test(name)){exp=f.line;why="Rate confirmation linehaul "+money(f.line);}
+  else if(/^Fuel/.test(name)){exp=+(f.miles*f.fuelRate).toFixed(2);why=f.miles+" contracted miles × "+money(f.fuelRate)+" = "+money(exp);}
+  else if(/^Detention/.test(name)){const h=hrs(f.checkin,f.checkout),b=Math.max(0,h-f.free);exp=+(b*f.detRate).toFixed(2);why="BOL shows "+h.toFixed(2)+" hrs at the receiver ("+f.checkin+"–"+f.checkout+"); minus "+f.free+" free = "+b.toFixed(2)+" billable hrs × "+money(f.detRate);}
+  else if(/^Lumper/.test(name)){const has=f.receipt||rcpt;exp=has?billed:0;why=has?"Receipt on file: reimbursed at cost":"No receipt attached; contract pays lumpers only with a receipt";}
+  else{exp=0;why="'"+name+"' is not on the rate confirmation and no written approval is on file";}
+  const diff=+(billed-exp).toFixed(2), pass=Math.abs(diff)<=tol;
+  out.push({name,billed,exp,diff,pass,why});
+ });
+ const billed=out.reduce((a,r)=>a+r.billed,0), approved=out.reduce((a,r)=>a+(r.pass?r.billed:r.exp),0);
+ return {rows:out,dup,billed:+billed.toFixed(2),approved:+approved.toFixed(2),disputed:+(billed-approved).toFixed(2)};
+}
+function render(){
+ const tol=Math.max(0,+document.getElementById("lpTol").value||0), rcpt=document.getElementById("lpRcpt").checked;
+ document.getElementById("lpTabs").innerHTML=S.map(s=>"<button class='sbtn"+(s===cur?" on":"")+"' data-k='"+s.key+"'>"+s.tab+"</button>").join("");
+ document.querySelectorAll("#lpTabs button").forEach(b=>b.onclick=()=>{cur=S.find(s=>s.key===b.dataset.k);document.getElementById("lpRcpt").checked=false;render();});
+ document.getElementById("lpDocs").innerHTML=[["Rate confirmation (RC)",cur.rc],["Bill of lading (BOL)",cur.bol],["Carrier invoice (INV)",cur.inv]].map(d=>"<div class='doc'><h4>"+d[0]+"</h4><pre>"+d[1].split("\n").map((l,i)=>(i+1).toString().padStart(2," ")+"  "+l).join("\n")+"</pre></div>").join("");
+ document.getElementById("lpFields").innerHTML="<tr><th>Field</th><th>Value</th><th>Source</th></tr>"+Object.keys(LABEL).map(k=>"<tr><td>"+LABEL[k]+"</td><td>"+(FMT[k]?FMT[k](cur.f[k]):cur.f[k])+"</td><td class='muted'>"+cur.src[k]+"</td></tr>").join("");
+ const a=audit(cur,tol,rcpt);
+ document.getElementById("lpAudit").innerHTML="<tr><th>Line</th><th class='num'>Billed</th><th class='num'>Contract</th><th>Check</th></tr>"+a.rows.map(r=>"<tr><td>"+r.name+"</td><td class='num'>"+money(r.billed)+"</td><td class='num'>"+money(r.exp)+"</td><td>"+(r.pass?"<span class='ok'>✓ pass</span>"+(r.diff?" <span class='muted'>(off by "+money(Math.abs(r.diff))+", within tolerance)</span>":""):"<span class='bad'>✗ "+money(r.diff)+" over</span>")+"<br><span class='muted'>"+r.why+"</span></td></tr>").join("");
+ const fails=a.rows.filter(r=>!r.pass);
+ let v;
+ if(a.dup){v="<div class='big bad'>Hold: duplicate invoice</div><div>Invoice "+cur.f.inv+" from "+cur.f.carrier+" was already paid on "+a.dup.paid+" ("+money(a.dup.amt)+"). Nothing is paid until the carrier explains the resend."+(fails.length?" It also fails "+fails.length+" line check"+(fails.length>1?"s":"")+" below.":"")+"</div>";}
+ else if(!fails.length){v="<div class='big ok'>Approved: send to payment</div><div>Every line matches the contract"+(tol?" within the "+money(tol)+" tolerance":"")+". No one needs to touch this invoice.</div>";}
+ else{v="<div class='big warn'>Partly approved: "+money(a.approved)+" released, "+money(a.disputed)+" held in dispute</div>";}
+ const held=a.dup?a.billed:a.disputed, pay=a.dup?0:a.approved;
+ v+="<div class='tot'><span>Billed <b>"+money(a.billed)+"</b></span><span>Pay now <b class='ok'>"+money(pay)+"</b></span><span>Held <b class='"+(held?"bad":"muted")+"'>"+money(held)+"</b></span></div>";
+ if(a.dup||fails.length){
+  const reasons=(a.dup?["Invoice "+cur.f.inv+" was already paid on "+a.dup.paid+"."]:[]).concat(fails.map(r=>r.name+": billed "+money(r.billed)+", contract supports "+money(r.exp)+". "+r.why+"."));
+  v+="<div class='disp'><div class='lbl'>Dispute note to the carrier (built from the failed checks)</div><pre>To: "+cur.f.carrier+" billing\nRe: Invoice "+cur.f.inv+"\n\n"+(a.dup?"We are holding this invoice.":"We are paying "+money(a.approved)+" now and holding "+money(a.disputed)+".")+" Reasons:\n"+reasons.map((x,i)=>(i+1)+". "+x).join("\n")+"\n\nReply with the missing document or a corrected invoice and we will release the held amount.</pre></div>";
+ }
+ document.getElementById("lpVerdict").innerHTML="<div class='verdict'>"+v+"</div>";
+ window.__loop={shipment:cur.key,billed:a.billed,approved:pay,held,fails:fails.length,dup:!!a.dup};
+}
+document.getElementById("lpTol").addEventListener("input",render);
+document.getElementById("lpRcpt").addEventListener("change",render);
+render();
+})();
+</script>
+    </div>
+    <p class="note">All shipments, companies, documents and rates are invented sample data. The field extraction (step 3) was run ahead of time and is replayed here so the page loads instantly; the contract checks, the duplicate check against a sample payment history, the tolerance rule and the dispute note run live in your browser. In production the extraction would come from a model reading the real PDFs and emails, and the note would be written by an LLM from the same failed checks.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>Three sample shipments, each with a rate confirmation, bill of lading and carrier invoice, and the fields read from them, every value tied to the line it came from.</li><li>An audit that checks each invoice line against the contract: linehaul, fuel recomputed from contracted miles, detention recomputed from the receiver's check-in and check-out times on the BOL, lumpers paid only with a receipt, any charge not on the rate confirmation, and invoices already paid.</li><li>A verdict that releases what the contract supports, holds only the disputed dollars and writes a dispute note with one reason per held line. Change the tolerance or add the lumper receipt and the verdict updates.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Loop</h2>
+    <div class="panel"><p style='margin:0'>Loop reads carrier invoices in any format, checks each line against the customer's contract rates and accessorial terms, catches duplicate bills before payment, and its Exception Agent opens disputes with carriers while always stating why an audit failed. A shipper only lets that run without a person in the loop when every held dollar comes with a reason they can check against the documents, which is the part this demo focuses on.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to build this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>100%</b>of a company's rental agreements generated by my Python pipeline from live scheduling data, saving 4 hours of manual work a day ($22,000 a year)</div>
+      <div class="card"><b>50 of 50</b>case reports from my tool-calling Claude agent cited only real transfers, because a validator rejects any evidence outside the ring and the agent corrects itself</div>
+      <div class="card"><b>82.2%</b>precision flagging money-laundering accounts across 5,078,345 synthetic bank transfers without labels, versus 55.0% for a supervised XGBoost baseline</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: ship a small fix end to end, and learn how contracts, rate confirmations and accessorial terms are represented today.</li><li>Weeks 2 and 3: build an offline evaluation set of past invoices with known correct fields and audit outcomes, and measure extraction and audit accuracy against it, field by field.</li><li>Week 4: use that set to test one improvement to the exception flow, and report how many disputes it gets right before it reaches a carrier.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (December 2026) · <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Loop's public information; not affiliated with or endorsed by Loop.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=loop&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>
