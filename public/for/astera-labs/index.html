@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>Grouping rack link failures by shared cause — built by Sapnil for Astera Labs</title>
+<meta name="description" content="A diagnostics triage tool for sample retimer logs from a 16-device rack: log templates, failures grouped by likely shared cause, and a first check for each finding, with tests you can run in the browser.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Astera Labs · January 2027</p>
+  <h1>Grouping rack link failures by shared cause</h1>
+  <p class="lede">A diagnostics triage tool for sample retimer logs from a 16-device rack: log templates, failures grouped by likely shared cause, and a first check for each finding, with tests you can run in the browser.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      <style>
+.lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:16px 0 6px}
+.lbl:first-child{margin-top:0}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px}
+.act{font:inherit;font-size:14px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.act.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.act:disabled{opacity:.45;cursor:not-allowed}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.kp div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+.kp b{display:block;font-size:20px}
+.tw{overflow-x:auto}
+.t{font-size:13px;border-collapse:collapse;width:100%} .t td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.ok{color:var(--good);font-weight:700} .bad{color:#b5541c;font-weight:700} .warn{color:#9a6b00;font-weight:700}
+@media (prefers-color-scheme: dark){.bad{color:#f0915a}.warn{color:#e0b84a}}
+.ev{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.55;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px;word-break:break-all}
+pre{white-space:pre-wrap;word-break:break-word}
+</style>
+<p style="margin-top:0"><b>Scenario:</b> a rack of 4 boards with 4 PCIe retimers each (R00 to R15) writes link events during a burn-in run. The log format, thresholds and events are <b>sample data</b> generated in your browser; this is not Astera Labs' software, log format or API.</p>
+
+<div class="lbl">1 · Pick what goes wrong during the run</div>
+<div class="row" id="afaults">
+<label><input type="checkbox" value="lane" checked> one noisy lane on R06</label>
+<label><input type="checkbox" value="board" checked> every link on board B2 retrains at once</label>
+<label><input type="checkbox" value="therm"> R13 runs hot and drops to Gen4</label>
+<label><input type="checkbox" value="drop"> R01 link drops once with no warning</label>
+</div>
+<div class="row" style="margin-top:10px"><button class="act primary" id="ago">Generate log and triage</button><button class="act" id="atests">Run validation tests</button></div>
+
+<div class="lbl">2 · Rack status</div>
+<div id="agrid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:420px"></div>
+
+<div class="lbl">3 · Findings (failures grouped by likely shared cause)</div>
+<div class="tw"><table class="t" id="afind"></table></div>
+
+<div class="lbl">Log templates (numbers replaced by &lt;*&gt;, counted)</div>
+<div class="tw"><table class="t" id="atpl"></table></div>
+
+<div class="lbl">Raw log (<span id="acount"></span> lines; first 60 shown)</div>
+<div class="ev" id="alog"></div>
+
+<div class="lbl">Validation tests (each one generates a run with one known fault)</div>
+<div class="tw"><table class="t" id="att"><tr><td>Press "Run validation tests".</td></tr></table></div>
+
+<div class="lbl">Template mining and the board-wide rule, as Python (same logic as the page)</div>
+<pre>import re
+from collections import Counter, defaultdict
+
+def template(line: str) -&gt; str:
+    # drop the timestamp and device, then mask every number so events of one kind collapse together
+    msg = line.split(" ", 2)[2]
+    return re.sub(r"\d+(\.\d+)?", "&lt;*&gt;", msg)
+
+def board_wide(events, window_s=1.0, min_devices=3):
+    """Recovery entries on 3+ retimers of one board within 1 s point to a shared cause
+    (power, reference clock, reset) more than to 3+ separate bad links."""
+    by_board = defaultdict(list)
+    for t, dev, kind in events:
+        if kind == "Recovery":
+            by_board[dev // 4].append((t, dev))
+    hits = {}
+    for board, evs in by_board.items():
+        evs.sort()
+        for t0, _ in evs:
+            devs = {d for t, d in evs if t0 &lt;= t &lt; t0 + window_s}
+            if len(devs) &gt;= min_devices:
+                hits[board] = sorted(devs)
+                break
+    return hits</pre>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+const D=i=>"R"+String(i).padStart(2,"0");
+function gen(F,seed){
+const r=rng(seed||7),ev=[];const add=(t,dev,msg,kind)=>ev.push({t,dev,msg,kind});
+for(let i=0;i<16;i++){add(0.2+i*0.01,i,"port=0 evt=LINK_UP speed=Gen5 width=x16","up");add(1+r()*0.5,i,"evt=TEMP c="+(58+Math.floor(r()*10)),"temp");}
+for(let k=0;k<40;k++){const i=Math.floor(r()*16);add(2+r()*600,i,"port=0 evt=CORR_ERR type=ReceiverError count=1 lane="+Math.floor(r()*16),"corr");}
+for(let k=0;k<30;k++){const i=Math.floor(r()*16);add(2+r()*600,i,"evt=TEMP c="+(58+Math.floor(r()*12)),"temp");}
+if(F.lane){for(let k=0;k<60;k++)add(50+k*9+r()*3,6,"port=0 evt=CORR_ERR type=ReceiverError count="+(2+Math.floor(r()*5))+" lane=11","corr");
+for(let k=0;k<6;k++)add(80+k*85,6,"port=0 evt=LTSSM from=L0 to=Recovery","rec");}
+if(F.board){const t0=311.2;for(const i of[8,9,10,11])add(t0+r()*0.4,i,"port=0 evt=LTSSM from=L0 to=Recovery","rec");}
+if(F.therm){for(let k=0;k<8;k++)add(200+k*20,13,"evt=TEMP c="+(86+k),"temp");add(362,13,"port=0 evt=SPEED_CHANGE from=Gen5 to=Gen4","speed");}
+if(F.drop)add(420.5,1,"port=0 evt=LINK_DOWN reason=unexpected","down");
+ev.sort((a,b)=>a.t-b.t);
+return ev.map(e=>({...e,line:"t="+e.t.toFixed(3).padStart(8,"0")+" dev="+D(e.dev)+" "+e.msg}));}
+function tpl(line){return line.split(" ").slice(2).join(" ").replace(/\d+(\.\d+)?/g,"<*>");}
+function triage(ev){
+const find=[],status=Array(16).fill("ok");
+// 1. board-wide retrain: 3+ devices of a board in Recovery within 1 s
+const rec=ev.filter(e=>e.kind==="rec"),boardHit={};
+for(let b=0;b<4;b++){const es=rec.filter(e=>Math.floor(e.dev/4)===b);
+for(const e0 of es){const devs=[...new Set(es.filter(e=>e.t>=e0.t&&e.t<e0.t+1).map(e=>e.dev))];
+if(devs.length>=3){boardHit[b]=devs.sort((a,c)=>a-c);break;}}}
+for(const b in boardHit){boardHit[b].forEach(d=>status[d]="fail");
+find.push(["board-wide retrain","B"+b+" ("+boardHit[b].map(D).join(", ")+")",boardHit[b].length+" retimers entered Recovery within 1 s","one shared cause (power, reference clock or reset) is more likely than "+boardHit[b].length+" separate bad links; check board-level rails and clock first"]);}
+// 2. lane concentration: one lane holds 80%+ of a device's receiver errors, 50+ errors
+for(let i=0;i<16;i++){const es=ev.filter(e=>e.dev===i&&e.kind==="corr");let tot=0;const by={};
+es.forEach(e=>{const c=+e.msg.match(/count=(\d+)/)[1],l=e.msg.match(/lane=(\d+)/)[1];tot+=c;by[l]=(by[l]||0)+c;});
+const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
+if(top&&tot>=50&&top[1]/tot>=0.8){const inBoard=Object.values(boardHit).some(v=>v.includes(i));
+if(!inBoard)status[i]="fail";const recs=rec.filter(e=>e.dev===i).length;
+find.push(["single-lane errors",D(i)+" lane "+top[0],top[1]+" of "+tot+" receiver errors on one lane, "+recs+" Recovery entries","signal integrity on that lane (connector, cable or channel) rather than the device; compare its margins with the other 15 lanes"]);}}
+// 3. thermal: speed drop with a reading of 85 C or more in the 60 s before it
+ev.filter(e=>e.kind==="speed").forEach(s=>{const hot=ev.filter(e=>e.dev===s.dev&&e.kind==="temp"&&e.t<=s.t&&e.t>s.t-60&&+e.msg.match(/c=(\d+)/)[1]>=85);
+if(status[s.dev]==="ok")status[s.dev]="warn";
+find.push(hot.length?["thermal downgrade",D(s.dev),"Gen5 to Gen4 at t="+s.t.toFixed(1)+" s after "+hot.length+" readings of 85 C or more","check airflow and heatsink contact on that slot before the link itself"]:["speed downgrade",D(s.dev),"Gen5 to Gen4 with no heat before it","needs the link's error history from the host"]);});
+// 4. link down with no errors or retrains on that device in the 60 s before
+ev.filter(e=>e.kind==="down").forEach(d=>{const prior=ev.filter(e=>e.dev===d.dev&&(e.kind==="rec"||(e.kind==="corr"&&+e.msg.match(/count=(\d+)/)[1]>1))&&e.t<d.t&&e.t>d.t-60).length;
+status[d.dev]="fail";find.push(["unexplained link drop",D(d.dev),"LINK_DOWN at t="+d.t.toFixed(1)+" s, "+prior+" warning events in the 60 s before","nothing in this log explains it; pull the host's logs for the same second"]);});
+return{find,status};}
+function F(){const f={};document.querySelectorAll("#afaults input").forEach(i=>f[i.value]=i.checked);return f;}
+function show(ev){
+const r=triage(ev);
+$("agrid").innerHTML=r.status.map((s,i)=>"<div style='border:1px solid var(--line);border-radius:8px;padding:6px;text-align:center;font-size:12px'><span class='"+(s==="ok"?"ok":s==="warn"?"warn":"bad")+"'>"+D(i)+"</span><br><span style='color:var(--muted)'>B"+Math.floor(i/4)+" · "+s+"</span></div>").join("");
+$("afind").innerHTML=r.find.length?"<tr><td><b>pattern</b></td><td><b>where</b></td><td><b>evidence</b></td><td><b>likely cause and first check</b></td></tr>"+r.find.map(f=>"<tr><td class='bad'>"+f[0]+"</td><td>"+f[1]+"</td><td>"+f[2]+"</td><td>"+f[3]+"</td></tr>").join(""):"<tr><td class='ok'>No pattern above background noise.</td></tr>";
+const c={};ev.forEach(e=>{const k=tpl(e.line);c[k]=(c[k]||0)+1;});
+$("atpl").innerHTML="<tr><td><b>lines</b></td><td><b>template</b></td></tr>"+Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,n])=>"<tr><td>"+n+"</td><td><code>"+k.replace(/</g,"&lt;")+"</code></td></tr>").join("");
+$("acount").textContent=ev.length;
+$("alog").innerHTML=ev.slice(0,60).map(e=>"<span class='"+(["rec","down","speed"].includes(e.kind)?"bad":"")+"'>"+e.line+"</span>").join("<br>");
+window.__astera={findings:r.find.length,fails:r.status.filter(s=>s==="fail").length};}
+$("ago").onclick=()=>show(gen(F()));
+$("atests").onclick=()=>{
+const has=(r,p)=>r.find.some(f=>f[0]===p);
+const T=[
+["healthy run: no findings on 5 different random seeds",()=>[1,2,3,4,5].every(s=>triage(gen({},s)).find.length===0)],
+["noisy lane: found on R06 lane 11, and only there",()=>{const r=triage(gen({lane:true},3));return r.find.length===1&&r.find[0][1]==="R06 lane 11";}],
+["board B2 retrain: grouped as 1 finding, not 4",()=>{const r=triage(gen({board:true},3));return r.find.length===1&&has(r,"board-wide retrain");}],
+["hot R13: downgrade tied to temperature",()=>has(triage(gen({therm:true},3)),"thermal downgrade")],
+["R01 drop: reported as unexplained, no guessed cause",()=>has(triage(gen({drop:true},3)),"unexplained link drop")],
+["all four faults at once: 4 findings, no extras",()=>triage(gen({lane:true,board:true,therm:true,drop:true},3)).find.length===4]];
+let pass=0;$("att").innerHTML=T.map(([n,chk])=>{const ok=chk();pass+=ok;return"<tr><td>"+(ok?"<span class='ok'>&#10003; pass</span>":"<span class='bad'>&#10007; fail</span>")+"</td><td>"+n+"</td></tr>";}).join("")+"<tr><td><b>"+pass+"/"+T.length+"</b></td><td>tests passed</td></tr>";
+window.__asteraTests=pass;};
+show(gen(F()));
+})();
+</script>
+
+    </div>
+    <p class="note">Runs live in your browser on generated sample logs; no AI is used, and the thresholds are my own. I have not done board bring-up or embedded work; my diagnostics experience is with software logs.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>A log generator for a 16-retimer burn-in run with faults you switch on, and a template miner that masks numbers so hundreds of lines collapse into a few event types.</li><li>Four triage rules: a board-wide retrain is one finding, not four; errors concentrated on one lane point to that lane; a speed drop after heat is tied to temperature; a drop with no warning is reported as unexplained rather than guessed.</li><li>A validation suite that checks each rule on a known fault, and checks that healthy runs on 5 random seeds produce no findings.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Astera Labs</h2>
+    <div class="panel"><p style="margin:0">Astera Labs' COSMOS software gives engineering and data center teams diagnostics and telemetry for its connectivity devices, from bring-up to fleet operations. The Platform Software Diagnostics role covers production diagnostics, failure isolation and root-cause analysis. My log-analysis agent does this kind of work on simulated post-silicon validation logs; this page applies its first steps, template mining and grouping, to link events.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to build this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>1.45 million</b>validation-log events parsed and redacted in 23 seconds (Drain3) by my Silicon Validation Log Analysis Agent</div>
+      <div class="card"><b>94%</b>of 52 held-out failures given the right root cause by that tool's Claude agent</div>
+      <div class="card"><b>150,000</b>requests a second from my C++ web server on Linux epoll and sendfile, 1.58x nginx throughput at half its memory</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: run the team's diagnostics on a lab board and read the code behind one failure report.</li><li>Weeks 2 and 3: take a first assigned bug or test gap and ship the fix with a regression test.</li><li>Week 4: study that board's schematics with a senior engineer, since reading schematics is new to me.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (December 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Astera Labs's public information; not affiliated with or endorsed by Astera Labs.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=astera-labs&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>
