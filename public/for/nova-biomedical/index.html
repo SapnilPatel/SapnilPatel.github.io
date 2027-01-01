@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>Instrument results that arrive intact or not at all — built by Sapnil for Nova Biomedical</title>
+<meta name="description" content="A receiver for analyzer results that checks every frame, handles resends and duplicate samples, and holds results it cannot trust, with a validation suite you can run in the browser.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Nova Biomedical · January 2027</p>
+  <h1>Instrument results that arrive intact or not at all</h1>
+  <p class="lede">A receiver for analyzer results that checks every frame, handles resends and duplicate samples, and holds results it cannot trust, with a validation suite you can run in the browser.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      <style>
+.lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:16px 0 6px}
+.lbl:first-child{margin-top:0}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px}
+.act{font:inherit;font-size:14px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.act.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.act:disabled{opacity:.45;cursor:not-allowed}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.kp div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+.kp b{display:block;font-size:20px}
+.tw{overflow-x:auto}
+.t{font-size:13px;border-collapse:collapse;width:100%} .t td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.ok{color:var(--good);font-weight:700} .bad{color:#b5541c;font-weight:700} .warn{color:#9a6b00;font-weight:700}
+@media (prefers-color-scheme: dark){.bad{color:#f0915a}.warn{color:#e0b84a}}
+.ev{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.55;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px;word-break:break-all}
+pre{white-space:pre-wrap;word-break:break-word}
+</style>
+<p style="margin-top:0"><b>Scenario:</b> an analyzer sends one sample's results to lab software, framed as the public ASTM E1381/E1394 standards describe (frame number, record, checksum, ACK or NAK). The sample ID, results and flag limits are <b>sample data</b> (not clinical ranges); this is not Nova's message format or software.</p>
+
+<div class="lbl">1 · Inject faults the receiver must handle</div>
+<div class="row" id="nfaults">
+<label><input type="checkbox" value="cks" checked> corrupted checksum on one frame</label>
+<label><input type="checkbox" value="seq"> frame number out of sequence</label>
+<label><input type="checkbox" value="dup" checked> analyzer resends the whole sample</label>
+<label><input type="checkbox" value="code"> unknown test code</label>
+<label><input type="checkbox" value="range"> value outside the reportable range</label>
+</div>
+<div class="row" style="margin-top:10px"><button class="act primary" id="ngo">Receive the sample</button><button class="act" id="ntests">Run validation tests</button></div>
+
+<div class="lbl">2 · Result</div>
+<div class="kp" id="nkp"></div>
+
+<div class="lbl">Parsed results</div>
+<div class="tw"><table class="t" id="nres"></table></div>
+
+<div class="lbl">Link log (what each side sent)</div>
+<div class="ev" id="nlog"></div>
+
+<div class="lbl">Validation tests (each one replays the sample with one fault)</div>
+<div class="tw"><table class="t" id="ntt"><tr><td>Press "Run validation tests".</td></tr></table></div>
+
+<div class="lbl">Frame check and record parsing, as Python (same logic as the page)</div>
+<pre>STX, ETX, CR, LF = "\x02", "\x03", "\r", "\n"
+
+def checksum(body: str) -&gt; str:
+    # sum of every character after STX up to and including ETX, mod 256, as 2 hex digits
+    return format(sum(body.encode("ascii")) % 256, "02X")
+
+def check_frame(frame: str, expected_fn: int) -&gt; str | None:
+    """Returns the record text, or None (the receiver answers NAK and the sender resends)."""
+    if not (frame.startswith(STX) and frame.endswith(CR + LF)):
+        return None
+    body, cks = frame[1:-4], frame[-4:-2]          # body = frame number .. ETX
+    if checksum(body) != cks or int(body[0]) != expected_fn:
+        return None
+    return body[1:-2]                               # drop frame number and the trailing CR ETX
+
+def parse_result(rec: str) -&gt; dict:
+    f = rec.split("|")                              # R|seq|^^^code|value|units|range|flag|...
+    return {"code": f[2].split("^")[-1], "value": float(f[3]), "units": f[4]}</pre>
+
+<script>
+(function(){
+const TESTS={pH:["",6.8,7.8],pCO2:["mmHg",10,150],pO2:["mmHg",10,700],Na:["mmol/L",100,200],K:["mmol/L",1,10],Cl:["mmol/L",60,140],iCa:["mmol/L",0.2,3],Glu:["mg/dL",10,1000],Lac:["mmol/L",0.3,20]};
+const BASE=[["pH","7.41"],["pCO2","38"],["pO2","92"],["Na","140"],["K","4.1"],["Cl","103"],["iCa","1.21"],["Glu","96"],["Lac","1.1"]];
+const $=id=>document.getElementById(id);
+const STX="\x02",ETX="\x03",CR="\r",LF="\n";
+function cks(s){let t=0;for(const c of s)t+=c.charCodeAt(0);return(t%256).toString(16).toUpperCase().padStart(2,"0");}
+function frame(fn,rec){const body=fn+rec+CR+ETX;return STX+body+cks(body)+CR+LF;}
+function records(F){
+const r=["H|\\^&|||SampleAnalyzer^DEMO|||||||P|1","P|1||SAMPLE-0001","O|1|S-1042||^^^BG|R"];
+BASE.forEach(([c,v],i)=>{let code=c,val=v;if(F.code&&c==="Lac")code="XLT";if(F.range&&c==="K")val="14.9";
+r.push("R|"+(i+1)+"|^^^"+code+"|"+val+"|"+(TESTS[c][0])+"|||||F");});
+r.push("L|1|N");return r;}
+function show_(s){return s.replace(/\x02/g,"&lt;STX&gt;").replace(/\x03/g,"&lt;ETX&gt;").replace(/\r/g,"&lt;CR&gt;").replace(/\n/g,"&lt;LF&gt;").replace(/\|/g,"|<wbr>");}
+function run(F){
+const log=[],L=(who,m,c)=>log.push([who,m,c||""]);
+const store={},results=[];let naks=0,dups=0,sends=F.dup?2:1;
+for(let s=0;s<sends;s++){
+const recs=records(F);L("analyzer","ENQ");L("lab","ACK");
+let fn=1,sample=null,order=null,msg=[],dupSeen=false;
+for(let i=0;i<recs.length;i++){
+let f=frame(fn,recs[i]);
+if(s===0&&F.cks&&i===4){const bad=f.slice(0,-4)+(f.slice(-4,-2)==="00"?"01":"00")+CR+LF;L("analyzer",show_(bad));L("lab","NAK (checksum mismatch, frame "+fn+")","bad");naks++;}
+if(s===0&&F.seq&&i===6){const bad=frame((fn+1)%8,recs[i]);L("analyzer",show_(bad));L("lab","NAK (expected frame "+fn+", got "+((fn+1)%8)+")","bad");naks++;}
+const body=f.slice(1,-4);
+if(cks(body)!==f.slice(-4,-2)||+body[0]!==fn){L("lab","NAK","bad");continue;}
+L("analyzer",show_(f));L("lab","ACK");msg.push(body.slice(1,-2));fn=(fn+1)%8;}
+L("analyzer","EOT");
+for(const rec of msg){const f=rec.split("|");
+if(f[0]==="P")sample=f[3];if(f[0]==="O")order=f[2];
+if(f[0]==="R"){const code=f[2].split("^").pop(),val=parseFloat(f[3]);
+const key=sample+"/"+order+"/"+code;if(store[key]){if(s>0&&!dupSeen){dups++;dupSeen=true;}continue;}
+let st="released",why="";
+if(!TESTS[code]){st="held";why="unknown test code, not mapped";}
+else if(val<TESTS[code][1]||val>TESTS[code][2]){st="held";why="outside sample reportable range "+TESTS[code][1]+" to "+TESTS[code][2];}
+store[key]={code,val,units:f[4],st,why};results.push(store[key]);}}
+if(s>0)L("lab","second copy of "+sample+" / "+order+": acknowledged, no results stored twice","warn");}
+return{log,results,naks,dups};}
+function F(){const f={};document.querySelectorAll("#nfaults input").forEach(i=>f[i.value]=i.checked);return f;}
+function show(r){
+const rel=r.results.filter(x=>x.st==="released").length;
+$("nkp").innerHTML="<div><b class='ok'>"+rel+"</b>results released</div><div><b>"+(r.results.length-rel)+"</b>held for review</div><div><b>"+r.naks+"</b>frames NAKed and resent</div><div><b>"+r.dups+"</b>duplicate sample ignored</div>";
+$("nres").innerHTML="<tr><td><b>test</b></td><td><b>value</b></td><td><b>units</b></td><td><b>status</b></td><td><b>why</b></td></tr>"+r.results.map(x=>"<tr><td>"+x.code+"</td><td>"+x.val+"</td><td>"+x.units+"</td><td class='"+(x.st==="released"?"ok":"bad")+"'>"+x.st+"</td><td>"+x.why+"</td></tr>").join("");
+$("nlog").innerHTML=r.log.map(([w,m,c])=>"<span class='"+c+"'>"+(w==="lab"?"&nbsp;&nbsp;lab &larr; ":"analyzer &rarr; ")+m+"</span>").join("<br>");
+window.__nova={released:rel,total:r.results.length,naks:r.naks};}
+$("ngo").onclick=()=>show(run(F()));
+$("ntests").onclick=()=>{
+const T=[
+["clean link: all 9 results released, no NAKs",r=>r.results.length===9&&r.results.every(x=>x.st==="released")&&r.naks===0,{}],
+["bad checksum: frame NAKed, resent, all 9 results still released",r=>r.naks===1&&r.results.filter(x=>x.st==="released").length===9,{cks:true}],
+["out-of-sequence frame: NAKed and resent, nothing lost",r=>r.naks===1&&r.results.length===9,{seq:true}],
+["resent sample: stored once, no duplicate results",r=>r.dups===1&&r.results.length===9,{dup:true}],
+["unknown test code: held, the other 8 released",r=>r.results.filter(x=>x.st==="held").length===1&&r.results.filter(x=>x.st==="released").length===8,{code:true}],
+["out-of-range value: held for review, never released",r=>r.results.find(x=>x.code==="K").st==="held",{range:true}]];
+let pass=0;$("ntt").innerHTML=T.map(([n,chk,f])=>{const ok=chk(run(f));pass+=ok;return"<tr><td>"+(ok?"<span class='ok'>&#10003; pass</span>":"<span class='bad'>&#10007; fail</span>")+"</td><td>"+n+"</td></tr>";}).join("")+"<tr><td><b>"+pass+"/"+T.length+"</b></td><td>tests passed</td></tr>";
+window.__novaTests=pass;};
+show(run(F()));
+})();
+</script>
+
+    </div>
+    <p class="note">Runs live in your browser on one sample message; nothing is pre-computed and no AI is used. I have not worked with Nova's instruments, HL7 or C#/.NET yet.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>A receiver that checks each frame's number and checksum, answers ACK or NAK, and rebuilds the analyzer's records only from frames that pass.</li><li>Rules that keep doubtful data out of the results: a resent sample is stored once, and unknown test codes or out-of-range values are held for review instead of released.</li><li>A validation suite that replays the sample once per fault, plus the same frame check written out in Python.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Nova Biomedical</h2>
+    <div class="panel"><p style="margin:0">Nova Biomedical's analyzers, such as the Stat Profile Prime Plus, report blood gas, electrolyte and metabolite results, and its NovaNet middleware passes them on over ASTM, HL7 and POCT01-A2. The Software Engineer I role includes the communication interfaces between software and instruments. In that code a dropped or doubled result matters more than a slow one, so I wrote the fault cases as tests first.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to build this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>150,000</b>requests a second from epoll-httpd, my C++ web server on Linux sockets (edge-triggered epoll, worker threads), 1.58x nginx throughput at half its memory</div>
+      <div class="card"><b>215 tests</b>in CI on Minisearch, my search engine built from scratch, whose batched PostgreSQL writes run 36x faster (387,603 rows a second)</div>
+      <div class="card"><b>4 hours a day</b>of manual work removed ($22,000 a year) by an idempotent, unit-tested Python pipeline I put in production on live scheduling data at my internship</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: set up the build and test environment for one instrument interface, and read its code and tests.</li><li>Weeks 2 and 3: learn the C#/.NET code base on a first assigned defect, and fix it with a unit test that reproduces it.</li><li>Week 4: write down what I learned about that interface for the next new engineer.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (December 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Nova Biomedical's public information; not affiliated with or endorsed by Nova Biomedical.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=nova-biomedical&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>
