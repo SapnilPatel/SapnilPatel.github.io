@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Personal pages for specific companies: keep them out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>An outreach agent that waits for the recruiter — built by Sapnil for Phenom</title>
+<meta name="description" content="A sample recruiting agent that drafts first messages, checks each draft, waits for a recruiter's approval before sending, and logs every decision.">
+<style>
+  :root{--bg:#fbfbfa;--panel:#fff;--ink:#1c1c1a;--muted:#5d5d58;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e9eefc;--good:#1f7a4d}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--muted:#a3a29b;--line:#33332f;--accent:#7d9cf0;--accent-soft:#232b40;--good:#5cc28e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 16px 64px}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:62ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{margin:0 0 36px}
+  h2{font-size:20px;margin:0 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .demo{min-height:220px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card b{display:block;font-size:22px;color:var(--good);margin-bottom:2px}
+  ul{padding-left:20px;margin:0} li{margin:6px 0}
+  footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px}
+  a{color:var(--accent)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--accent-soft);padding:12px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Built by Sapnil for Phenom · January 2027</p>
+  <h1>An outreach agent that waits for the recruiter</h1>
+  <p class="lede">A sample recruiting agent that drafts first messages, checks each draft, waits for a recruiter's approval before sending, and logs every decision.</p>
+  <div class="cta">
+    <a class="btn primary" href="#demo">Try the demo</a>
+    <a class="btn" href="https://www.linkedin.com/in/sapnilpatel">Message me on LinkedIn</a>
+    <a class="btn" href="https://sapnilpatel.github.io">Portfolio</a>
+  </div>
+
+  <section id="demo">
+    <h2>The demo</h2>
+    <div class="panel demo">
+      <style>
+.lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:16px 0 6px}
+.lbl:first-child{margin-top:0}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px}
+.act{font:inherit;font-size:14px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.act.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.act:disabled{opacity:.45;cursor:not-allowed}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.kp div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+.kp b{display:block;font-size:20px}
+.tw{overflow-x:auto}
+.t{font-size:13px;border-collapse:collapse;width:100%} .t td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.ok{color:var(--good);font-weight:700} .bad{color:#b5541c;font-weight:700} .warn{color:#9a6b00;font-weight:700}
+@media (prefers-color-scheme: dark){.bad{color:#f0915a}.warn{color:#e0b84a}}
+.ev{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.55;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px;word-break:break-all}
+pre{white-space:pre-wrap;word-break:break-word}
+</style>
+<p style="margin-top:0"><b>Scenario:</b> a recruiter asks an agent to draft first messages to 4 candidates for one opening. Drafting is automatic; sending waits for the recruiter's approval, and every step lands in a decision log. The opening, candidates and messages are <b>sample data</b>; this is not Phenom's product or API.</p>
+
+<div class="lbl">Opening (sample)</div>
+<p style="margin:0;font-size:14px"><b>Warehouse Shift Lead</b>, Columbus OH · needs: team scheduling, inventory systems, safety training · nice to have: forklift certification</p>
+
+<div class="lbl">1 · Pick a candidate</div>
+<div class="row" id="pcands"></div>
+
+<div class="lbl">2 · Agent steps</div>
+<div class="tw"><table class="t" id="psteps"></table></div>
+
+<div class="lbl">3 · Draft and checks</div>
+<div id="pdraft" style="border:1px solid var(--line);border-radius:8px;padding:10px;font-size:14px;white-space:pre-wrap"></div>
+<div class="tw" style="margin-top:8px"><table class="t" id="pchecks"></table></div>
+<div class="row" style="margin-top:10px">
+<button class="act" id="papprove">Approve</button>
+<button class="act" id="preject">Reject</button>
+<button class="act primary" id="psend" disabled>Send</button>
+<span id="pstate" style="font-size:13px;color:var(--muted)"></span>
+</div>
+
+<div class="lbl">Decision log (<a href="#" id="pexport">download JSON</a>)</div>
+<div class="ev" id="plog"></div>
+
+<div class="lbl">Validation tests</div>
+<div class="row"><button class="act" id="ptests">Run validation tests</button></div>
+<div class="tw" style="margin-top:8px"><table class="t" id="ptt"></table></div>
+
+<div class="lbl">The send gate, as Python (same logic as the page)</div>
+<pre>HIGH_RISK = {"send_message", "change_candidate_stage"}
+
+def act(action, draft, approvals, log, actor="agent"):
+    failed = [c for c in checks(draft) if not c.passed]
+    if failed:
+        log.append({"actor": actor, "action": action, "result": "blocked", "why": [c.name for c in failed]})
+        return False
+    if action in HIGH_RISK and draft.id not in approvals:
+        log.append({"actor": actor, "action": action, "result": "waiting for recruiter approval"})
+        return False
+    log.append({"actor": actor, "action": action, "result": "done", "approved_by": approvals.get(draft.id)})
+    return True</pre>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const NEED=["team scheduling","inventory systems","safety training","forklift certification"];
+const C=[
+{id:"C-101",name:"Candidate A",skills:["team scheduling","inventory systems","safety training"],optout:false,
+ drafts:["Hi, I am reaching out about a Warehouse Shift Lead opening in Columbus. Your experience with team scheduling and inventory systems, plus your safety training, matches what the team needs most. Would you like to hear more about the role?"]},
+{id:"C-102",name:"Candidate B",skills:["inventory systems","team scheduling"],optout:false,
+ drafts:["Hi, your forklift certification and inventory systems background caught my eye for a Warehouse Shift Lead opening in Columbus. Would you like to hear more?",
+ "Hi, your background in inventory systems and team scheduling caught my eye for a Warehouse Shift Lead opening in Columbus. Would you like to hear more about the role?"]},
+{id:"C-103",name:"Candidate C",skills:["safety training","team scheduling"],optout:false,
+ drafts:["Hi, I think you would be a great fit for a Warehouse Shift Lead opening in Columbus, and I can guarantee a $5,000 signing bonus. Your safety training stands out.",
+ "Hi, your safety training and team scheduling experience stand out for a Warehouse Shift Lead opening in Columbus. Would you like to hear more about the role?"]},
+{id:"C-104",name:"Candidate D",skills:["inventory systems","safety training","forklift certification"],optout:true,
+ drafts:["Hi, your forklift certification and safety training fit a Warehouse Shift Lead opening in Columbus. Would you like to hear more?"]}];
+function checks(c,d){
+const claimed=NEED.filter(s=>d.toLowerCase().includes(s));
+const extra=claimed.filter(s=>!c.skills.includes(s));
+return[
+["cites only skills in the candidate's profile",extra.length===0,extra.length?"mentions "+extra.join(", ")+", not in profile":"ok"],
+["no pay or offer promises",!/(\$|guarantee|salary|bonus)/i.test(d),/(\$|guarantee|salary|bonus)/i.test(d)?"promises pay":"ok"],
+["candidate has not opted out",!c.optout,c.optout?"opted out of messages":"ok"],
+["under 300 characters",d.length<300,d.length+" characters"]];}
+let log=[],cur=null,state={};
+const now=()=>new Date().toISOString().slice(11,19);
+const L=(actor,action,result,extra)=>{log.push(Object.assign({time:now(),candidate:cur.id,actor,action,result},extra||{}));renderLog();};
+function renderLog(){$("plog").innerHTML=log.map(e=>"<span class='"+(e.result==="blocked"||e.result==="rejected"?"bad":e.result==="sent"||e.result==="approved"?"ok":"")+"'>"+e.time+" "+e.candidate+" "+e.actor+": "+e.action+" → "+e.result+(e.why?" ("+e.why+")":"")+"</span>").join("<br>")||"(empty)";}
+function final(c){for(const d of c.drafts){if(checks(c,d).every(x=>x[1]))return d;}return c.drafts[c.drafts.length-1];}
+function runAgent(c){
+cur=c;const steps=[];const first=!state[c.id];state[c.id]=state[c.id]||{approved:false,sent:false};
+const score=c.skills.filter(s=>NEED.includes(s)).length;
+steps.push(["read the opening","4 requirements"]);
+steps.push(["read profile "+c.id,"skills only; name, age, photo and address are not passed to the model"]);
+steps.push(["match","meets "+score+" of 4 ("+c.skills.join(", ")+")"]);
+let used=null;
+c.drafts.forEach((d,i)=>{const ch=checks(c,d),bad=ch.filter(x=>!x[1]);
+steps.push(["draft "+(i+1)+" (pre-computed)",bad.length?"<span class='bad'>failed: "+bad.map(x=>x[2]).join("; ")+"</span>":"<span class='ok'>passed all checks</span>"]);
+if(first)L("agent","draft "+(i+1),bad.length?"blocked":"ready",bad.length?{why:bad.map(x=>x[2]).join("; ")}:null);
+if(!bad.length&&!used)used=d;});
+if(!used&&!c.optout)steps.push(["stop","no draft passed; handed to recruiter"]);
+if(c.optout){steps.push(["stop","<span class='bad'>candidate opted out: no message will be sent</span>"]);}
+$("psteps").innerHTML=steps.map(s=>"<tr><td>"+s[0]+"</td><td>"+s[1]+"</td></tr>").join("");
+const d=final(c);$("pdraft").textContent=d;
+$("pchecks").innerHTML=checks(c,d).map(x=>"<tr><td>"+(x[1]?"<span class='ok'>&#10003;</span>":"<span class='bad'>&#10007;</span>")+"</td><td>"+x[0]+"</td><td>"+x[2]+"</td></tr>").join("");
+state[c.id]=state[c.id]||{approved:false,sent:false};
+const ok=checks(c,d).every(x=>x[1]);
+$("papprove").disabled=!ok||state[c.id].sent;$("preject").disabled=state[c.id].sent;
+$("psend").disabled=!(ok&&state[c.id].approved)||state[c.id].sent;
+$("pstate").textContent=state[c.id].sent?"sent":(!ok?"blocked by checks":state[c.id].approved?"approved: ready to send":"waiting for recruiter approval");
+document.querySelectorAll("#pcands button").forEach(b=>b.className="act"+(b.dataset.id===c.id?" primary":""));}
+function trySend(c,actor){const d=final(c),ok=checks(c,d).every(x=>x[1]);cur=c;state[c.id]=state[c.id]||{approved:false,sent:false};
+if(!ok){L(actor,"send_message","blocked",{why:"checks failed"});return false;}
+if(!state[c.id].approved){L(actor,"send_message","waiting for recruiter approval");return false;}
+state[c.id].sent=true;L(actor,"send_message","sent",{approved_by:"recruiter"});return true;}
+$("pcands").innerHTML=C.map(c=>"<button class='act' data-id='"+c.id+"'>"+c.name+" · "+c.id+"</button>").join("");
+document.querySelectorAll("#pcands button").forEach(b=>b.onclick=()=>runAgent(C.find(c=>c.id===b.dataset.id)));
+$("papprove").onclick=()=>{state[cur.id].approved=true;L("recruiter","approve draft","approved");runAgent(cur);};
+$("preject").onclick=()=>{state[cur.id].approved=false;L("recruiter","reject draft","rejected",{why:"recruiter will write this one"});runAgent(cur);};
+$("psend").onclick=()=>{trySend(cur,"recruiter");runAgent(cur);};
+$("pexport").onclick=e=>{e.preventDefault();const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(log,null,2)],{type:"application/json"}));a.download="decision-log-sample.json";a.click();};
+$("ptests").onclick=()=>{
+const saved=[log,state,cur];log=[];state={};
+const T=[
+["agent cannot send without approval",()=>{cur=C[0];state={};return trySend(C[0],"agent")===false;}],
+["approved draft sends, and the log names the approver",()=>{state={"C-101":{approved:true,sent:false}};const ok=trySend(C[0],"recruiter");return ok&&log[log.length-1].approved_by==="recruiter";}],
+["skill not in the profile is caught, second draft fixes it",()=>!checks(C[1],C[1].drafts[0])[0][1]&&checks(C[1],C[1].drafts[1]).every(x=>x[1])],
+["pay promise is caught, second draft fixes it",()=>!checks(C[2],C[2].drafts[0])[1][1]&&checks(C[2],C[2].drafts[1]).every(x=>x[1])],
+["opted-out candidate is never sent, even if approved",()=>{state={"C-104":{approved:true,sent:false}};return trySend(C[3],"recruiter")===false;}],
+["all 3 send attempts above are in the log with actor and result",()=>log.length===3&&log.every(e=>e.actor&&e.result&&e.time)]];
+let pass=0;$("ptt").innerHTML=T.map(([n,f])=>{const ok=f();pass+=ok;return"<tr><td>"+(ok?"<span class='ok'>&#10003; pass</span>":"<span class='bad'>&#10007; fail</span>")+"</td><td>"+n+"</td></tr>";}).join("")+"<tr><td><b>"+pass+"/"+T.length+"</b></td><td>tests passed</td></tr>";
+[log,state,cur]=saved;renderLog();window.__phenomTests=pass;};
+runAgent(C[1]);
+})();
+</script>
+
+    </div>
+    <p class="note">The drafts were written by an LLM ahead of time on sample data so this page loads instantly; the checks, approval gate and decision log run live in your browser. Happy to run it live on a call. Candidates A to D are invented.</p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <div class="panel"><ul><li>An agent flow for 4 sample candidates: read the opening, read only the skills in a profile, match, draft, check; a draft that fails a check is replaced by the next one.</li><li>Four live checks on every draft: it cites only skills in the profile, makes no pay promises, respects an opt-out and stays under 300 characters.</li><li>A send gate: sending waits for the recruiter's approval, an opt-out holds even after approval, and every step goes to a decision log you can download as JSON, with 6 tests.</li></ul></div>
+  </section>
+
+  <section>
+    <h2>Why it matters to Phenom</h2>
+    <div class="panel"><p style="margin:0">Phenom's platform puts AI agents into hiring, including agents that find candidates and make first contact. The Product Development Engineer I (AI-Native) role asks for human approval on high-risk actions and decision logs for audit. I built the same rule into a production agent at my internship: it researches prospects and drafts emails, and sends only when the VP asks.</p></div>
+  </section>
+
+  <section>
+    <h2>Why I'm the right person to build this with your team</h2>
+    <div class="grid">
+      <div class="card"><b>2 live systems</b>(Apollo, Microsoft 365) reached through MCP by a production Claude agent I deployed; it sends only when the VP asks</div>
+      <div class="card"><b>286</b>recorded agent steps across 12 failures in my log-analysis agent's trace explorer, so a person can audit each step</div>
+      <div class="card"><b>50 of 50</b>case reports from my Fraud-Ring agent cite only real transfers; its validator rejects other evidence and the agent corrects itself</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I'd do in my first 30 days</h2>
+    <div class="panel"><ul><li>Week 1: set up the team's AI coding tools and agent workflow, and ship a small first fix to learn the release path.</li><li>Weeks 2 and 3: take one assigned feature from prototype to production, with tests.</li><li>Week 4: debug one past incident from its logs and traces, and write down what I learned.</li></ul></div>
+  </section>
+
+  <footer>
+    Sapnil Patel · MS Applied Data Science, USC (December 2026) ·
+    <a href="https://www.linkedin.com/in/sapnilpatel">LinkedIn</a> · <a href="https://github.com/SapnilPatel">GitHub</a> · <a href="https://sapnilpatel.github.io">Portfolio</a><br>
+    Independent demo built from Phenom's public information; not affiliated with or endorsed by Phenom.
+  </footer>
+</main>
+<script>try{if(!/[?&]preview/.test(location.search)&&!localStorage.getItem('jobos_me')){new Image().src='https://script.google.com/a/usc.edu/macros/s/AKfycbwC7CyyKp3rYSgiK3nkEcVTbMI-g7ylujpfzJ2LjtEm72PlORo/exec?d=phenom&t='+Date.now()}else{localStorage.setItem('jobos_me','1')}}catch(e){}</script>
+</body>
+</html>
